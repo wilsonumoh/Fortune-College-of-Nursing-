@@ -1,0 +1,6 @@
+{
+  "name": "Fortune College of Nursing",
+  "description": "Empowering the next generation of nursing professionals with accredited academic programmes, modern simulation labs, and clinical excellence.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
