@@ -87,7 +87,17 @@ export const Header: React.FC<HeaderProps> = ({
               <Phone className="w-3.5 h-3.5 text-[#00A8B5] shrink-0" />
               <span>{settings.phone}</span>
             </a>
-            <span className="hidden md:flex items-center gap-1.5 text-slate-400">
+            <a
+              href={`https://wa.me/${(settings.phone || '2348034593220').replace(/\D/g, '')}`}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hidden lg:flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 font-medium transition-colors"
+              title="Official Admissions WhatsApp line"
+            >
+              <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+              <span>WhatsApp Official</span>
+            </a>
+            <span className="hidden xl:flex items-center gap-1.5 text-slate-400">
               <Clock className="w-3.5 h-3.5 text-[#00A8B5] shrink-0" />
               <span>{settings.officeHours}</span>
             </span>

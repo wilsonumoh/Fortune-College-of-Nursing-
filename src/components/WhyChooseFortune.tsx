@@ -11,6 +11,7 @@ import {
   Compass,
 } from 'lucide-react';
 import { MetricStat } from '../types';
+import { InsForgeService } from '../services/insforge';
 
 interface WhyChooseFortuneProps {
   metrics: MetricStat[];
@@ -21,6 +22,7 @@ export const WhyChooseFortune: React.FC<WhyChooseFortuneProps> = ({
   metrics,
   onOpenCampusTour,
 }) => {
+  const siteImages = InsForgeService.getSiteImages();
   const benefits = [
     'Distinguished doctoral & master-prepared nursing faculty',
     'Certified clinical preceptors with active hospital bedside practice',
@@ -43,7 +45,7 @@ export const WhyChooseFortune: React.FC<WhyChooseFortuneProps> = ({
           <div className="lg:col-span-4 flex flex-col">
             <div className="relative rounded-2xl overflow-hidden shadow-md border border-[#E5EAF0] flex-1 min-h-[380px] bg-slate-900 group">
               <img
-                src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&q=80&w=900"
+                src={siteImages.whyChooseImage || "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&q=80&w=900"}
                 alt="Fortune College of Nursing Main Campus"
                 className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700 opacity-90"
               />

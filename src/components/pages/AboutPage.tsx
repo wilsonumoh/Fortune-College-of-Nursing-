@@ -14,6 +14,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { InstitutionSettings } from '../../types';
+import { InsForgeService } from '../../services/insforge';
 
 interface AboutPageProps {
   settings: InstitutionSettings;
@@ -26,34 +27,36 @@ export const AboutPage: React.FC<AboutPageProps> = ({
   onOpenApply,
   onNavigatePage,
 }) => {
+  const siteImages = InsForgeService.getSiteImages();
+
   const leadership = [
     {
       name: 'Prof. Arthur Vance, Ph.D., RN, FAAN',
       role: 'Provost & Chief Executive Officer',
       credentials: 'Ph.D. Nursing Sciences (Edinburgh), M.Sc. Nursing Education, RN, RM',
       bio: 'Over 28 years in academic nursing leadership, clinical research in maternal-child health, and curriculum reform across international healthcare institutions.',
-      image: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=600&q=80',
+      image: siteImages.aboutProvostPhoto || 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=600&q=80',
     },
     {
       name: 'Dr. Evelyn Montgomery, DNP, APRN, FNP-BC',
       role: 'Dean of Nursing & Clinical Sciences',
       credentials: 'Doctor of Nursing Practice (Johns Hopkins), Family Nurse Practitioner',
       bio: 'Pioneered advanced patient simulation protocols, active member of the National Nursing Accreditation Council, and published author in critical care nursing ethics.',
-      image: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=600&q=80',
+      image: siteImages.aboutDeanPhoto || 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=600&q=80',
     },
     {
       name: 'Dr. Linda Morris, RN, MSN, CCRN',
       role: 'Director of Clinical Affiliations & Preceptorship',
       credentials: 'MSN Nursing Education (King’s College), Certified Critical Care Registered Nurse',
       bio: 'Manages hospital rotation placements across 18 regional tertiary hospital centers with over 15 years as an intensive care head preceptor.',
-      image: 'https://images.unsplash.com/photo-1594824813576-96bca5e3cfa0?auto=format&fit=crop&w=600&q=80',
+      image: siteImages.aboutAffiliationsDirectorPhoto || 'https://images.unsplash.com/photo-1594824813576-96bca5e3cfa0?auto=format&fit=crop&w=600&q=80',
     },
     {
       name: 'Dr. Raymond Chen, Ph.D., MPH',
       role: 'Director of Academic Research & Community Health',
       credentials: 'Ph.D. Epidemiology & Community Health, MPH (Harvard T.H. Chan)',
       bio: 'Directs community nursing outreach programs, epidemiologic surveillance studies, and interprofessional healthcare collaborative initiatives.',
-      image: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=600&q=80',
+      image: siteImages.aboutResearchDirectorPhoto || 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=600&q=80',
     },
   ];
 
@@ -148,7 +151,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
             <div className="lg:col-span-4">
               <div className="relative rounded-2xl overflow-hidden shadow-md aspect-4/5">
                 <img
-                  src="https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=700&q=80"
+                  src={siteImages.aboutProvostMessageImage || siteImages.aboutProvostPhoto || "https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=700&q=80"}
                   alt="Prof. Arthur Vance"
                   className="w-full h-full object-cover"
                 />

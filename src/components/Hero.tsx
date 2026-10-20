@@ -120,7 +120,7 @@ export const Hero: React.FC<HeroProps> = ({
             <div className="pt-4">
               <div className="relative rounded-2xl overflow-hidden shadow-lg border border-[#E5EAF0] aspect-16/9 bg-slate-900 group">
                 <img
-                  src="https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80&w=1200"
+                  src={heroConfig.heroImage || "https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80&w=1200"}
                   alt="Fortune College of Nursing Clinical Training Environment"
                   className="w-full h-full object-cover object-center group-hover:scale-102 transition-transform duration-700 opacity-90"
                 />

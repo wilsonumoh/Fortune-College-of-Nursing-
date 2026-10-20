@@ -1,6 +1,7 @@
 import {
   InstitutionSettings,
   HeroConfig,
+  SiteCardImages,
   QuickHighlight,
   Programme,
   ProgrammeInquiry,
@@ -26,6 +27,7 @@ import {
 const STORAGE_KEYS = {
   SETTINGS: 'fcn_settings',
   HERO: 'fcn_hero',
+  SITE_IMAGES: 'fcn_site_images',
   HIGHLIGHTS: 'fcn_highlights',
   PROGRAMMES: 'fcn_programmes',
   INQUIRIES: 'fcn_inquiries',
@@ -76,6 +78,38 @@ const DEFAULT_HERO: HeroConfig = {
   feature2Desc: 'High-fidelity simulation manikins, realistic ICU/trauma suites, and controlled medication dispensing units.',
   feature3Title: 'Clinical & Career Development',
   feature3Desc: 'Structured rotations across premier teaching hospitals with 1-on-1 preceptor guidance and NCLEX readiness.',
+  heroImage: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80&w=1200',
+};
+
+const DEFAULT_SITE_IMAGES: SiteCardImages = {
+  // Hero & General Landing Cards
+  heroImage: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80&w=1200',
+  whyChooseImage: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&q=80&w=900',
+  simulationPreviewImage: 'https://images.unsplash.com/photo-1581056771107-24ca5f033842?auto=format&fit=crop&q=80&w=1000',
+
+  // Clinical Training & Simulation Labs Cards
+  clinicalIcuLab: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=700&q=80',
+  clinicalObstetricsLab: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=700&q=80',
+  clinicalTraumaLab: 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=700&q=80',
+  clinicalFoundationalLab: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=700&q=80',
+
+  // Campus Life & Residential Halls Cards
+  campusLifeNightingale: 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=700&q=80',
+  campusLifeMarySeacole: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=700&q=80',
+  campusLifeClaraBarton: 'https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=700&q=80',
+
+  // About Us Leadership & Provost
+  aboutProvostPhoto: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=600&q=80',
+  aboutDeanPhoto: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&w=600&q=80',
+  aboutAffiliationsDirectorPhoto: 'https://images.unsplash.com/photo-1594824813576-96bca5e3cfa0?auto=format&fit=crop&w=600&q=80',
+  aboutResearchDirectorPhoto: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&w=600&q=80',
+  aboutProvostMessageImage: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&w=700&q=80',
+
+  // Campus Tour Modal Stops Cards
+  tourStop1: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=1000',
+  tourStop2: 'https://images.unsplash.com/photo-1581056771107-24ca5f033842?auto=format&fit=crop&w=1000',
+  tourStop3: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1000',
+  tourStop4: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1000',
 };
 
 const DEFAULT_HIGHLIGHTS: QuickHighlight[] = [
@@ -144,6 +178,7 @@ const DEFAULT_PROGRAMMES: Programme[] = [
     ],
     certification: 'RN License Eligibility + University Degree',
     isPopular: true,
+    imageUrl: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&q=80&w=600',
   },
   {
     id: 'prog-2',
@@ -175,6 +210,7 @@ const DEFAULT_PROGRAMMES: Programme[] = [
     careerPathways: ['Staff Nurse in Inpatient Facilities', 'Outpatient Clinic Nurse', 'Occupational Health Nurse'],
     certification: 'Registered Nurse (RN) Board Certified',
     isPopular: true,
+    imageUrl: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&q=80&w=600',
   },
   {
     id: 'prog-3',
@@ -207,6 +243,7 @@ const DEFAULT_PROGRAMMES: Programme[] = [
     careerPathways: ['Operating Room Scrub Nurse', 'Surgical Suite Manager', 'PACU Specialist Nurse'],
     certification: 'Board Certified Perioperative Nurse (CPN)',
     isPopular: false,
+    imageUrl: 'https://images.unsplash.com/photo-1551190822-a9333d879b1f?auto=format&fit=crop&q=80&w=600',
   },
   {
     id: 'prog-4',
@@ -239,6 +276,7 @@ const DEFAULT_PROGRAMMES: Programme[] = [
     careerPathways: ['Maternity Ward Sister', 'Labor & Delivery Nurse', 'Community Midwife Leader'],
     certification: 'Registered Midwife (RM)',
     isPopular: false,
+    imageUrl: 'https://images.unsplash.com/photo-1576091160550-2173dba999ef?auto=format&fit=crop&q=80&w=600',
   },
   {
     id: 'prog-5',
@@ -270,6 +308,7 @@ const DEFAULT_PROGRAMMES: Programme[] = [
     careerPathways: ['Intensive Care Unit (ICU) Nurse', 'Cardiovascular ICU Specialist', 'Critical Care Flight Nurse'],
     certification: 'CCRN Professional Credential',
     isPopular: false,
+    imageUrl: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80&w=600',
   },
 ];
 
@@ -1038,6 +1077,30 @@ export const InsForgeService = {
     localStorage.setItem(STORAGE_KEYS.HERO, JSON.stringify(config));
   },
 
+  // --- Site & Page Cards Image Assets CMS ---
+  getSiteImages(): SiteCardImages {
+    const raw = localStorage.getItem(STORAGE_KEYS.SITE_IMAGES);
+    if (!raw) {
+      localStorage.setItem(STORAGE_KEYS.SITE_IMAGES, JSON.stringify(DEFAULT_SITE_IMAGES));
+      return DEFAULT_SITE_IMAGES;
+    }
+    try {
+      const parsed = JSON.parse(raw);
+      return { ...DEFAULT_SITE_IMAGES, ...parsed };
+    } catch {
+      return DEFAULT_SITE_IMAGES;
+    }
+  },
+
+  saveSiteImages(images: SiteCardImages): void {
+    localStorage.setItem(STORAGE_KEYS.SITE_IMAGES, JSON.stringify(images));
+  },
+
+  resetSiteImages(): SiteCardImages {
+    localStorage.setItem(STORAGE_KEYS.SITE_IMAGES, JSON.stringify(DEFAULT_SITE_IMAGES));
+    return DEFAULT_SITE_IMAGES;
+  },
+
   // --- Quick Highlights Ribbon ---
   getHighlights(): QuickHighlight[] {
     const raw = localStorage.getItem(STORAGE_KEYS.HIGHLIGHTS);
@@ -1310,6 +1373,11 @@ export const InsForgeService = {
     localStorage.setItem(STORAGE_KEYS.TESTIMONIALS, JSON.stringify(testimonials));
   },
 
+  updateTestimonial(id: string, partial: Partial<Testimonial>): void {
+    const list = this.getTestimonials().map((t) => (t.id === id ? { ...t, ...partial } : t));
+    this.saveTestimonials(list);
+  },
+
   // --- News & Events ---
   getNewsAndEvents(): NewsEventItem[] {
     const raw = localStorage.getItem(STORAGE_KEYS.NEWS_EVENTS);
@@ -1349,6 +1417,17 @@ export const InsForgeService = {
   addGalleryItem(item: GalleryItem): void {
     const list = this.getGallery();
     list.unshift(item);
+    localStorage.setItem(STORAGE_KEYS.GALLERY, JSON.stringify(list));
+  },
+
+  saveGalleryItem(item: GalleryItem): void {
+    const list = this.getGallery();
+    const idx = list.findIndex((g) => g.id === item.id);
+    if (idx >= 0) {
+      list[idx] = item;
+    } else {
+      list.unshift(item);
+    }
     localStorage.setItem(STORAGE_KEYS.GALLERY, JSON.stringify(list));
   },
 

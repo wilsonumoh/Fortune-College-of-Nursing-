@@ -70,6 +70,24 @@ export const ProgrammesSection: React.FC<ProgrammesSectionProps> = ({ programmes
               key={prog.id}
               className="bg-white rounded-2xl border border-[#E5EAF0] shadow-xs hover:shadow-lg transition-all duration-300 flex flex-col justify-between overflow-hidden group hover:border-[#00A8B5]/50"
             >
+              {prog.imageUrl && (
+                <div className="relative h-44 overflow-hidden bg-slate-100">
+                  <img
+                    src={prog.imageUrl}
+                    alt={prog.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                  <span className="absolute bottom-2.5 left-3 bg-[#0A2540]/80 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded">
+                    {prog.category}
+                  </span>
+                  {prog.isPopular && (
+                    <span className="absolute top-2.5 right-3 bg-[#00A8B5] text-white text-[10px] font-bold px-2 py-0.5 rounded shadow">
+                      Popular Choice
+                    </span>
+                  )}
+                </div>
+              )}
               <div className="p-6">
                 {/* Meta Header */}
                 <div className="flex items-center justify-between text-xs text-[#667085] mb-3">

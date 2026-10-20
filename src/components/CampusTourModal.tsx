@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { X, Play, MapPin, Eye, CheckCircle2 } from 'lucide-react';
+import { InsForgeService } from '../services/insforge';
 
 interface CampusTourModalProps {
   isOpen: boolean;
@@ -13,6 +14,7 @@ export const CampusTourModal: React.FC<CampusTourModalProps> = ({
   onOpenApply,
 }) => {
   const [selectedSpot, setSelectedSpot] = useState(0);
+  const siteImages = InsForgeService.getSiteImages();
 
   if (!isOpen) return null;
 
@@ -21,28 +23,28 @@ export const CampusTourModal: React.FC<CampusTourModalProps> = ({
       title: 'High-Fidelity Clinical Simulation Suite',
       description:
         'State-of-the-art emergency bay featuring computerized adult, maternal, and pediatric wireless simulation manikins with programmable arterial pulses and real-time hemodynamic monitors.',
-      image: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&q=80&w=1000',
+      image: siteImages.tourStop1 || 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&q=80&w=1000',
       specs: ['6 Emergency Sim Bays', 'Debriefing Video Sync', 'Full Anesthesia Workstation'],
     },
     {
       title: 'Nursing Skills & Anatomy Practicum Lab',
       description:
         'Foundational clinical care station equipped with hospital ward beds, anatomical models, intravenous therapy arms, and sterile catheterization simulators.',
-      image: 'https://images.unsplash.com/photo-1581056771107-24ca5f033842?auto=format&fit=crop&q=80&w=1000',
+      image: siteImages.tourStop2 || 'https://images.unsplash.com/photo-1581056771107-24ca5f033842?auto=format&fit=crop&q=80&w=1000',
       specs: ['32 Hospital Hospital Beds', '24/7 Supervised Access', 'Full Aseptic Station'],
     },
     {
       title: 'Main Academic Quadrangle & Campus Hall',
       description:
         'Our peaceful academic grounds designed to promote focused learning, peer collaboration, and student wellness amidst landscaped courtyards.',
-      image: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&q=80&w=1000',
+      image: siteImages.tourStop3 || 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&q=80&w=1000',
       specs: ['Wi-Fi Campus Quad', 'Student Wellness Pavilion', 'Auditorium Complex'],
     },
     {
       title: 'Digital Health Sciences Library & Research Hub',
       description:
         'Comprehensive clinical database access including PubMed, CINAHL, UpToDate, and private quiet study pods for NCLEX revision.',
-      image: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&q=80&w=1000',
+      image: siteImages.tourStop4 || 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&q=80&w=1000',
       specs: ['Over 12,000 Nursing Texts', 'High-Speed Terminals', '24/7 Digital Portal'],
     },
   ];

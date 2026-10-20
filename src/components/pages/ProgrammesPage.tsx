@@ -109,6 +109,20 @@ export const ProgrammesPage: React.FC<ProgrammesPageProps> = ({ programmes, onOp
               key={prog.id}
               className="bg-white rounded-2xl border border-[#E5EAF0] overflow-hidden hover:shadow-xl transition-all duration-300 flex flex-col justify-between group hover:border-[#00A8B5]/50 relative"
             >
+              {prog.imageUrl && (
+                <div className="relative h-44 overflow-hidden bg-slate-100">
+                  <img
+                    src={prog.imageUrl}
+                    alt={prog.name}
+                    className="w-full h-full object-cover group-hover:scale-105 transition-transform duration-500"
+                  />
+                  <div className="absolute inset-0 bg-gradient-to-t from-black/50 via-transparent to-transparent" />
+                  <span className="absolute bottom-2.5 left-3 bg-[#0A2540]/80 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded">
+                    {prog.category}
+                  </span>
+                </div>
+              )}
+
               {prog.isPopular && (
                 <div className="absolute top-4 right-4 z-10 bg-[#00A8B5] text-white text-[10px] font-bold uppercase tracking-wider px-2.5 py-1 rounded-full shadow-xs">
                   Popular Choice

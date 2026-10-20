@@ -44,6 +44,7 @@ import { ContactPage } from './components/pages/ContactPage';
 import { SearchModal } from './components/SearchModal';
 import { CampusTourModal } from './components/CampusTourModal';
 import { ApplicationFlowModal } from './components/portals/ApplicationFlowModal';
+import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 
 // Dedicated Role-Based User Portals & Dashboards
 import { ApplicantPortal } from './components/portals/ApplicantPortal';
@@ -493,6 +494,9 @@ export default function App() {
           );
         }}
       />
+
+      {/* Floating Official WhatsApp Chat Icon on All Pages */}
+      <FloatingWhatsApp />
     </div>
   );
 }

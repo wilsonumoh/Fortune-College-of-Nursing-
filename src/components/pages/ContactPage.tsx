@@ -9,6 +9,7 @@ import {
   AlertCircle,
   CheckCircle2,
   Sparkles,
+  ExternalLink,
 } from 'lucide-react';
 import { InstitutionSettings } from '../../types';
 import { InsForgeService } from '../../services/insforge';
@@ -227,6 +228,24 @@ export const ContactPage: React.FC<ContactPageProps> = ({ settings }) => {
                   <div>
                     <strong className="text-white block">Office Working Hours</strong>
                     <span>{settings.officeHours}</span>
+                  </div>
+                </div>
+                <div className="flex items-start gap-3 p-3 bg-emerald-950/40 rounded-xl border border-emerald-500/30">
+                  <div className="w-8 h-8 rounded-full bg-[#25D366] text-white flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">
+                    WA
+                  </div>
+                  <div>
+                    <strong className="text-emerald-300 block font-bold">Official WhatsApp Admissions Desk</strong>
+                    <span className="text-slate-300 block text-xs">Instant chat with our student admissions counsellors</span>
+                    <a
+                      href={`https://wa.me/${(settings.phone || '2348034593220').replace(/\D/g, '')}?text=Hello%20Fortune%20College%20of%20Nursing!%20I%20am%20inquiring%20about%20admissions.`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-xs transition-colors shadow-xs"
+                    >
+                      <span>Chat on WhatsApp: {settings.phone}</span>
+                      <ExternalLink className="w-3 h-3" />
+                    </a>
                   </div>
                 </div>
               </div>

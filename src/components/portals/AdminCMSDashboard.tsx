@@ -28,14 +28,17 @@ import {
   GraduationCap,
   X,
   RefreshCw,
+  Sparkles,
 } from 'lucide-react';
 import {
   InstitutionSettings,
   HeroConfig,
+  SiteCardImages,
   Programme,
   ProgrammeInquiry,
   AdmissionApplication,
   MetricStat,
+  Testimonial,
   User,
   UserRole,
   NewsEventItem,
@@ -57,12 +60,12 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
   onNavigatePageView,
 }) => {
   const [activeTab, setActiveTab] = useState<
-    'users' | 'pages' | 'enquiries' | 'applications' | 'settings' | 'metrics'
+    'users' | 'pages' | 'media' | 'enquiries' | 'applications' | 'settings' | 'metrics'
   >('users');
 
   // Sub-tab for pages CMS
   const [activePageSection, setActivePageSection] = useState<
-    'hero' | 'about' | 'programmes' | 'news' | 'gallery'
+    'hero' | 'about' | 'programmes' | 'news' | 'gallery' | 'images'
   >('hero');
 
   // State
@@ -77,6 +80,12 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
   const [metrics, setMetrics] = useState<MetricStat[]>(InsForgeService.getMetrics());
   const [newsEvents, setNewsEvents] = useState<NewsEventItem[]>(InsForgeService.getNewsAndEvents());
   const [gallery, setGallery] = useState<GalleryItem[]>(InsForgeService.getGallery());
+  const [siteImages, setSiteImages] = useState<SiteCardImages>(InsForgeService.getSiteImages());
+  const [testimonials, setTestimonials] = useState<Testimonial[]>(InsForgeService.getTestimonials());
+
+  // Image CMS Filter & Search
+  const [imageCategoryFilter, setImageCategoryFilter] = useState<string>('all');
+  const [imageSearchQuery, setImageSearchQuery] = useState<string>('');
 
   // User Filter & Search
   const [userSearch, setUserSearch] = useState('');
@@ -143,6 +152,71 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
     InsForgeService.updateHeroConfig(heroConfig);
     onRefreshGlobalData();
     showToast('Homepage hero content updated successfully!');
+  };
+
+  // --- Handlers: Site & Card Images CMS ---
+  const handleSaveAllSiteImages = () => {
+    InsForgeService.saveSiteImages(siteImages);
+    if (siteImages.heroImage && heroConfig.heroImage !== siteImages.heroImage) {
+      const updatedHero = { ...heroConfig, heroImage: siteImages.heroImage };
+      setHeroConfig(updatedHero);
+      InsForgeService.updateHeroConfig(updatedHero);
+    }
+    onRefreshGlobalData();
+    showToast('All card and page images saved and synced across all pages!');
+  };
+
+  const handleUpdateSiteImageField = (key: keyof SiteCardImages, value: string) => {
+    const updated = { ...siteImages, [key]: value };
+    setSiteImages(updated);
+  };
+
+  const handleUpdateProgrammeImage = (programmeId: string, newImageUrl: string) => {
+    const updatedList = programmes.map((p) =>
+      p.id === programmeId ? { ...p, imageUrl: newImageUrl } : p
+    );
+    setProgrammes(updatedList);
+    const prog = updatedList.find((p) => p.id === programmeId);
+    if (prog) {
+      InsForgeService.saveProgramme(prog);
+      onRefreshGlobalData();
+      showToast(`Card image for "${prog.name}" saved!`);
+    }
+  };
+
+  const handleUpdateGalleryImage = (galleryId: string, newImageUrl: string) => {
+    const updatedList = gallery.map((g) =>
+      g.id === galleryId ? { ...g, imageUrl: newImageUrl } : g
+    );
+    setGallery(updatedList);
+    const gItem = updatedList.find((g) => g.id === galleryId);
+    if (gItem) {
+      InsForgeService.saveGalleryItem(gItem);
+      onRefreshGlobalData();
+      showToast(`Gallery card "${gItem.title}" image updated!`);
+    }
+  };
+
+  const handleUpdateNewsImage = (newsId: string, newImageUrl: string) => {
+    const updatedList = newsEvents.map((n) =>
+      n.id === newsId ? { ...n, imageUrl: newImageUrl } : n
+    );
+    setNewsEvents(updatedList);
+    const nItem = updatedList.find((n) => n.id === newsId);
+    if (nItem) {
+      InsForgeService.saveNewsEvent(nItem);
+      onRefreshGlobalData();
+      showToast('News card cover image updated!');
+    }
+  };
+
+  const handleResetSiteImages = () => {
+    if (window.confirm('Reset all card and page images to institutional defaults?')) {
+      const def = InsForgeService.resetSiteImages();
+      setSiteImages(def);
+      onRefreshGlobalData();
+      showToast('All card and page images reset to defaults.');
+    }
   };
 
   const handleUpdateInquiryStatus = (id: string, status: ProgrammeInquiry['status']) => {
@@ -425,6 +499,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
           {[
             { id: 'users', label: `Users & Roles (${users.length})`, icon: Users },
             { id: 'pages', label: 'Website Pages CMS', icon: Layers },
+            { id: 'media', label: 'All Cards & Page Images', icon: ImageIcon },
             { id: 'enquiries', label: `Lead Enquiries (${inquiries.length})`, icon: FileText },
             { id: 'applications', label: `Applications (${applications.length})`, icon: Award },
             { id: 'settings', label: 'Institution & Contact Info', icon: Settings },
@@ -1021,6 +1096,503 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                   </div>
                 </div>
               )}
+            </div>
+          </div>
+        )}
+
+        {/* ========================================================= */}
+        {/* TAB: ALL CARDS & PAGE IMAGES CMS                         */}
+        {/* ========================================================= */}
+        {activeTab === 'media' && (
+          <div className="space-y-6">
+            {/* Top Toolbar */}
+            <div className="bg-white rounded-2xl p-6 border border-[#E5EAF0] shadow-xs">
+              <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#E5EAF0]">
+                <div>
+                  <div className="flex items-center gap-2">
+                    <span className="text-xs font-bold text-[#00A8B5] uppercase flex items-center gap-1.5">
+                      <ImageIcon className="w-4 h-4" />
+                      Visual Asset Management &amp; Media CMS
+                    </span>
+                    <span className="bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded text-[10px]">
+                      Live Editable
+                    </span>
+                  </div>
+                  <h2 className="text-xl sm:text-2xl font-black text-[#0A2540] mt-0.5">
+                    Manage All Images on Cards &amp; Pages
+                  </h2>
+                  <p className="text-xs text-slate-500 mt-0.5">
+                    Preview, customize, and edit every hero banner, programme card, simulation lab, residential hall, and leadership photo across Fortune College of Nursing.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <button
+                    onClick={handleResetSiteImages}
+                    className="px-3.5 py-2 rounded-xl text-xs font-semibold text-slate-600 bg-slate-100 hover:bg-slate-200 transition-colors flex items-center gap-1.5 cursor-pointer"
+                  >
+                    <RefreshCw className="w-3.5 h-3.5" />
+                    <span>Reset Defaults</span>
+                  </button>
+
+                  <button
+                    onClick={handleSaveAllSiteImages}
+                    className="px-5 py-2 rounded-xl text-xs font-bold text-white bg-[#00A8B5] hover:bg-[#00929e] shadow-sm transition-all flex items-center gap-1.5 cursor-pointer active:scale-95"
+                  >
+                    <Save className="w-4 h-4" />
+                    <span>Save All Changes</span>
+                  </button>
+                </div>
+              </div>
+
+              {/* Curated Presets Bar */}
+              <div className="mt-4 pt-1">
+                <div className="text-[11px] font-bold text-slate-600 uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                  <Sparkles className="w-3.5 h-3.5 text-amber-500" />
+                  Quick Royalty-Free Healthcare Presets (Click to copy URL):
+                </div>
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    { name: '🏥 Sim ICU Suite', url: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=1000' },
+                    { name: '👶 Maternal & Newborn', url: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1000' },
+                    { name: '🚨 Trauma & ER Bay', url: 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=1000' },
+                    { name: '💉 Bedside Skills Ward', url: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=1000' },
+                    { name: '🏛️ Main Campus Grounds', url: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1000' },
+                    { name: '📚 Digital Health Library', url: 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&w=1000' },
+                    { name: '👩‍⚕️ Nurse Preceptor & Students', url: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1000' },
+                    { name: '🛏️ Residential Hostels', url: 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=1000' },
+                    { name: '🔬 Anatomy Practicum Lab', url: 'https://images.unsplash.com/photo-1581056771107-24ca5f033842?auto=format&fit=crop&w=1000' },
+                    { name: '😷 Operating Room / Scrub', url: 'https://images.unsplash.com/photo-1551190822-a9333d879b1f?auto=format&fit=crop&w=1000' },
+                  ].map((preset, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => {
+                        navigator.clipboard?.writeText(preset.url);
+                        showToast(`Copied preset "${preset.name}" image URL to clipboard!`);
+                      }}
+                      className="px-2.5 py-1 rounded-lg bg-slate-50 hover:bg-teal-50 hover:text-[#00A8B5] text-slate-700 border border-slate-200 text-[11px] font-medium transition-colors cursor-pointer flex items-center gap-1"
+                      title="Click to copy URL to paste into any card below"
+                    >
+                      <span>{preset.name}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+
+              {/* Search & Category Filter Toolbar */}
+              <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
+                {/* Search */}
+                <div className="relative flex-1 min-w-[240px] max-w-md">
+                  <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
+                  <input
+                    type="text"
+                    value={imageSearchQuery}
+                    onChange={(e) => setImageSearchQuery(e.target.value)}
+                    placeholder="Search card title, page name, or location..."
+                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 text-xs focus:outline-none focus:border-[#00A8B5]"
+                  />
+                  {imageSearchQuery && (
+                    <button
+                      onClick={() => setImageSearchQuery('')}
+                      className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 cursor-pointer"
+                    >
+                      <X className="w-3.5 h-3.5" />
+                    </button>
+                  )}
+                </div>
+
+                {/* Filter Pills */}
+                <div className="flex flex-wrap gap-1.5">
+                  {[
+                    { id: 'all', label: 'All Images' },
+                    { id: 'home', label: 'Home & Landing' },
+                    { id: 'programmes', label: `Programmes (${programmes.length})` },
+                    { id: 'clinical', label: 'Clinical Sim Labs (4)' },
+                    { id: 'hostels', label: 'Hostels & Campus (3)' },
+                    { id: 'about', label: 'About & Leadership (5)' },
+                    { id: 'tour', label: 'Virtual Tour (4)' },
+                    { id: 'gallery', label: `Gallery (${gallery.length})` },
+                    { id: 'news', label: `News Covers (${newsEvents.length})` },
+                    { id: 'testimonials', label: `Testimonials (${testimonials.length})` },
+                  ].map((filter) => (
+                    <button
+                      key={filter.id}
+                      onClick={() => setImageCategoryFilter(filter.id)}
+                      className={`px-3 py-1.5 rounded-lg font-medium transition-all cursor-pointer ${
+                        imageCategoryFilter === filter.id
+                          ? 'bg-[#00A8B5] text-white shadow-xs'
+                          : 'bg-slate-100 text-slate-600 hover:bg-slate-200'
+                      }`}
+                    >
+                      {filter.label}
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* Images Grid */}
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              {[
+                // 1. Home & Landing Cards
+                {
+                  id: 'heroImage',
+                  catGroup: 'home',
+                  location: 'Home Page · Top Hero Showcase Banner',
+                  title: 'Main Clinical Simulation Center Showcase',
+                  desc: 'Header banner image displayed on the homepage hero with clinical simulation equipment.',
+                  url: siteImages.heroImage,
+                  onUpdate: (url: string) => handleUpdateSiteImageField('heroImage', url),
+                },
+                {
+                  id: 'simulationPreviewImage',
+                  catGroup: 'home',
+                  location: 'Home Page · Telemetry Badge Box',
+                  title: 'Advanced Simulation Center Telemetry Card',
+                  desc: 'Preview box image showing patient telemetry, heart monitors, and vitals assessment.',
+                  url: siteImages.simulationPreviewImage,
+                  onUpdate: (url: string) => handleUpdateSiteImageField('simulationPreviewImage', url),
+                },
+                {
+                  id: 'whyChooseImage',
+                  catGroup: 'home',
+                  location: 'Home Page · Why Choose Fortune Section',
+                  title: 'Main Campus Quadrangle & Academic Complex',
+                  desc: 'Showcase card image behind the "Explore Our Campus" virtual tour circular button.',
+                  url: siteImages.whyChooseImage,
+                  onUpdate: (url: string) => handleUpdateSiteImageField('whyChooseImage', url),
+                },
+
+                // 2. Clinical Training Sim Labs Cards
+                {
+                  id: 'clinicalIcuLab',
+                  catGroup: 'clinical',
+                  location: 'Clinical Training Page · Simulation Lab 1',
+                  title: 'High-Acuity ICU & Critical Care Suite Card',
+                  desc: 'Card photo for intensive care patient telemetry and mechanical ventilation training.',
+                  url: siteImages.clinicalIcuLab,
+                  onUpdate: (url: string) => handleUpdateSiteImageField('clinicalIcuLab', url),
+                },
+                {
+                  id: 'clinicalObstetricsLab',
+                  catGroup: 'clinical',
+                  location: 'Clinical Training Page · Simulation Lab 2',
+                  title: 'Obstetrics & Neonatal Resuscitation Unit Card',
+                  desc: 'Card photo for labor management, infant warmers, and maternal delivery simulations.',
+                  url: siteImages.clinicalObstetricsLab,
+                  onUpdate: (url: string) => handleUpdateSiteImageField('clinicalObstetricsLab', url),
+                },
+                {
+                  id: 'clinicalTraumaLab',
+                  catGroup: 'clinical',
+                  location: 'Clinical Training Page · Simulation Lab 3',
+                  title: 'Trauma & Emergency Simulation Room Card',
+                  desc: 'Card photo for trauma resuscitation, triage drills, and emergency defibrillation.',
+                  url: siteImages.clinicalTraumaLab,
+                  onUpdate: (url: string) => handleUpdateSiteImageField('clinicalTraumaLab', url),
+                },
+                {
+                  id: 'clinicalFoundationalLab',
+                  catGroup: 'clinical',
+                  location: 'Clinical Training Page · Simulation Lab 4',
+                  title: 'Foundational Bedside Skills Ward Card',
+                  desc: 'Card photo for aseptic dressing, IV cannulation, and patient mobility ergonomics.',
+                  url: siteImages.clinicalFoundationalLab,
+                  onUpdate: (url: string) => handleUpdateSiteImageField('clinicalFoundationalLab', url),
+                },
+
+                // 3. Campus Life & Residential Halls Cards
+                {
+                  id: 'campusLifeNightingale',
+                  catGroup: 'hostels',
+                  location: 'Campus Life Page · Residential Hall 1',
+                  title: 'Florence Nightingale Female Residential Hall Card',
+                  desc: 'Card photo for female hostel facilities, study lounges, and solar backup suites.',
+                  url: siteImages.campusLifeNightingale,
+                  onUpdate: (url: string) => handleUpdateSiteImageField('campusLifeNightingale', url),
+                },
+                {
+                  id: 'campusLifeMarySeacole',
+                  catGroup: 'hostels',
+                  location: 'Campus Life Page · Residential Hall 2',
+                  title: 'Mary Seacole Female & Post-Basic Wing Card',
+                  desc: 'Card photo for quiet study carrels, high-speed Wi-Fi, and air-conditioned rooms.',
+                  url: siteImages.campusLifeMarySeacole,
+                  onUpdate: (url: string) => handleUpdateSiteImageField('campusLifeMarySeacole', url),
+                },
+                {
+                  id: 'campusLifeClaraBarton',
+                  catGroup: 'hostels',
+                  location: 'Campus Life Page · Residential Hall 3',
+                  title: 'Clara Barton Male Nursing Residential Hall Card',
+                  desc: 'Card photo for male student residency, recreation hall, and study areas.',
+                  url: siteImages.campusLifeClaraBarton,
+                  onUpdate: (url: string) => handleUpdateSiteImageField('campusLifeClaraBarton', url),
+                },
+
+                // 4. About Us & Leadership Cards
+                {
+                  id: 'aboutProvostPhoto',
+                  catGroup: 'about',
+                  location: 'About Us Page · Leadership Team',
+                  title: 'Provost Prof. Arthur Vance Official Portrait',
+                  desc: 'Leadership card portrait for Provost & Chief Executive Officer.',
+                  url: siteImages.aboutProvostPhoto,
+                  onUpdate: (url: string) => handleUpdateSiteImageField('aboutProvostPhoto', url),
+                },
+                {
+                  id: 'aboutProvostMessageImage',
+                  catGroup: 'about',
+                  location: 'About Us Page · Welcome Address',
+                  title: 'Provost Address Featured Large Photo',
+                  desc: 'Prominent card photo beside the Provost’s official welcome address.',
+                  url: siteImages.aboutProvostMessageImage,
+                  onUpdate: (url: string) => handleUpdateSiteImageField('aboutProvostMessageImage', url),
+                },
+                {
+                  id: 'aboutDeanPhoto',
+                  catGroup: 'about',
+                  location: 'About Us Page · Leadership Team',
+                  title: 'Dean Dr. Evelyn Montgomery Portrait Card',
+                  desc: 'Leadership card portrait for Dean of Nursing & Clinical Sciences.',
+                  url: siteImages.aboutDeanPhoto,
+                  onUpdate: (url: string) => handleUpdateSiteImageField('aboutDeanPhoto', url),
+                },
+                {
+                  id: 'aboutAffiliationsDirectorPhoto',
+                  catGroup: 'about',
+                  location: 'About Us Page · Leadership Team',
+                  title: 'Director Dr. Linda Morris Portrait Card',
+                  desc: 'Leadership card portrait for Director of Clinical Affiliations & Preceptorship.',
+                  url: siteImages.aboutAffiliationsDirectorPhoto,
+                  onUpdate: (url: string) => handleUpdateSiteImageField('aboutAffiliationsDirectorPhoto', url),
+                },
+                {
+                  id: 'aboutResearchDirectorPhoto',
+                  catGroup: 'about',
+                  location: 'About Us Page · Leadership Team',
+                  title: 'Director Dr. Raymond Chen Portrait Card',
+                  desc: 'Leadership card portrait for Director of Academic Research & Community Health.',
+                  url: siteImages.aboutResearchDirectorPhoto,
+                  onUpdate: (url: string) => handleUpdateSiteImageField('aboutResearchDirectorPhoto', url),
+                },
+
+                // 5. Virtual Campus Tour Stops Cards
+                {
+                  id: 'tourStop1',
+                  catGroup: 'tour',
+                  location: 'Campus Tour Modal · Tour Stop 1',
+                  title: 'Tour Stop 1: High-Fidelity Simulation Suite Card',
+                  desc: 'Interactive campus tour stop card for the emergency simulation bay.',
+                  url: siteImages.tourStop1,
+                  onUpdate: (url: string) => handleUpdateSiteImageField('tourStop1', url),
+                },
+                {
+                  id: 'tourStop2',
+                  catGroup: 'tour',
+                  location: 'Campus Tour Modal · Tour Stop 2',
+                  title: 'Tour Stop 2: Nursing Skills Practicum Lab Card',
+                  desc: 'Interactive campus tour stop card for ward beds and IV practice stations.',
+                  url: siteImages.tourStop2,
+                  onUpdate: (url: string) => handleUpdateSiteImageField('tourStop2', url),
+                },
+                {
+                  id: 'tourStop3',
+                  catGroup: 'tour',
+                  location: 'Campus Tour Modal · Tour Stop 3',
+                  title: 'Tour Stop 3: Main Academic Quadrangle Card',
+                  desc: 'Interactive campus tour stop card for landscaped gardens and college hall.',
+                  url: siteImages.tourStop3,
+                  onUpdate: (url: string) => handleUpdateSiteImageField('tourStop3', url),
+                },
+                {
+                  id: 'tourStop4',
+                  catGroup: 'tour',
+                  location: 'Campus Tour Modal · Tour Stop 4',
+                  title: 'Tour Stop 4: Health Sciences Digital Library Card',
+                  desc: 'Interactive campus tour stop card for online research terminals and study carrels.',
+                  url: siteImages.tourStop4,
+                  onUpdate: (url: string) => handleUpdateSiteImageField('tourStop4', url),
+                },
+
+                // 6. Programmes Cards
+                ...programmes.map((p) => ({
+                  id: `prog-${p.id}`,
+                  catGroup: 'programmes',
+                  location: `Programmes Page & Home (${p.category})`,
+                  title: `${p.name} Card Cover`,
+                  desc: `${p.qualification} · ${p.duration} · ${p.clinicalHours} clinical hours card banner image.`,
+                  url: p.imageUrl || 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&q=80&w=800',
+                  onUpdate: (url: string) => handleUpdateProgrammeImage(p.id, url),
+                })),
+
+                // 7. Campus Life Gallery Cards
+                ...gallery.map((g) => ({
+                  id: `gallery-${g.id}`,
+                  catGroup: 'gallery',
+                  location: `Campus Life Gallery · ${g.category}`,
+                  title: `${g.title} Gallery Card`,
+                  desc: g.caption,
+                  url: g.imageUrl,
+                  onUpdate: (url: string) => handleUpdateGalleryImage(g.id, url),
+                })),
+
+                // 8. Published News & Event Covers
+                ...newsEvents.map((n) => ({
+                  id: `news-${n.id}`,
+                  catGroup: 'news',
+                  location: `News & Announcements · ${n.category}`,
+                  title: `${n.title} Card Cover`,
+                  desc: n.summary,
+                  url: n.imageUrl || 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&q=80&w=800',
+                  onUpdate: (url: string) => handleUpdateNewsImage(n.id, url),
+                })),
+
+                // 9. Testimonials Avatars
+                ...testimonials.map((t) => ({
+                  id: `testimonial-${t.id}`,
+                  catGroup: 'testimonials',
+                  location: `Homepage Testimonials · ${t.currentRole || t.programme}`,
+                  title: `${t.name} Avatar Card`,
+                  desc: `"${t.quote.slice(0, 90)}..."`,
+                  url: t.avatarUrl,
+                  onUpdate: (url: string) => {
+                    const updated = testimonials.map((item) =>
+                      item.id === t.id ? { ...item, avatarUrl: url } : item
+                    );
+                    setTestimonials(updated);
+                    InsForgeService.updateTestimonial(t.id, { avatarUrl: url });
+                    onRefreshGlobalData();
+                    showToast(`Avatar for ${t.name} updated!`);
+                  },
+                })),
+              ]
+                .filter((item) => {
+                  const matchesCat =
+                    imageCategoryFilter === 'all' || item.catGroup === imageCategoryFilter;
+                  const query = imageSearchQuery.toLowerCase().trim();
+                  const matchesSearch =
+                    !query ||
+                    item.title.toLowerCase().includes(query) ||
+                    item.location.toLowerCase().includes(query) ||
+                    item.desc.toLowerCase().includes(query);
+                  return matchesCat && matchesSearch;
+                })
+                .map((item) => (
+                  <div
+                    key={item.id}
+                    className="bg-white rounded-2xl border border-[#E5EAF0] shadow-xs hover:shadow-md transition-all flex flex-col justify-between overflow-hidden group"
+                  >
+                    <div>
+                      {/* Image Preview Window */}
+                      <div className="relative aspect-16/10 bg-slate-900 overflow-hidden">
+                        <img
+                          src={item.url}
+                          alt={item.title}
+                          className="w-full h-full object-cover group-hover:scale-102 transition-transform duration-500"
+                          onError={(e) => {
+                            // Fallback if URL is invalid
+                            (e.target as HTMLImageElement).src =
+                              'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&q=80&w=800';
+                          }}
+                        />
+                        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-transparent to-black/10" />
+                        <span className="absolute top-3 left-3 bg-[#0A2540]/80 backdrop-blur-xs text-white text-[10px] font-bold px-2 py-0.5 rounded shadow-xs">
+                          {item.location}
+                        </span>
+                        <a
+                          href={item.url}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="absolute bottom-2.5 right-3 bg-black/60 hover:bg-black/80 text-white text-[10px] px-2 py-0.5 rounded flex items-center gap-1 transition-colors"
+                          title="Open original image in new tab"
+                        >
+                          <span>Full Size</span>
+                          <ExternalLink className="w-2.5 h-2.5" />
+                        </a>
+                      </div>
+
+                      {/* Content & Inputs */}
+                      <div className="p-4 space-y-3 text-xs">
+                        <div>
+                          <h4 className="font-bold text-sm text-[#0A2540] line-clamp-1">
+                            {item.title}
+                          </h4>
+                          <p className="text-slate-500 text-[11px] mt-0.5 line-clamp-2">
+                            {item.desc}
+                          </p>
+                        </div>
+
+                        {/* Direct URL input */}
+                        <div>
+                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">
+                            Image URL:
+                          </label>
+                          <div className="flex gap-1.5">
+                            <input
+                              type="text"
+                              value={item.url}
+                              onChange={(e) => item.onUpdate(e.target.value)}
+                              placeholder="https://images.unsplash.com/..."
+                              className="w-full px-2.5 py-1.5 rounded-lg border border-slate-200 text-xs font-mono focus:outline-none focus:border-[#00A8B5]"
+                            />
+                            {item.url && (
+                              <button
+                                type="button"
+                                onClick={() => item.onUpdate('')}
+                                className="px-2 py-1 bg-slate-100 hover:bg-slate-200 text-slate-500 rounded-lg text-xs"
+                                title="Clear URL"
+                              >
+                                <X className="w-3.5 h-3.5" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+
+                        {/* Quick Preset Selector for this card */}
+                        <div className="pt-2 border-t border-slate-100">
+                          <span className="block text-[10px] font-bold text-slate-500 uppercase tracking-wider mb-1.5">
+                            Quick Presets for this card:
+                          </span>
+                          <div className="flex flex-wrap gap-1">
+                            {[
+                              { label: 'ICU Suite', url: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=1000' },
+                              { label: 'Maternal', url: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=1000' },
+                              { label: 'Campus', url: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1000' },
+                              { label: 'Preceptor', url: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&w=1000' },
+                            ].map((p, pIdx) => (
+                              <button
+                                key={pIdx}
+                                type="button"
+                                onClick={() => {
+                                  item.onUpdate(p.url);
+                                  showToast(`Applied "${p.label}" image!`);
+                                }}
+                                className="px-2 py-0.5 bg-slate-50 hover:bg-teal-50 hover:text-[#00A8B5] text-slate-600 border border-slate-200 rounded text-[10px] font-medium transition-colors cursor-pointer"
+                              >
+                                {p.label}
+                              </button>
+                            ))}
+                          </div>
+                        </div>
+                      </div>
+                    </div>
+
+                    <div className="p-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs">
+                      <span className="text-[11px] text-slate-400 flex items-center gap-1">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> Auto-synced
+                      </span>
+                      <button
+                        type="button"
+                        onClick={handleSaveAllSiteImages}
+                        className="px-3 py-1 rounded-lg bg-[#00A8B5] hover:bg-[#00929e] text-white text-[11px] font-bold shadow-2xs transition-colors cursor-pointer"
+                      >
+                        Save Card Image
+                      </button>
+                    </div>
+                  </div>
+                ))}
             </div>
           </div>
         )}

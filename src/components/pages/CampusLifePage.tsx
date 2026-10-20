@@ -12,32 +12,36 @@ import {
   ArrowRight,
 } from 'lucide-react';
 
+import { InsForgeService } from '../../services/insforge';
+
 interface CampusLifePageProps {
   onOpenPortal: (portalType: string) => void;
 }
 
 export const CampusLifePage: React.FC<CampusLifePageProps> = ({ onOpenPortal }) => {
+  const siteImages = InsForgeService.getSiteImages();
+
   const halls = [
     {
       name: 'Florence Nightingale Hall',
       type: 'Female Residential Hall',
       capacity: '240 Students',
       features: 'En-suite bathrooms, study reading lounge, 24/7 solar backup power, laundry suites, biometric security.',
-      image: 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=700&q=80',
+      image: siteImages.campusLifeNightingale || 'https://images.unsplash.com/photo-1555854877-bab0e564b8d5?auto=format&fit=crop&w=700&q=80',
     },
     {
       name: 'Mary Seacole Hall',
       type: 'Female & Post-Basic Residential Wing',
       capacity: '180 Students',
       features: 'Quiet study carrels, high-speed fiber Wi-Fi, air-conditioned rooms, kitchenettes on every floor.',
-      image: 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=700&q=80',
+      image: siteImages.campusLifeMarySeacole || 'https://images.unsplash.com/photo-1522708323590-d24dbb6b0267?auto=format&fit=crop&w=700&q=80',
     },
     {
       name: 'Clara Barton Hall',
       type: 'Male Nursing Residential Hall',
       capacity: '120 Students',
       features: 'Spacious double-occupancy rooms, recreational common room, campus security patrol, dedicated study hall.',
-      image: 'https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=700&q=80',
+      image: siteImages.campusLifeClaraBarton || 'https://images.unsplash.com/photo-1595526114035-0d45ed16cfbf?auto=format&fit=crop&w=700&q=80',
     },
   ];
 

@@ -14,6 +14,8 @@ import {
   Sparkles,
 } from 'lucide-react';
 
+import { InsForgeService } from '../../services/insforge';
+
 interface ClinicalTrainingPageProps {
   onOpenApply: () => void;
   onOpenInstructorPortal: () => void;
@@ -23,30 +25,32 @@ export const ClinicalTrainingPage: React.FC<ClinicalTrainingPageProps> = ({
   onOpenApply,
   onOpenInstructorPortal,
 }) => {
+  const siteImages = InsForgeService.getSiteImages();
+
   const simulationLabs = [
     {
       title: 'High-Acuity ICU & Critical Care Suite',
       desc: 'Simulates intensive care monitoring, invasive mechanical ventilation, arterial line care, and cardiac telemetry on computerized manikins with programmable vital deterioration.',
       specs: '6 ICU Bay Beds • Philips Telemetry • Hamilton Ventilators • Crash Carts',
-      image: 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=700&q=80',
+      image: siteImages.clinicalIcuLab || 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&w=700&q=80',
     },
     {
       title: 'Obstetrics & Neonatal Resuscitation Unit',
       desc: 'Hands-on practice in normal vaginal delivery, vacuum extraction, shoulder dystocia management, postpartum hemorrhage control, and neonatal APGAR stabilization.',
       specs: 'Noelle Maternal Simulator • Panda Infant Warmers • Fetal Heart Monitors',
-      image: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=700&q=80',
+      image: siteImages.clinicalObstetricsLab || 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&w=700&q=80',
     },
     {
       title: 'Trauma & Emergency Simulation Room',
       desc: 'High-stress trauma resuscitation simulations featuring triage prioritization, chest tube insertion assistance, rapid blood transfusion, and ACLS cardiac protocols.',
       specs: 'SimMan 3G Manikins • Defibrillators • Central Venous Catheter Stations',
-      image: 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=700&q=80',
+      image: siteImages.clinicalTraumaLab || 'https://images.unsplash.com/photo-1584515979956-d9f6e5d09982?auto=format&fit=crop&w=700&q=80',
     },
     {
       title: 'Foundational Bedside Skills Ward',
       desc: 'Dedicated to perfect mastery of aseptic technique, sterile surgical dressing, urinary catheterization, intramuscular injections, and patient mobility ergonomics.',
       specs: '16 Hospital Beds • Infusion Pumps • Virtual Medication Pyxis Dispenser',
-      image: 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=700&q=80',
+      image: siteImages.clinicalFoundationalLab || 'https://images.unsplash.com/photo-1519494026892-80bbd2d6fd0d?auto=format&fit=crop&w=700&q=80',
     },
   ];
 

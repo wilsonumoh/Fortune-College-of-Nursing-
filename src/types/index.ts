@@ -53,6 +53,38 @@ export interface HeroConfig {
   feature2Desc: string;
   feature3Title: string;
   feature3Desc: string;
+  heroImage?: string;
+}
+
+export interface SiteCardImages {
+  // Hero & General Landing Cards
+  heroImage: string;
+  whyChooseImage: string;
+  simulationPreviewImage: string;
+
+  // Clinical Training & Simulation Labs Cards
+  clinicalIcuLab: string;
+  clinicalObstetricsLab: string;
+  clinicalTraumaLab: string;
+  clinicalFoundationalLab: string;
+
+  // Campus Life & Residential Halls Cards
+  campusLifeNightingale: string;
+  campusLifeMarySeacole: string;
+  campusLifeClaraBarton: string;
+
+  // About Us Leadership & Provost
+  aboutProvostPhoto: string;
+  aboutDeanPhoto: string;
+  aboutAffiliationsDirectorPhoto: string;
+  aboutResearchDirectorPhoto: string;
+  aboutProvostMessageImage: string;
+
+  // Campus Tour Modal Stops Cards
+  tourStop1: string;
+  tourStop2: string;
+  tourStop3: string;
+  tourStop4: string;
 }
 
 export interface QuickHighlight {
@@ -81,6 +113,7 @@ export interface Programme {
   isPopular?: boolean;
   code?: string;
   tuition?: string;
+  imageUrl?: string;
 }
 
 export interface ProgrammeInquiry {
