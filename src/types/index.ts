@@ -3,8 +3,14 @@ export type UserRole =
   | 'applicant'
   | 'student'
   | 'clinical_instructor'
-  | 'staff'
+  | 'lecturer'
   | 'admissions_officer'
+  | 'examination_officer'
+  | 'finance_officer'
+  | 'librarian'
+  | 'student_affairs'
+  | 'parent'
+  | 'alumni'
   | 'admin';
 
 export interface User {
@@ -17,6 +23,9 @@ export interface User {
   studentId?: string;
   applicantId?: string;
   department?: string;
+  specialization?: string;
+  status?: 'Active' | 'Suspended' | 'Pending';
+  joinedDate?: string;
 }
 
 export interface InstitutionSettings {
@@ -70,6 +79,8 @@ export interface Programme {
   careerPathways: string[];
   certification: string;
   isPopular?: boolean;
+  code?: string;
+  tuition?: string;
 }
 
 export interface ProgrammeInquiry {
@@ -191,4 +202,115 @@ export interface CourseRecord {
   grade?: string;
   score?: number;
   status: 'Enrolled' | 'Passed' | 'Upcoming';
+  lecturerName?: string;
+  schedule?: string;
+}
+
+export interface FacultyMember {
+  id: string;
+  name: string;
+  designation: string;
+  department: string;
+  qualifications: string;
+  specialization: string;
+  email: string;
+  office: string;
+  avatarUrl: string;
+  bio: string;
+  clinicalAffiliation: string;
+  coursesTaught: string[];
+}
+
+export interface DepartmentInfo {
+  id: string;
+  name: string;
+  code: string;
+  hodName: string;
+  hodTitle: string;
+  description: string;
+  programmesOffered: string[];
+  laboratories: string[];
+  facultyCount: number;
+  studentCount: number;
+}
+
+export interface ExamRecord {
+  id: string;
+  studentId: string;
+  studentName: string;
+  courseCode: string;
+  courseTitle: string;
+  continuousAssessment: number; // /30
+  examScore: number; // /70
+  totalScore: number; // /100
+  grade: 'A' | 'B+' | 'B' | 'C' | 'D' | 'F';
+  gradePoint: number;
+  semester: string;
+  status: 'Draft' | 'Moderated' | 'Senate Approved';
+}
+
+export interface FinanceInvoice {
+  id: string;
+  studentId: string;
+  studentName: string;
+  session: string;
+  semester: string;
+  feeType: 'Tuition' | 'Clinical Lab Levy' | 'Hostel Accommodation' | 'Council Exam Fee' | 'Matriculation';
+  amountDue: number;
+  amountPaid: number;
+  dueDate: string;
+  status: 'Paid' | 'Partial' | 'Overdue' | 'Pending';
+  receiptNumber?: string;
+  paidAt?: string;
+}
+
+export interface LibraryResource {
+  id: string;
+  title: string;
+  authors: string;
+  category: 'Nursing Sciences' | 'Pharmacology' | 'Obstetrics' | 'Anatomy & Physiology' | 'Critical Care' | 'E-Journal';
+  isbn: string;
+  shelfLocation: string;
+  totalCopies: number;
+  availableCopies: number;
+  accessType: 'Physical' | 'E-Resource' | 'Clinical Database';
+  databaseUrl?: string;
+}
+
+export interface HostelAllocation {
+  id: string;
+  studentId: string;
+  studentName: string;
+  gender: 'Female' | 'Male';
+  hallName: string;
+  roomNumber: string;
+  bedSpace: string;
+  session: string;
+  status: 'Allocated' | 'Checked In' | 'Vacated';
+}
+
+export interface AlumniProfile {
+  id: string;
+  name: string;
+  graduationYear: string;
+  programmeGraduated: string;
+  currentRole: string;
+  employerHospital: string;
+  country: string;
+  licensingStatus: string;
+  verifiedTranscript: boolean;
+  avatarUrl: string;
+  quote?: string;
+}
+
+export interface ContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  phone: string;
+  subject: string;
+  department: string;
+  message: string;
+  createdAt: string;
+  status: 'New' | 'Replied';
 }

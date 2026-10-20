@@ -219,8 +219,8 @@ export const ApplicantPortal: React.FC<ApplicantPortalProps> = ({ onBackToSite, 
                   Admissions counselors are available Monday–Friday to review prerequisite credits and provide financial aid counseling.
                 </p>
                 <div className="pt-2 text-slate-200">
-                  <div><strong>Email:</strong> admissions@fortunecollege.edu</div>
-                  <div><strong>Hotline:</strong> +1 (800) 459-3220</div>
+                  <div><strong>Email:</strong> admissions@fortunecollege.edu.ng</div>
+                  <div><strong>Hotline:</strong> +234 803 459 3220</div>
                 </div>
               </div>
             </div>

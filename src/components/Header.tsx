@@ -15,6 +15,12 @@ import {
   Stethoscope,
   LogOut,
   ExternalLink,
+  BookOpen,
+  DollarSign,
+  Award,
+  Users,
+  Home,
+  HeartHandshake,
 } from 'lucide-react';
 import { InstitutionSettings, User } from '../types';
 
@@ -44,14 +50,23 @@ export const Header: React.FC<HeaderProps> = ({
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [portalDropdownOpen, setPortalDropdownOpen] = useState(false);
 
+  const navigateTo = (view: string) => {
+    setActiveView(view);
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    setMobileMenuOpen(false);
+  };
+
   const navItems = [
-    { label: 'Home', action: () => { setActiveView('home'); window.scrollTo({ top: 0, behavior: 'smooth' }); } },
-    { label: 'About', action: () => { setActiveView('home'); onNavigateSection('why-choose'); } },
-    { label: 'Programmes', action: () => { setActiveView('home'); onNavigateSection('programmes'); } },
-    { label: 'Clinical Training', action: () => { setActiveView('home'); onNavigateSection('clinical-training'); } },
-    { label: 'Admissions', action: () => { setActiveView('home'); onNavigateSection('admissions'); } },
-    { label: 'News & Events', action: () => { setActiveView('home'); onNavigateSection('news-events'); } },
-    { label: 'Campus Tour', action: () => { setActiveView('home'); onNavigateSection('gallery'); } },
+    { label: 'Home', view: 'home' },
+    { label: 'About', view: 'about' },
+    { label: 'Programmes', view: 'programmes' },
+    { label: 'Clinical Training', view: 'clinical-training' },
+    { label: 'Admissions', view: 'admissions' },
+    { label: 'Faculty', view: 'faculty' },
+    { label: 'News & Events', view: 'news-events' },
+    { label: 'Campus Life', view: 'campus-life' },
+    { label: 'Library', view: 'library' },
+    { label: 'Contact', view: 'contact' },
   ];
 
   return (
@@ -72,14 +87,7 @@ export const Header: React.FC<HeaderProps> = ({
               <Phone className="w-3.5 h-3.5 text-[#00A8B5] shrink-0" />
               <span>{settings.phone}</span>
             </a>
-            <a
-              href={`mailto:${settings.admissionsEmail}`}
-              className="hidden md:flex items-center gap-1.5 text-slate-300 hover:text-[#00A8B5] transition-colors"
-            >
-              <Mail className="w-3.5 h-3.5 text-[#00A8B5] shrink-0" />
-              <span>{settings.admissionsEmail}</span>
-            </a>
-            <span className="hidden lg:flex items-center gap-1.5 text-slate-400">
+            <span className="hidden md:flex items-center gap-1.5 text-slate-400">
               <Clock className="w-3.5 h-3.5 text-[#00A8B5] shrink-0" />
               <span>{settings.officeHours}</span>
             </span>
@@ -104,7 +112,7 @@ export const Header: React.FC<HeaderProps> = ({
                     })
                   }
                   title="Switch to Public Mode"
-                  className="text-slate-400 hover:text-rose-300 p-1 transition-colors"
+                  className="text-slate-400 hover:text-rose-300 p-1 transition-colors cursor-pointer"
                 >
                   <LogOut className="w-3.5 h-3.5" />
                 </button>
@@ -124,13 +132,10 @@ export const Header: React.FC<HeaderProps> = ({
         <div className="max-w-7xl mx-auto flex items-center justify-between">
           {/* Logo */}
           <button
-            onClick={() => {
-              setActiveView('home');
-              window.scrollTo({ top: 0, behavior: 'smooth' });
-            }}
+            onClick={() => navigateTo('home')}
             className="flex items-center gap-3 text-left group cursor-pointer focus:outline-hidden"
           >
-            <div className="w-10 h-10 rounded-lg bg-[#0A2540] flex items-center justify-center text-white shadow-xs group-hover:bg-[#00A8B5] transition-colors relative">
+            <div className="w-10 h-10 rounded-lg bg-[#0A2540] flex items-center justify-center text-white shadow-xs group-hover:bg-[#00A8B5] transition-colors relative shrink-0">
               <GraduationCap className="w-6 h-6 text-white" />
               <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-[#00A8B5] flex items-center justify-center text-white border border-white">
                 <Stethoscope className="w-2.5 h-2.5" />
@@ -141,18 +146,39 @@ export const Header: React.FC<HeaderProps> = ({
                 {settings.name}
               </span>
               <span className="block text-[11px] font-medium text-[#667085] tracking-wide uppercase">
-                Nursing & Healthcare Sciences
+                Nursing &amp; Healthcare Sciences
               </span>
             </div>
           </button>
 
           {/* Desktop Nav Items */}
-          <div className="hidden lg:flex items-center gap-1 xl:gap-2">
+          <div className="hidden xl:flex items-center gap-1">
             {navItems.map((item, idx) => (
               <button
                 key={idx}
-                onClick={item.action}
-                className="px-3 py-1.5 text-sm font-medium text-[#172B4D] hover:text-[#00A8B5] transition-colors rounded-md hover:bg-slate-50 cursor-pointer"
+                onClick={() => navigateTo(item.view)}
+                className={`px-2.5 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                  activeView === item.view
+                    ? 'text-[#00A8B5] bg-teal-50/80 font-bold'
+                    : 'text-[#172B4D] hover:text-[#00A8B5] hover:bg-slate-50'
+                }`}
+              >
+                {item.label}
+              </button>
+            ))}
+          </div>
+
+          {/* Tablet Nav (Compact) */}
+          <div className="hidden lg:flex xl:hidden items-center gap-1">
+            {navItems.slice(0, 6).map((item, idx) => (
+              <button
+                key={idx}
+                onClick={() => navigateTo(item.view)}
+                className={`px-2 py-1.5 text-xs font-semibold rounded-md transition-colors cursor-pointer ${
+                  activeView === item.view
+                    ? 'text-[#00A8B5] bg-teal-50/80 font-bold'
+                    : 'text-[#172B4D] hover:text-[#00A8B5] hover:bg-slate-50'
+                }`}
               >
                 {item.label}
               </button>
@@ -183,51 +209,146 @@ export const Header: React.FC<HeaderProps> = ({
 
               {portalDropdownOpen && (
                 <div
-                  className="absolute right-0 mt-2 w-64 bg-white rounded-xl shadow-xl border border-[#E5EAF0] py-2 z-50 animate-in fade-in slide-in-from-top-2"
+                  className="absolute right-0 mt-2 w-72 bg-white rounded-xl shadow-2xl border border-[#E5EAF0] py-2 z-50 animate-in fade-in slide-in-from-top-2 max-h-[85vh] overflow-y-auto"
                   onMouseLeave={() => setPortalDropdownOpen(false)}
                 >
-                  <div className="px-3 py-1.5 border-b border-slate-100 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                    Fortune Institutional Portals
+                  {/* Category 1: Students & Learners */}
+                  <div className="px-3 py-1 bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500">
+                    Students &amp; Applicants
                   </div>
                   <button
                     onClick={() => {
                       onOpenPortal('applicant');
                       setPortalDropdownOpen(false);
                     }}
-                    className="w-full text-left px-3 py-2 text-sm text-[#172B4D] hover:bg-slate-50 hover:text-[#00A8B5] flex items-center justify-between"
+                    className="w-full text-left px-3 py-1.5 text-xs text-[#172B4D] hover:bg-teal-50 hover:text-[#00A8B5] flex items-center justify-between cursor-pointer"
                   >
-                    <span>Applicant Portal</span>
-                    <span className="text-[11px] text-slate-400">Track & Docs</span>
+                    <span>Applicant Tracking Portal</span>
+                    <span className="text-[10px] text-slate-400">Status &amp; Docs</span>
                   </button>
                   <button
                     onClick={() => {
                       onOpenPortal('student');
                       setPortalDropdownOpen(false);
                     }}
-                    className="w-full text-left px-3 py-2 text-sm text-[#172B4D] hover:bg-slate-50 hover:text-[#00A8B5] flex items-center justify-between"
+                    className="w-full text-left px-3 py-1.5 text-xs text-[#172B4D] hover:bg-teal-50 hover:text-[#00A8B5] flex items-center justify-between cursor-pointer"
                   >
-                    <span>Student Portal</span>
-                    <span className="text-[11px] text-slate-400">Courses & Logbook</span>
+                    <span>Student Academic Portal</span>
+                    <span className="text-[10px] text-slate-400">Courses &amp; Logbook</span>
                   </button>
+                  <button
+                    onClick={() => {
+                      onOpenPortal('parent');
+                      setPortalDropdownOpen(false);
+                    }}
+                    className="w-full text-left px-3 py-1.5 text-xs text-[#172B4D] hover:bg-teal-50 hover:text-[#00A8B5] flex items-center justify-between cursor-pointer"
+                  >
+                    <span>Parent &amp; Guardian Portal</span>
+                    <span className="text-[10px] text-slate-400">Ward Progress</span>
+                  </button>
+
+                  {/* Category 2: Faculty & Clinical */}
+                  <div className="px-3 py-1 mt-1 bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500 border-t border-slate-100">
+                    Faculty &amp; Clinical Preceptors
+                  </div>
                   <button
                     onClick={() => {
                       onOpenPortal('clinical_instructor');
                       setPortalDropdownOpen(false);
                     }}
-                    className="w-full text-left px-3 py-2 text-sm text-[#172B4D] hover:bg-slate-50 hover:text-[#00A8B5] flex items-center justify-between"
+                    className="w-full text-left px-3 py-1.5 text-xs text-[#172B4D] hover:bg-teal-50 hover:text-[#00A8B5] flex items-center justify-between cursor-pointer"
                   >
                     <span>Clinical Instructor Portal</span>
-                    <span className="text-[11px] text-slate-400">Assessments</span>
+                    <span className="text-[10px] text-slate-400">OSCE &amp; Wards</span>
                   </button>
-                  <div className="border-t border-slate-100 my-1"></div>
+                  <button
+                    onClick={() => {
+                      onOpenPortal('lecturer');
+                      setPortalDropdownOpen(false);
+                    }}
+                    className="w-full text-left px-3 py-1.5 text-xs text-[#172B4D] hover:bg-teal-50 hover:text-[#00A8B5] flex items-center justify-between cursor-pointer"
+                  >
+                    <span>Faculty &amp; Lecturer Portal</span>
+                    <span className="text-[10px] text-slate-400">Courses &amp; CA</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      onOpenPortal('examination_officer');
+                      setPortalDropdownOpen(false);
+                    }}
+                    className="w-full text-left px-3 py-1.5 text-xs text-[#172B4D] hover:bg-teal-50 hover:text-[#00A8B5] flex items-center justify-between cursor-pointer"
+                  >
+                    <span>Examination Board</span>
+                    <span className="text-[10px] text-slate-400">Senate Moderation</span>
+                  </button>
+
+                  {/* Category 3: Administration */}
+                  <div className="px-3 py-1 mt-1 bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500 border-t border-slate-100">
+                    Administration &amp; Bursary
+                  </div>
+                  <button
+                    onClick={() => {
+                      onOpenPortal('admissions_officer');
+                      setPortalDropdownOpen(false);
+                    }}
+                    className="w-full text-left px-3 py-1.5 text-xs text-[#172B4D] hover:bg-teal-50 hover:text-[#00A8B5] flex items-center justify-between cursor-pointer"
+                  >
+                    <span>Admissions Directorate</span>
+                    <span className="text-[10px] text-slate-400">Screening &amp; Offers</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      onOpenPortal('finance_officer');
+                      setPortalDropdownOpen(false);
+                    }}
+                    className="w-full text-left px-3 py-1.5 text-xs text-[#172B4D] hover:bg-teal-50 hover:text-[#00A8B5] flex items-center justify-between cursor-pointer"
+                  >
+                    <span>Bursary &amp; Tuition Portal</span>
+                    <span className="text-[10px] text-slate-400">Receipts &amp; Fees</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      onOpenPortal('librarian');
+                      setPortalDropdownOpen(false);
+                    }}
+                    className="w-full text-left px-3 py-1.5 text-xs text-[#172B4D] hover:bg-teal-50 hover:text-[#00A8B5] flex items-center justify-between cursor-pointer"
+                  >
+                    <span>Medical Librarian Portal</span>
+                    <span className="text-[10px] text-slate-400">Holdings &amp; Loans</span>
+                  </button>
+                  <button
+                    onClick={() => {
+                      onOpenPortal('student_affairs');
+                      setPortalDropdownOpen(false);
+                    }}
+                    className="w-full text-left px-3 py-1.5 text-xs text-[#172B4D] hover:bg-teal-50 hover:text-[#00A8B5] flex items-center justify-between cursor-pointer"
+                  >
+                    <span>Student Affairs &amp; Housing</span>
+                    <span className="text-[10px] text-slate-400">Hostel Beds</span>
+                  </button>
+
+                  {/* Category 4: Alumni & Executive */}
+                  <div className="px-3 py-1 mt-1 bg-slate-50 text-[10px] font-bold uppercase tracking-wider text-slate-500 border-t border-slate-100">
+                    Alumni &amp; Leadership
+                  </div>
+                  <button
+                    onClick={() => {
+                      onOpenPortal('alumni');
+                      setPortalDropdownOpen(false);
+                    }}
+                    className="w-full text-left px-3 py-1.5 text-xs text-[#172B4D] hover:bg-teal-50 hover:text-[#00A8B5] flex items-center justify-between cursor-pointer"
+                  >
+                    <span>Alumni Global Network</span>
+                    <span className="text-[10px] text-slate-400">Transcripts</span>
+                  </button>
                   <button
                     onClick={() => {
                       onOpenPortal('admin');
                       setPortalDropdownOpen(false);
                     }}
-                    className="w-full text-left px-3 py-2 text-sm text-[#0A2540] font-semibold hover:bg-teal-50 hover:text-[#00A8B5] flex items-center justify-between"
+                    className="w-full text-left px-3 py-2 text-xs font-bold text-[#0A2540] hover:bg-teal-50 hover:text-[#00A8B5] flex items-center justify-between border-t border-slate-100 cursor-pointer"
                   >
-                    <span>Administration & CMS</span>
+                    <span>Provost &amp; Central CMS</span>
                     <span className="text-[10px] bg-teal-100 text-teal-800 px-1.5 py-0.5 rounded font-mono">
                       CMS
                     </span>
@@ -258,14 +379,14 @@ export const Header: React.FC<HeaderProps> = ({
 
         {/* Mobile Navigation Drawer */}
         {mobileMenuOpen && (
-          <div className="lg:hidden mt-3 pt-3 border-t border-[#E5EAF0] pb-4 px-2 space-y-2 bg-white animate-in slide-in-from-top-2">
+          <div className="lg:hidden mt-3 pt-3 border-t border-[#E5EAF0] pb-4 px-2 space-y-2 bg-white animate-in slide-in-from-top-2 max-h-[80vh] overflow-y-auto">
             <div className="grid grid-cols-2 gap-2 pb-2">
               <button
                 onClick={() => {
                   onOpenApply();
                   setMobileMenuOpen(false);
                 }}
-                className="w-full bg-[#00A8B5] text-white font-semibold py-2.5 rounded-lg text-sm text-center"
+                className="w-full bg-[#00A8B5] text-white font-semibold py-2.5 rounded-lg text-xs text-center cursor-pointer"
               >
                 Apply for Admission
               </button>
@@ -274,7 +395,7 @@ export const Header: React.FC<HeaderProps> = ({
                   onOpenPortal('applicant');
                   setMobileMenuOpen(false);
                 }}
-                className="w-full bg-[#0A2540] text-white font-semibold py-2.5 rounded-lg text-sm text-center"
+                className="w-full bg-[#0A2540] text-white font-semibold py-2.5 rounded-lg text-xs text-center cursor-pointer"
               >
                 Applicant Portal
               </button>
@@ -284,11 +405,12 @@ export const Header: React.FC<HeaderProps> = ({
               {navItems.map((item, idx) => (
                 <button
                   key={idx}
-                  onClick={() => {
-                    item.action();
-                    setMobileMenuOpen(false);
-                  }}
-                  className="w-full text-left px-3 py-2 text-sm font-medium text-[#172B4D] hover:bg-slate-100 rounded-md"
+                  onClick={() => navigateTo(item.view)}
+                  className={`w-full text-left px-3 py-2 text-xs font-semibold rounded-md ${
+                    activeView === item.view
+                      ? 'bg-teal-50 text-[#00A8B5] font-bold'
+                      : 'text-[#172B4D] hover:bg-slate-100'
+                  }`}
                 >
                   {item.label}
                 </button>
@@ -296,37 +418,32 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
 
             <div className="border-t border-slate-100 pt-3 space-y-1 text-xs text-slate-600">
-              <div className="font-semibold text-slate-800 px-3 pb-1">Campus Portals</div>
-              <button
-                onClick={() => {
-                  onOpenPortal('student');
-                  setMobileMenuOpen(false);
-                }}
-                className="w-full text-left px-3 py-1.5 hover:text-[#00A8B5] flex items-center justify-between"
-              >
-                <span>Student Portal</span>
-                <ExternalLink className="w-3 h-3 text-slate-400" />
-              </button>
-              <button
-                onClick={() => {
-                  onOpenPortal('clinical_instructor');
-                  setMobileMenuOpen(false);
-                }}
-                className="w-full text-left px-3 py-1.5 hover:text-[#00A8B5] flex items-center justify-between"
-              >
-                <span>Clinical Instructor Portal</span>
-                <ExternalLink className="w-3 h-3 text-slate-400" />
-              </button>
-              <button
-                onClick={() => {
-                  onOpenPortal('admin');
-                  setMobileMenuOpen(false);
-                }}
-                className="w-full text-left px-3 py-1.5 hover:text-[#00A8B5] flex items-center justify-between text-teal-700 font-semibold"
-              >
-                <span>Admin & CMS Dashboard</span>
-                <ExternalLink className="w-3 h-3 text-teal-600" />
-              </button>
+              <div className="font-semibold text-slate-800 px-3 pb-1">All Institutional Portals</div>
+              {[
+                { id: 'student', label: 'Student Academic Portal' },
+                { id: 'parent', label: 'Parent & Guardian Portal' },
+                { id: 'clinical_instructor', label: 'Clinical Instructor Portal' },
+                { id: 'lecturer', label: 'Faculty & Lecturer Portal' },
+                { id: 'examination_officer', label: 'Examination & Senate Board' },
+                { id: 'admissions_officer', label: 'Admissions Directorate' },
+                { id: 'finance_officer', label: 'Bursary & Accounts' },
+                { id: 'librarian', label: 'Medical Librarian Portal' },
+                { id: 'student_affairs', label: 'Student Affairs & Housing' },
+                { id: 'alumni', label: 'Alumni Global Network' },
+                { id: 'admin', label: 'Admin & CMS Dashboard' },
+              ].map((p) => (
+                <button
+                  key={p.id}
+                  onClick={() => {
+                    onOpenPortal(p.id);
+                    setMobileMenuOpen(false);
+                  }}
+                  className="w-full text-left px-3 py-1.5 hover:text-[#00A8B5] flex items-center justify-between"
+                >
+                  <span>{p.label}</span>
+                  <ExternalLink className="w-3 h-3 text-slate-400" />
+                </button>
+              ))}
             </div>
           </div>
         )}

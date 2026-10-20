@@ -13,6 +13,14 @@ import {
   GalleryItem,
   User,
   CourseRecord,
+  FacultyMember,
+  DepartmentInfo,
+  ExamRecord,
+  FinanceInvoice,
+  LibraryResource,
+  HostelAllocation,
+  AlumniProfile,
+  ContactMessage,
 } from '../types';
 
 const STORAGE_KEYS = {
@@ -30,19 +38,28 @@ const STORAGE_KEYS = {
   GALLERY: 'fcn_gallery',
   SUBSCRIBERS: 'fcn_subscribers',
   CURRENT_USER: 'fcn_current_user',
+  USERS: 'fcn_users_directory',
+  FACULTY: 'fcn_faculty',
+  DEPARTMENTS: 'fcn_departments',
+  EXAMS: 'fcn_exams',
+  FINANCE: 'fcn_finance',
+  LIBRARY: 'fcn_library',
+  HOSTELS: 'fcn_hostels',
+  ALUMNI: 'fcn_alumni',
+  CONTACT_MESSAGES: 'fcn_contact_messages',
 };
 
 // Realistic Seed Data
 const DEFAULT_SETTINGS: InstitutionSettings = {
   name: 'Fortune College of Nursing',
   motto: 'Excellence in Nursing Science, Compassionate Clinical Care',
-  address: '14 Healthcare Boulevard, Medical District, Suite 500',
-  phone: '+1 (800) 459-3220',
-  admissionsEmail: 'admissions@fortunecollege.edu',
-  supportEmail: 'registrar@fortunecollege.edu',
-  officeHours: 'Monday – Friday: 8:00 AM – 5:30 PM (EST)',
-  emergencyContact: 'Campus Clinical Unit: +1 (800) 459-3299',
-  accreditationText: 'Accredited by the Board of Nursing Education and Nursing & Midwifery Council',
+  address: '#6 Udo Usoro Lane, Efiat Offot, P.M.B. 1012, Uyo. Akwa Ibom State. Nigeria.',
+  phone: '+234 803 459 3220',
+  admissionsEmail: 'admissions@fortunecollege.edu.ng',
+  supportEmail: 'registrar@fortunecollege.edu.ng',
+  officeHours: 'Monday – Friday: 8:00 AM – 5:00 PM (WAT)',
+  emergencyContact: 'Campus Clinical Unit: +234 802 399 1012',
+  accreditationText: 'Accredited by the Nursing & Midwifery Council of Nigeria (NMCN) & National Board for Technical Education (NBTE)',
   foundedYear: '1999',
 };
 
@@ -512,6 +529,16 @@ const DEFAULT_USERS: User[] = [
     studentId: 'FCN-2024-089',
     department: 'Department of Nursing Science',
     title: 'Year 3 B.N.Sc. Nursing Student',
+    avatar: 'https://images.unsplash.com/photo-1594824813589-3221b6d17b48?auto=format&fit=crop&q=80&w=200',
+  },
+  {
+    id: 'usr-applicant',
+    name: 'David Adebayo',
+    email: 'david.adebayo@gmail.com',
+    role: 'applicant',
+    applicantId: 'APP-2026-1044',
+    title: 'Prospective Nursing Applicant (B.N.Sc.)',
+    avatar: 'https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&q=80&w=200',
   },
   {
     id: 'usr-instructor',
@@ -520,6 +547,79 @@ const DEFAULT_USERS: User[] = [
     role: 'clinical_instructor',
     department: 'Department of Clinical Education',
     title: 'Lead Clinical Preceptor & Simulation Coordinator',
+    avatar: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=200',
+  },
+  {
+    id: 'usr-lecturer',
+    name: 'Dr. Samuel Thorne, Ph.D. RN',
+    email: 's.thorne@fortunecollege.edu',
+    role: 'lecturer',
+    department: 'Department of Nursing Science',
+    title: 'Associate Professor & Lead Lecturer in Critical Care',
+    specialization: 'Medical-Surgical Nursing & Pharmacology',
+    avatar: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=200',
+  },
+  {
+    id: 'usr-admissions',
+    name: 'Mrs. Beatrice Lawson, M.Ed.',
+    email: 'admissions.officer@fortunecollege.edu',
+    role: 'admissions_officer',
+    department: 'Admissions & Student Recruitment',
+    title: 'Chief Admissions Officer & Credential Evaluator',
+    avatar: 'https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&q=80&w=200',
+  },
+  {
+    id: 'usr-exams',
+    name: 'Dr. Kingsley Obi, Ph.D.',
+    email: 'exams.office@fortunecollege.edu',
+    role: 'examination_officer',
+    department: 'Examination & Academic Records',
+    title: 'Director of Examination Records & CGPA Audit',
+    avatar: 'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&q=80&w=200',
+  },
+  {
+    id: 'usr-finance',
+    name: 'Mr. Rowland Mensah, FCA',
+    email: 'bursar@fortunecollege.edu',
+    role: 'finance_officer',
+    department: 'Bursary & Financial Services',
+    title: 'College Bursar & Director of Finance',
+    avatar: 'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&q=80&w=200',
+  },
+  {
+    id: 'usr-librarian',
+    name: 'Mrs. Deborah Adeyemi, MLS',
+    email: 'library@fortunecollege.edu',
+    role: 'librarian',
+    department: 'Health Sciences Library & Information',
+    title: 'Head Health Sciences Librarian',
+    avatar: 'https://images.unsplash.com/photo-1580489944761-15a19d654956?auto=format&fit=crop&q=80&w=200',
+  },
+  {
+    id: 'usr-student-affairs',
+    name: 'Dr. Tunde Bakare, RN FWACN',
+    email: 'studentaffairs@fortunecollege.edu',
+    role: 'student_affairs',
+    department: 'Student Affairs & Campus Life',
+    title: 'Dean of Student Affairs & Housing Director',
+    avatar: 'https://images.unsplash.com/photo-1519085360753-af0119f7cbe7?auto=format&fit=crop&q=80&w=200',
+  },
+  {
+    id: 'usr-parent',
+    name: 'Chief & Mrs. Richard Jenkins',
+    email: 'r.jenkins@familymail.com',
+    role: 'parent',
+    title: 'Parent/Guardian of Sarah Jenkins (Year 3)',
+    avatar: 'https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?auto=format&fit=crop&q=80&w=200',
+  },
+  {
+    id: 'usr-alumni',
+    name: 'Nurse Chinelo Okafor, RN B.N.Sc.',
+    email: 'chinelo.okafor@alumni.fcn.edu',
+    role: 'alumni',
+    department: 'Class of 2022 Alumni Association',
+    title: 'Senior Pediatric ICU Specialist & Alumna',
+    avatar: 'https://images.unsplash.com/photo-1594824813589-3221b6d17b48?auto=format&fit=crop&q=80&w=200',
   },
   {
     id: 'usr-admin',
@@ -527,15 +627,374 @@ const DEFAULT_USERS: User[] = [
     email: 'provost@fortunecollege.edu',
     role: 'admin',
     department: 'Office of the College Provost',
-    title: 'College Provost & Administrator',
+    title: 'College Provost & Chief Academic Officer',
+    avatar: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&q=80&w=200',
+  },
+];
+
+const DEFAULT_DEPARTMENTS: DepartmentInfo[] = [
+  {
+    id: 'dept-1',
+    name: 'Department of Nursing Science',
+    code: 'DNS',
+    hodName: 'Prof. Arthur Vance, Ph.D. RN',
+    hodTitle: 'Professor & Dean of Nursing Science',
+    description: 'Foundational nursing curricula, pathophysiology, clinical therapeutics, leadership ethics, and biomedical sciences.',
+    programmesOffered: ['Bachelor of Nursing Science (B.N.Sc.)', 'General Nursing (RN Diploma)'],
+    laboratories: ['Human Anatomy Laboratory', 'Fundamentals Skills Lab', 'Biochemistry Research Lab'],
+    facultyCount: 16,
+    studentCount: 380,
   },
   {
-    id: 'usr-applicant',
-    name: 'David Adebayo',
-    email: 'david.adebayo@gmail.com',
-    role: 'applicant',
-    applicantId: 'APP-2026-1044',
-    title: 'Prospective Nursing Applicant',
+    id: 'dept-2',
+    name: 'Department of Maternal & Child Health',
+    code: 'DMCH',
+    hodName: 'Dr. Amina Bello, RM FWACN',
+    hodTitle: 'Associate Professor & HOD Maternal Health',
+    description: 'Specialized education in obstetrics, antenatal assessment, labor management, neonatology, and pediatric critical care.',
+    programmesOffered: ['Certified Midwifery Specialist (RM)', 'Pediatric Nursing Certificate'],
+    laboratories: ['Maternal-Fetal Simulation Suite', 'Neonatal Intensive Care Training Lab'],
+    facultyCount: 12,
+    studentCount: 220,
+  },
+  {
+    id: 'dept-3',
+    name: 'Department of Specialized & Surgical Nursing',
+    code: 'DSSN',
+    hodName: 'Dr. Samuel Thorne, Ph.D. RN',
+    hodTitle: 'Senior Lecturer & Coordinator Surgical Sciences',
+    description: 'Post-basic perioperative techniques, sterile scrub nursing, anesthesia assistance, and recovery room care.',
+    programmesOffered: ['Post-Basic Perioperative Nursing (CPN)', 'Surgical Instrument Technology'],
+    laboratories: ['Simulated Operating Theater', 'PACU Recovery Bay', 'Sterilization & Autoclave Unit'],
+    facultyCount: 10,
+    studentCount: 140,
+  },
+  {
+    id: 'dept-4',
+    name: 'Department of Critical Care & Emergency',
+    code: 'DCCE',
+    hodName: 'Dr. Linda Morris, RN MSN',
+    hodTitle: 'Clinical Associate Professor & Preceptor Director',
+    description: 'High-acuity emergency triage, cardiovascular hemodynamic monitoring, mechanical ventilation, and trauma nursing.',
+    programmesOffered: ['Post-Basic Intensive & Critical Care Nursing (CCRN)', 'Emergency Trauma Practicum'],
+    laboratories: ['ICU High-Fidelity Telemetry Suite', 'Mobile Trauma Dispatch Simulator'],
+    facultyCount: 14,
+    studentCount: 190,
+  },
+];
+
+const DEFAULT_FACULTY: FacultyMember[] = [
+  {
+    id: 'fac-1',
+    name: 'Prof. Arthur Vance, Ph.D. RN',
+    designation: 'College Provost & Professor of Nursing Education',
+    department: 'Department of Nursing Science',
+    qualifications: 'B.Sc. (Nursing), M.Sc. (Ed.), Ph.D. (Health Sciences), RN, RM, FWACN',
+    specialization: 'Nursing Pedagogy, Curriculum Architecture & Health Policy',
+    email: 'provost@fortunecollege.edu',
+    office: 'Senate Building, Suite 301',
+    avatarUrl: 'https://images.unsplash.com/photo-1537368910025-700350fe46c7?auto=format&fit=crop&q=80&w=400',
+    bio: 'Over 28 years of collegiate leadership in nursing sciences, former national licensing board examiner, and published author in clinical competency evaluation.',
+    clinicalAffiliation: 'Metropolitan University Teaching Hospital',
+    coursesTaught: ['NUR 401: Leadership & Nursing Ethics', 'NUR 420: Healthcare Policy & Governance'],
+  },
+  {
+    id: 'fac-2',
+    name: 'Dr. Linda Morris, RN MSN',
+    designation: 'Lead Clinical Preceptor & Associate Professor',
+    department: 'Department of Critical Care & Emergency',
+    qualifications: 'B.N.Sc., MSN (Critical Care), CCRN, Certified Healthcare Simulation Educator (CHSE)',
+    specialization: 'Invasive Hemodynamics, Mechanical Ventilation & Simulation Training',
+    email: 'l.morris@fortunecollege.edu',
+    office: 'Simulation Center, Office 104',
+    avatarUrl: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=400',
+    bio: 'Pioneered the college high-fidelity biometric telemetry simulation program. Acts as clinical supervisor for regional hospital emergency units.',
+    clinicalAffiliation: 'St. Jude Heart & Vascular Center',
+    coursesTaught: ['NUR 301: Med-Surg Clinical Practicum II', 'NUR 318: Critical Care Essentials'],
+  },
+  {
+    id: 'fac-3',
+    name: 'Dr. Samuel Thorne, Ph.D. RN',
+    designation: 'Associate Professor & Surgical Theater Lead',
+    department: 'Department of Specialized & Surgical Nursing',
+    qualifications: 'B.Sc. (Nursing), M.Sc. (Surgical Sciences), Ph.D., CPN',
+    specialization: 'Perioperative Nursing, Surgical Asepsis & Laser Safety',
+    email: 's.thorne@fortunecollege.edu',
+    office: 'Science Complex, Room 215',
+    avatarUrl: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=400',
+    bio: 'Served as Chief Operating Room Nurse across 3 tertiary facilities before joining Fortune faculty to establish our Post-Basic Theater programme.',
+    clinicalAffiliation: 'Children Specialized Teaching Hospital',
+    coursesTaught: ['NUR 305: Clinical Pharmacology & Dosages', 'NUR 410: Operating Theater Principles'],
+  },
+  {
+    id: 'fac-4',
+    name: 'Dr. Amina Bello, RM FWACN',
+    designation: 'Senior Lecturer & Head of Maternal Health',
+    department: 'Department of Maternal & Child Health',
+    qualifications: 'B.N.Sc., M.Sc. (Maternal & Child Health), RM, FWACN',
+    specialization: 'Obstetric Emergencies, High-Risk Labor & Neonatal Resuscitation',
+    email: 'a.bello@fortunecollege.edu',
+    office: 'Maternal Wing, Suite 108',
+    avatarUrl: 'https://images.unsplash.com/photo-1594824813589-3221b6d17b48?auto=format&fit=crop&q=80&w=400',
+    bio: 'Dedicated advocate for respectful maternal care and reduction of perinatal mortality, mentoring over 500 certified midwives.',
+    clinicalAffiliation: 'Metropolitan Maternity Center',
+    coursesTaught: ['NUR 308: Pediatric & Neonatal Nursing', 'NUR 312: Maternal-Child Clinical Rotations'],
+  },
+];
+
+const DEFAULT_EXAMS: ExamRecord[] = [
+  {
+    id: 'ex-101',
+    studentId: 'FCN-2024-089',
+    studentName: 'Sarah Jenkins',
+    courseCode: 'NUR 301',
+    courseTitle: 'Medical-Surgical Nursing Practicum II',
+    continuousAssessment: 27,
+    examScore: 61,
+    totalScore: 88,
+    grade: 'A',
+    gradePoint: 4.0,
+    semester: 'First Semester',
+    status: 'Senate Approved',
+  },
+  {
+    id: 'ex-102',
+    studentId: 'FCN-2024-089',
+    studentName: 'Sarah Jenkins',
+    courseCode: 'NUR 305',
+    courseTitle: 'Clinical Pharmacology & Dosage Calculation',
+    continuousAssessment: 26,
+    examScore: 58,
+    totalScore: 84,
+    grade: 'B+',
+    gradePoint: 3.5,
+    semester: 'First Semester',
+    status: 'Senate Approved',
+  },
+  {
+    id: 'ex-103',
+    studentId: 'FCN-2024-089',
+    studentName: 'Sarah Jenkins',
+    courseCode: 'NUR 308',
+    courseTitle: 'Pediatric & Neonatal Nursing Care',
+    continuousAssessment: 28,
+    examScore: 64,
+    totalScore: 92,
+    grade: 'A',
+    gradePoint: 4.0,
+    semester: 'Second Semester',
+    status: 'Moderated',
+  },
+  {
+    id: 'ex-104',
+    studentId: 'FCN-2024-092',
+    studentName: 'Emeka Nwosu',
+    courseCode: 'NUR 301',
+    courseTitle: 'Medical-Surgical Nursing Practicum II',
+    continuousAssessment: 24,
+    examScore: 55,
+    totalScore: 79,
+    grade: 'B',
+    gradePoint: 3.0,
+    semester: 'First Semester',
+    status: 'Senate Approved',
+  },
+];
+
+const DEFAULT_INVOICES: FinanceInvoice[] = [
+  {
+    id: 'INV-2026-001',
+    studentId: 'FCN-2024-089',
+    studentName: 'Sarah Jenkins',
+    session: '2026/2027 Academic Session',
+    semester: 'First Semester',
+    feeType: 'Tuition',
+    amountDue: 2400,
+    amountPaid: 2400,
+    dueDate: '2026-09-15',
+    status: 'Paid',
+    receiptNumber: 'RCP-FCN-99201',
+    paidAt: '2026-09-02',
+  },
+  {
+    id: 'INV-2026-002',
+    studentId: 'FCN-2024-089',
+    studentName: 'Sarah Jenkins',
+    session: '2026/2027 Academic Session',
+    semester: 'First Semester',
+    feeType: 'Clinical Lab Levy',
+    amountDue: 650,
+    amountPaid: 650,
+    dueDate: '2026-09-20',
+    status: 'Paid',
+    receiptNumber: 'RCP-FCN-99202',
+    paidAt: '2026-09-02',
+  },
+  {
+    id: 'INV-2026-003',
+    studentId: 'FCN-2024-089',
+    session: '2026/2027 Academic Session',
+    semester: 'Second Semester',
+    studentName: 'Sarah Jenkins',
+    feeType: 'Tuition',
+    amountDue: 2400,
+    amountPaid: 0,
+    dueDate: '2027-01-20',
+    status: 'Pending',
+  },
+  {
+    id: 'INV-2026-004',
+    studentId: 'APP-2026-1044',
+    studentName: 'David Adebayo',
+    session: '2026/2027 Academic Session',
+    semester: 'Admission',
+    feeType: 'Matriculation',
+    amountDue: 500,
+    amountPaid: 500,
+    dueDate: '2026-10-01',
+    status: 'Paid',
+    receiptNumber: 'RCP-FCN-99411',
+    paidAt: '2026-09-26',
+  },
+];
+
+const DEFAULT_LIBRARY_RESOURCES: LibraryResource[] = [
+  {
+    id: 'lib-1',
+    title: 'Brunner & Suddarth’s Textbook of Medical-Surgical Nursing (15th Ed.)',
+    authors: 'Janice L. Hinkle, Kerry H. Cheever',
+    category: 'Nursing Sciences',
+    isbn: '978-1975161057',
+    shelfLocation: 'Section B, Row 4, Shelf 2',
+    totalCopies: 25,
+    availableCopies: 19,
+    accessType: 'Physical',
+  },
+  {
+    id: 'lib-2',
+    title: 'Pharmacology and the Nursing Process (10th Ed.)',
+    authors: 'Linda Lane Lilley, Shelly Rainforth Collins',
+    category: 'Pharmacology',
+    isbn: '978-0323827973',
+    shelfLocation: 'Section P, Row 2, Shelf 1',
+    totalCopies: 18,
+    availableCopies: 12,
+    accessType: 'Physical',
+  },
+  {
+    id: 'lib-3',
+    title: 'CINAHL Complete & UpToDate Clinical Evidence Database',
+    authors: 'EBSCO Health & Wolters Kluwer',
+    category: 'E-Journal',
+    isbn: 'ONLINE-EBSCO-FCN',
+    shelfLocation: 'Digital Terminals & Remote EZProxy',
+    totalCopies: 500,
+    availableCopies: 500,
+    accessType: 'Clinical Database',
+    databaseUrl: 'https://uptodate.com',
+  },
+  {
+    id: 'lib-4',
+    title: 'Myles Textbook for Midwives (17th Ed.)',
+    authors: 'Jayne E. Marshall, Maureen D. Raynor',
+    category: 'Obstetrics',
+    isbn: '978-0702076466',
+    shelfLocation: 'Section M, Row 3, Shelf 4',
+    totalCopies: 15,
+    availableCopies: 8,
+    accessType: 'Physical',
+  },
+];
+
+const DEFAULT_HOSTEL_ALLOCATIONS: HostelAllocation[] = [
+  {
+    id: 'hst-1',
+    studentId: 'FCN-2024-089',
+    studentName: 'Sarah Jenkins',
+    gender: 'Female',
+    hallName: 'Florence Nightingale Hall (Block A)',
+    roomNumber: 'A-204',
+    bedSpace: 'Bed 2 (Window Side)',
+    session: '2026/2027 Academic Session',
+    status: 'Checked In',
+  },
+  {
+    id: 'hst-2',
+    studentId: 'FCN-2024-092',
+    studentName: 'Emeka Nwosu',
+    gender: 'Male',
+    hallName: 'Mary Seacole Hall (Block C)',
+    roomNumber: 'C-108',
+    bedSpace: 'Bed 1',
+    session: '2026/2027 Academic Session',
+    status: 'Checked In',
+  },
+];
+
+const DEFAULT_ALUMNI_PROFILES: AlumniProfile[] = [
+  {
+    id: 'alm-1',
+    name: 'Nurse Chinelo Okafor, RN B.N.Sc.',
+    graduationYear: '2022',
+    programmeGraduated: 'Bachelor of Nursing Science (B.N.Sc.)',
+    currentRole: 'Senior Pediatric ICU Specialist',
+    employerHospital: 'University Teaching Hospital',
+    country: 'United Kingdom / Nigeria',
+    licensingStatus: 'NMC UK & NMCN Licensed',
+    verifiedTranscript: true,
+    avatarUrl: 'https://images.unsplash.com/photo-1594824813589-3221b6d17b48?auto=format&fit=crop&q=80&w=400',
+    quote: 'Fortune College gave me the procedural precision and critical assessment habits that made international licensing a breeze.',
+  },
+  {
+    id: 'alm-2',
+    name: 'Nurse Marcus Vance, RN CPN',
+    graduationYear: '2021',
+    programmeGraduated: 'Post-Basic Perioperative Nursing',
+    currentRole: 'Lead Operating Theater Sister',
+    employerHospital: 'St. Jude Heart & Vascular Center',
+    country: 'United States',
+    licensingStatus: 'NCLEX-RN & Certified Perioperative Nurse',
+    verifiedTranscript: true,
+    avatarUrl: 'https://images.unsplash.com/photo-1622253692010-333f2da6031d?auto=format&fit=crop&q=80&w=400',
+    quote: 'The surgical theater simulation suites at Fortune mirror real high-acuity suites down to the microscopic instrumentation.',
+  },
+  {
+    id: 'alm-3',
+    name: 'Nurse Amina Bello, RM FWACN',
+    graduationYear: '2020',
+    programmeGraduated: 'Certified Midwifery Specialist',
+    currentRole: 'Clinical Midwife Supervisor',
+    employerHospital: 'Metropolitan Maternity Center',
+    country: 'Nigeria',
+    licensingStatus: 'Fellow West African College of Nursing',
+    verifiedTranscript: true,
+    avatarUrl: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=400',
+    quote: 'My preceptors demonstrated empathy and scientific vigilance in equal measure.',
+  },
+];
+
+const DEFAULT_CONTACT_MESSAGES: ContactMessage[] = [
+  {
+    id: 'msg-1',
+    name: 'Dr. Patricia Ward',
+    email: 'p.ward@stmarys-hospital.org',
+    phone: '+1 (555) 723-9901',
+    subject: 'Clinical Placement Partnership Request',
+    department: 'Clinical Training Office',
+    message: 'St. Mary’s General would like to expand student nursing rotations into our newly commissioned cardiac step-down unit.',
+    createdAt: '2026-09-29 11:40 AM',
+    status: 'New',
+  },
+  {
+    id: 'msg-2',
+    name: 'Ibrahim Danjuma',
+    email: 'ibrahim.d@outlook.com',
+    phone: '+1 (555) 304-8812',
+    subject: 'Transfer Credits Inquiry from Biology Degree',
+    department: 'Admissions Office',
+    message: 'I hold a B.Sc. in Human Physiology and wish to enroll in the Accelerated B.N.Sc. track for Fall 2026.',
+    createdAt: '2026-09-28 02:15 PM',
+    status: 'Replied',
   },
 ];
 
@@ -547,7 +1006,18 @@ export const InsForgeService = {
       localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(DEFAULT_SETTINGS));
       return DEFAULT_SETTINGS;
     }
-    return JSON.parse(raw);
+    const parsed: InstitutionSettings = JSON.parse(raw);
+    if (!parsed.address || parsed.address.includes('Healthcare Boulevard') || !parsed.address.includes('Udo Usoro')) {
+      parsed.address = '#6 Udo Usoro Lane, Efiat Offot, P.M.B. 1012, Uyo. Akwa Ibom State. Nigeria.';
+      parsed.phone = '+234 803 459 3220';
+      parsed.officeHours = 'Monday – Friday: 8:00 AM – 5:00 PM (WAT)';
+      parsed.emergencyContact = 'Campus Clinical Unit: +234 802 399 1012';
+      parsed.admissionsEmail = 'admissions@fortunecollege.edu.ng';
+      parsed.supportEmail = 'registrar@fortunecollege.edu.ng';
+      parsed.accreditationText = 'Accredited by the Nursing & Midwifery Council of Nigeria (NMCN) & National Board for Technical Education (NBTE)';
+      localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(parsed));
+    }
+    return parsed;
   },
 
   updateSettings(settings: InstitutionSettings): void {
@@ -676,6 +1146,15 @@ export const InsForgeService = {
     if (inq) {
       inq.status = status;
       if (notes !== undefined) inq.notes = notes;
+      localStorage.setItem(STORAGE_KEYS.INQUIRIES, JSON.stringify(inquiries));
+    }
+  },
+
+  updateInquiry(id: string, updates: Partial<ProgrammeInquiry>): void {
+    const inquiries = this.getInquiries();
+    const idx = inquiries.findIndex((i) => i.id === id);
+    if (idx >= 0) {
+      inquiries[idx] = { ...inquiries[idx], ...updates };
       localStorage.setItem(STORAGE_KEYS.INQUIRIES, JSON.stringify(inquiries));
     }
   },
@@ -914,18 +1393,248 @@ export const InsForgeService = {
     localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(user));
   },
 
-  getAvailablePresetUsers(): User[] {
+  // --- User Directory & Roles Management ---
+  getUsers(): User[] {
+    const raw = localStorage.getItem(STORAGE_KEYS.USERS);
+    if (!raw) {
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(DEFAULT_USERS));
+      return DEFAULT_USERS;
+    }
+    return JSON.parse(raw);
+  },
+
+  saveUser(user: User): User {
+    const users = this.getUsers();
+    const index = users.findIndex((u) => u.id === user.id);
+    let updatedUser = { ...user };
+    if (index >= 0) {
+      users[index] = { ...users[index], ...user };
+      updatedUser = users[index];
+    } else {
+      updatedUser = {
+        ...user,
+        id: user.id || `usr-${Date.now()}`,
+        status: user.status || 'Active',
+        joinedDate: user.joinedDate || new Date().toISOString().split('T')[0],
+      };
+      users.push(updatedUser);
+    }
+    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+    return updatedUser;
+  },
+
+  deleteUser(userId: string): void {
+    const users = this.getUsers().filter((u) => u.id !== userId);
+    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+  },
+
+  toggleUserStatus(userId: string): User | undefined {
+    const users = this.getUsers();
+    const user = users.find((u) => u.id === userId);
+    if (user) {
+      user.status = user.status === 'Suspended' ? 'Active' : 'Suspended';
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(users));
+      return user;
+    }
+    return undefined;
+  },
+
+  resetUsers(): User[] {
+    localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(DEFAULT_USERS));
     return DEFAULT_USERS;
+  },
+
+  getAvailablePresetUsers(): User[] {
+    return this.getUsers();
   },
 
   // Student Mock Academics
   getStudentCourses(): CourseRecord[] {
     return [
-      { code: 'NUR 301', title: 'Medical-Surgical Nursing Practicum II', creditUnits: 4, semester: 'First Semester', grade: 'A', score: 88, status: 'Passed' },
-      { code: 'NUR 305', title: 'Clinical Pharmacology & Dosage Calculation', creditUnits: 3, semester: 'First Semester', grade: 'A-', score: 84, status: 'Passed' },
-      { code: 'NUR 308', title: 'Pediatric & Neonatal Nursing Care', creditUnits: 3, semester: 'Second Semester', status: 'Enrolled' },
-      { code: 'NUR 312', title: 'Maternal-Child Clinical Rotations', creditUnits: 4, semester: 'Second Semester', status: 'Enrolled' },
-      { code: 'NUR 320', title: 'Nursing Ethics & Healthcare Law', creditUnits: 2, semester: 'Second Semester', status: 'Enrolled' },
+      { code: 'NUR 301', title: 'Medical-Surgical Nursing Practicum II', creditUnits: 4, semester: 'First Semester', grade: 'A', score: 88, status: 'Passed', lecturerName: 'Dr. Samuel Thorne', schedule: 'Mon & Wed 09:00 - 11:30' },
+      { code: 'NUR 305', title: 'Clinical Pharmacology & Dosage Calculation', creditUnits: 3, semester: 'First Semester', grade: 'A-', score: 84, status: 'Passed', lecturerName: 'Dr. Samuel Thorne', schedule: 'Tue & Thu 10:00 - 11:30' },
+      { code: 'NUR 308', title: 'Pediatric & Neonatal Nursing Care', creditUnits: 3, semester: 'Second Semester', status: 'Enrolled', lecturerName: 'Dr. Amina Bello', schedule: 'Tue 08:30 - 11:00' },
+      { code: 'NUR 312', title: 'Maternal-Child Clinical Rotations', creditUnits: 4, semester: 'Second Semester', status: 'Enrolled', lecturerName: 'Dr. Amina Bello & Dr. Linda Morris', schedule: 'Thu & Fri Hospital Ward' },
+      { code: 'NUR 320', title: 'Nursing Ethics & Healthcare Law', creditUnits: 2, semester: 'Second Semester', status: 'Enrolled', lecturerName: 'Prof. Arthur Vance', schedule: 'Mon 14:00 - 16:00' },
     ];
+  },
+
+  // --- Departments ---
+  getDepartments(): DepartmentInfo[] {
+    const raw = localStorage.getItem(STORAGE_KEYS.DEPARTMENTS);
+    if (!raw) {
+      localStorage.setItem(STORAGE_KEYS.DEPARTMENTS, JSON.stringify(DEFAULT_DEPARTMENTS));
+      return DEFAULT_DEPARTMENTS;
+    }
+    return JSON.parse(raw);
+  },
+
+  // --- Faculty ---
+  getFaculty(): FacultyMember[] {
+    const raw = localStorage.getItem(STORAGE_KEYS.FACULTY);
+    if (!raw) {
+      localStorage.setItem(STORAGE_KEYS.FACULTY, JSON.stringify(DEFAULT_FACULTY));
+      return DEFAULT_FACULTY;
+    }
+    return JSON.parse(raw);
+  },
+
+  saveFaculty(facultyMember: FacultyMember): void {
+    const list = this.getFaculty();
+    const idx = list.findIndex((f) => f.id === facultyMember.id);
+    if (idx >= 0) {
+      list[idx] = facultyMember;
+    } else {
+      list.push(facultyMember);
+    }
+    localStorage.setItem(STORAGE_KEYS.FACULTY, JSON.stringify(list));
+  },
+
+  // --- Examinations & CGPA Audit ---
+  getExams(): ExamRecord[] {
+    const raw = localStorage.getItem(STORAGE_KEYS.EXAMS);
+    if (!raw) {
+      localStorage.setItem(STORAGE_KEYS.EXAMS, JSON.stringify(DEFAULT_EXAMS));
+      return DEFAULT_EXAMS;
+    }
+    return JSON.parse(raw);
+  },
+
+  updateExam(id: string, updates: Partial<ExamRecord>): void {
+    const list = this.getExams();
+    const idx = list.findIndex((e) => e.id === id);
+    if (idx >= 0) {
+      list[idx] = { ...list[idx], ...updates };
+      localStorage.setItem(STORAGE_KEYS.EXAMS, JSON.stringify(list));
+    }
+  },
+
+  getExamRecords(): ExamRecord[] {
+    return this.getExams();
+  },
+
+  updateExamRecord(id: string, updates: Partial<ExamRecord>): void {
+    this.updateExam(id, updates);
+  },
+
+  // --- Finance & Billing ---
+  getInvoices(): FinanceInvoice[] {
+    const raw = localStorage.getItem(STORAGE_KEYS.FINANCE);
+    if (!raw) {
+      localStorage.setItem(STORAGE_KEYS.FINANCE, JSON.stringify(DEFAULT_INVOICES));
+      return DEFAULT_INVOICES;
+    }
+    return JSON.parse(raw);
+  },
+
+  payInvoice(id: string, amount: number): FinanceInvoice | undefined {
+    const list = this.getInvoices();
+    const inv = list.find((i) => i.id === id);
+    if (inv) {
+      inv.amountPaid += amount;
+      if (inv.amountPaid >= inv.amountDue) {
+        inv.status = 'Paid';
+        inv.receiptNumber = `RCP-FCN-${Date.now().toString().slice(-5)}`;
+        inv.paidAt = new Date().toISOString().split('T')[0];
+      } else {
+        inv.status = 'Partial';
+      }
+      localStorage.setItem(STORAGE_KEYS.FINANCE, JSON.stringify(list));
+      return inv;
+    }
+    return undefined;
+  },
+
+  // --- Health Sciences Library ---
+  getLibraryResources(): LibraryResource[] {
+    const raw = localStorage.getItem(STORAGE_KEYS.LIBRARY);
+    if (!raw) {
+      localStorage.setItem(STORAGE_KEYS.LIBRARY, JSON.stringify(DEFAULT_LIBRARY_RESOURCES));
+      return DEFAULT_LIBRARY_RESOURCES;
+    }
+    return JSON.parse(raw);
+  },
+
+  borrowBook(id: string): boolean {
+    const list = this.getLibraryResources();
+    const item = list.find((b) => b.id === id);
+    if (item && item.availableCopies > 0) {
+      item.availableCopies -= 1;
+      localStorage.setItem(STORAGE_KEYS.LIBRARY, JSON.stringify(list));
+      return true;
+    }
+    return false;
+  },
+
+  returnBook(id: string): void {
+    const list = this.getLibraryResources();
+    const item = list.find((b) => b.id === id);
+    if (item && item.availableCopies < item.totalCopies) {
+      item.availableCopies += 1;
+      localStorage.setItem(STORAGE_KEYS.LIBRARY, JSON.stringify(list));
+    }
+  },
+
+  // --- Student Affairs & Hostels ---
+  getHostels(): HostelAllocation[] {
+    const raw = localStorage.getItem(STORAGE_KEYS.HOSTELS);
+    if (!raw) {
+      localStorage.setItem(STORAGE_KEYS.HOSTELS, JSON.stringify(DEFAULT_HOSTEL_ALLOCATIONS));
+      return DEFAULT_HOSTEL_ALLOCATIONS;
+    }
+    return JSON.parse(raw);
+  },
+
+  allocateHostel(allocation: Omit<HostelAllocation, 'id'>): HostelAllocation {
+    const list = this.getHostels();
+    const created: HostelAllocation = {
+      ...allocation,
+      id: `hst-${Date.now().toString().slice(-4)}`,
+    };
+    list.push(created);
+    localStorage.setItem(STORAGE_KEYS.HOSTELS, JSON.stringify(list));
+    return created;
+  },
+
+  // --- Alumni Network ---
+  getAlumni(): AlumniProfile[] {
+    const raw = localStorage.getItem(STORAGE_KEYS.ALUMNI);
+    if (!raw) {
+      localStorage.setItem(STORAGE_KEYS.ALUMNI, JSON.stringify(DEFAULT_ALUMNI_PROFILES));
+      return DEFAULT_ALUMNI_PROFILES;
+    }
+    return JSON.parse(raw);
+  },
+
+  // --- Contact Messages ---
+  getContactMessages(): ContactMessage[] {
+    const raw = localStorage.getItem(STORAGE_KEYS.CONTACT_MESSAGES);
+    if (!raw) {
+      localStorage.setItem(STORAGE_KEYS.CONTACT_MESSAGES, JSON.stringify(DEFAULT_CONTACT_MESSAGES));
+      return DEFAULT_CONTACT_MESSAGES;
+    }
+    return JSON.parse(raw);
+  },
+
+  sendContactMessage(msg: Omit<ContactMessage, 'id' | 'createdAt' | 'status'>): ContactMessage {
+    const list = this.getContactMessages();
+    const created: ContactMessage = {
+      ...msg,
+      id: `msg-${Date.now().toString().slice(-4)}`,
+      createdAt: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric', hour: '2-digit', minute: '2-digit' }),
+      status: 'New',
+    };
+    list.unshift(created);
+    localStorage.setItem(STORAGE_KEYS.CONTACT_MESSAGES, JSON.stringify(list));
+    return created;
+  },
+
+  updateContactMessageStatus(id: string, status: ContactMessage['status']): void {
+    const list = this.getContactMessages();
+    const item = list.find((m) => m.id === id);
+    if (item) {
+      item.status = status;
+      localStorage.setItem(STORAGE_KEYS.CONTACT_MESSAGES, JSON.stringify(list));
+    }
   },
 };

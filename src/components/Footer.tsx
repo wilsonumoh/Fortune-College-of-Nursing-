@@ -1,14 +1,13 @@
 import React from 'react';
 import {
   GraduationCap,
-  Stethoscope,
   MapPin,
   Phone,
   Mail,
   ShieldCheck,
   Award,
-  Globe,
   ArrowUp,
+  ExternalLink,
 } from 'lucide-react';
 import { InstitutionSettings } from '../types';
 
@@ -16,7 +15,8 @@ interface FooterProps {
   settings: InstitutionSettings;
   onOpenApply: () => void;
   onOpenPortal: (portalType: string) => void;
-  onNavigateSection: (sectionId: string) => void;
+  onNavigateSection?: (sectionId: string) => void;
+  onNavigateView?: (view: string) => void;
 }
 
 export const Footer: React.FC<FooterProps> = ({
@@ -24,8 +24,17 @@ export const Footer: React.FC<FooterProps> = ({
   onOpenApply,
   onOpenPortal,
   onNavigateSection,
+  onNavigateView,
 }) => {
   const currentYear = new Date().getFullYear();
+
+  const handleNav = (target: string) => {
+    if (onNavigateView) {
+      onNavigateView(target);
+    } else if (onNavigateSection) {
+      onNavigateSection(target);
+    }
+  };
 
   const scrollToTop = () => {
     window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -72,39 +81,38 @@ export const Footer: React.FC<FooterProps> = ({
           {/* Column 2: College */}
           <div className="space-y-3">
             <h4 className="font-bold text-sm text-white uppercase tracking-wider text-[11px] text-[#00A8B5]">
-              College
+              Institution
             </h4>
             <ul className="space-y-2 text-slate-300">
               <li>
-                <button onClick={() => onNavigateSection('why-choose')} className="hover:text-white transition-colors cursor-pointer">
-                  About the College
+                <button onClick={() => handleNav('about')} className="hover:text-white transition-colors cursor-pointer">
+                  About Our College
                 </button>
               </li>
               <li>
-                <button onClick={() => onOpenPortal('admin')} className="hover:text-white transition-colors cursor-pointer">
-                  College Leadership
+                <button onClick={() => handleNav('faculty')} className="hover:text-white transition-colors cursor-pointer">
+                  Faculty &amp; Departments
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigateSection('programmes')} className="hover:text-white transition-colors cursor-pointer">
-                  Academic Departments
+                <button onClick={() => handleNav('clinical-training')} className="hover:text-white transition-colors cursor-pointer">
+                  Simulation Hospital
                 </button>
               </li>
               <li>
-                <button onClick={() => onOpenPortal('clinical_instructor')} className="hover:text-white transition-colors cursor-pointer">
-                  Clinical Faculty &amp; Preceptors
+                <button onClick={() => handleNav('campus-life')} className="hover:text-white transition-colors cursor-pointer">
+                  Campus Life &amp; Hostels
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigateSection('gallery')} className="hover:text-white transition-colors cursor-pointer">
-                  Campus Facilities &amp; Labs
+                <button onClick={() => handleNav('library')} className="hover:text-white transition-colors cursor-pointer">
+                  Health Sciences Library
                 </button>
               </li>
               <li>
-                <span className="text-slate-400 flex items-center gap-1">
-                  <ShieldCheck className="w-3 h-3 text-[#00A8B5]" />
-                  Accreditation Body
-                </span>
+                <button onClick={() => handleNav('contact')} className="hover:text-white transition-colors cursor-pointer">
+                  Contact &amp; Directory
+                </button>
               </li>
             </ul>
           </div>
@@ -116,33 +124,33 @@ export const Footer: React.FC<FooterProps> = ({
             </h4>
             <ul className="space-y-2 text-slate-300">
               <li>
-                <button onClick={() => onNavigateSection('programmes')} className="hover:text-white transition-colors cursor-pointer">
+                <button onClick={() => handleNav('programmes')} className="hover:text-white transition-colors cursor-pointer">
                   Undergraduate B.N.Sc.
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigateSection('programmes')} className="hover:text-white transition-colors cursor-pointer">
+                <button onClick={() => handleNav('programmes')} className="hover:text-white transition-colors cursor-pointer">
                   RN General Nursing Diploma
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigateSection('programmes')} className="hover:text-white transition-colors cursor-pointer">
-                  Post-Basic Perioperative Nursing
+                <button onClick={() => handleNav('programmes')} className="hover:text-white transition-colors cursor-pointer">
+                  Post-Basic Perioperative
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigateSection('programmes')} className="hover:text-white transition-colors cursor-pointer">
-                  Certified Midwifery Specialist
+                <button onClick={() => handleNav('programmes')} className="hover:text-white transition-colors cursor-pointer">
+                  Basic Midwifery (RM)
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigateSection('clinical-training')} className="hover:text-white transition-colors cursor-pointer">
+                <button onClick={() => handleNav('clinical-training')} className="hover:text-white transition-colors cursor-pointer">
                   Clinical Training Rotations
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigateSection('news-events')} className="hover:text-white transition-colors cursor-pointer">
-                  Academic Calendar &amp; Exams
+                <button onClick={() => handleNav('news-events')} className="hover:text-white transition-colors cursor-pointer">
+                  Academic Calendar &amp; News
                 </button>
               </li>
             </ul>
@@ -160,13 +168,13 @@ export const Footer: React.FC<FooterProps> = ({
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigateSection('admissions')} className="hover:text-white transition-colors cursor-pointer">
+                <button onClick={() => handleNav('admissions')} className="hover:text-white transition-colors cursor-pointer">
                   Entry Requirements
                 </button>
               </li>
               <li>
-                <button onClick={() => onNavigateSection('admissions')} className="hover:text-white transition-colors cursor-pointer">
-                  Application Guide (8 Steps)
+                <button onClick={() => handleNav('admissions')} className="hover:text-white transition-colors cursor-pointer">
+                  Tuition &amp; Fees Schedule
                 </button>
               </li>
               <li>
@@ -175,9 +183,9 @@ export const Footer: React.FC<FooterProps> = ({
                 </button>
               </li>
               <li>
-                <a href={`mailto:${settings.admissionsEmail}`} className="hover:text-white transition-colors">
-                  Contact Admissions Officer
-                </a>
+                <button onClick={() => onOpenPortal('admissions_officer')} className="hover:text-white transition-colors cursor-pointer">
+                  Admissions Officer Portal
+                </button>
               </li>
             </ul>
           </div>
@@ -185,14 +193,9 @@ export const Footer: React.FC<FooterProps> = ({
           {/* Column 5: Support & Portals */}
           <div className="space-y-3">
             <h4 className="font-bold text-sm text-white uppercase tracking-wider text-[11px] text-[#00A8B5]">
-              Portals &amp; Support
+              Portals Ecosystem
             </h4>
             <ul className="space-y-2 text-slate-300">
-              <li>
-                <button onClick={() => onOpenPortal('applicant')} className="hover:text-white transition-colors cursor-pointer">
-                  Applicant Portal
-                </button>
-              </li>
               <li>
                 <button onClick={() => onOpenPortal('student')} className="hover:text-white transition-colors cursor-pointer">
                   Student Portal &amp; Logbook
@@ -200,19 +203,28 @@ export const Footer: React.FC<FooterProps> = ({
               </li>
               <li>
                 <button onClick={() => onOpenPortal('clinical_instructor')} className="hover:text-white transition-colors cursor-pointer">
-                  Clinical Instructor Portal
+                  Clinical Preceptor Portal
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onOpenPortal('lecturer')} className="hover:text-white transition-colors cursor-pointer">
+                  Faculty &amp; Lecturer Portal
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onOpenPortal('finance_officer')} className="hover:text-white transition-colors cursor-pointer">
+                  Bursary &amp; Accounts Portal
+                </button>
+              </li>
+              <li>
+                <button onClick={() => onOpenPortal('alumni')} className="hover:text-white transition-colors cursor-pointer">
+                  Alumni Global Network
                 </button>
               </li>
               <li>
                 <button onClick={() => onOpenPortal('admin')} className="text-teal-300 font-medium hover:text-white transition-colors cursor-pointer">
-                  Administration &amp; CMS
+                  Executive Provost &amp; CMS
                 </button>
-              </li>
-              <li>
-                <span className="text-slate-400">Institutional Privacy Policy</span>
-              </li>
-              <li>
-                <span className="text-slate-400">Terms of Matriculation</span>
               </li>
             </ul>
           </div>

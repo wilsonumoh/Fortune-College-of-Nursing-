@@ -14,7 +14,7 @@ import {
   AdmissionApplication,
 } from './types';
 
-// Layout & Sections
+// Layout & Core Landing Sections
 import { Header } from './components/Header';
 import { Hero } from './components/Hero';
 import { QuickHighlights } from './components/QuickHighlights';
@@ -29,21 +29,44 @@ import { CampusGallery } from './components/CampusGallery';
 import { NewsletterBanner } from './components/NewsletterBanner';
 import { Footer } from './components/Footer';
 
-// Modals & Portals
+// Dedicated Website Subpages
+import { AboutPage } from './components/pages/AboutPage';
+import { ProgrammesPage } from './components/pages/ProgrammesPage';
+import { ClinicalTrainingPage } from './components/pages/ClinicalTrainingPage';
+import { AdmissionsPage } from './components/pages/AdmissionsPage';
+import { FacultyPage } from './components/pages/FacultyPage';
+import { NewsEventsPage } from './components/pages/NewsEventsPage';
+import { CampusLifePage } from './components/pages/CampusLifePage';
+import { LibraryPage } from './components/pages/LibraryPage';
+import { ContactPage } from './components/pages/ContactPage';
+
+// Modals
 import { SearchModal } from './components/SearchModal';
 import { CampusTourModal } from './components/CampusTourModal';
 import { ApplicationFlowModal } from './components/portals/ApplicationFlowModal';
+
+// Dedicated Role-Based User Portals & Dashboards
 import { ApplicantPortal } from './components/portals/ApplicantPortal';
 import { StudentPortal } from './components/portals/StudentPortal';
 import { ClinicalInstructorPortal } from './components/portals/ClinicalInstructorPortal';
+import { FacultyPortal } from './components/portals/FacultyPortal';
+import { AdmissionsOfficerPortal } from './components/portals/AdmissionsOfficerPortal';
+import { ExaminationOfficerPortal } from './components/portals/ExaminationOfficerPortal';
+import { FinancePortal } from './components/portals/FinancePortal';
+import { LibrarianPortal } from './components/portals/LibrarianPortal';
+import { StudentAffairsPortal } from './components/portals/StudentAffairsPortal';
+import { AlumniPortal } from './components/portals/AlumniPortal';
+import { ParentPortal } from './components/portals/ParentPortal';
 import { AdminCMSDashboard } from './components/portals/AdminCMSDashboard';
 
 export default function App() {
-  // Navigation & View State
+  // Navigation & View State:
+  // Public Views: 'home' | 'about' | 'programmes' | 'clinical-training' | 'admissions' | 'faculty' | 'news-events' | 'campus-life' | 'library' | 'contact'
+  // Portal Views: 'applicant' | 'student' | 'clinical_instructor' | 'lecturer' | 'admissions_officer' | 'examination_officer' | 'finance_officer' | 'librarian' | 'student_affairs' | 'alumni' | 'parent' | 'admin'
   const [activeView, setActiveView] = useState<string>('home');
   const [currentUser, setCurrentUser] = useState<User>(InsForgeService.getCurrentUser());
 
-  // Dynamic Data Sources from InsForge
+  // Dynamic Data Sources from InsForge Local Storage Store
   const [settings, setSettings] = useState<InstitutionSettings>(InsForgeService.getSettings());
   const [heroConfig, setHeroConfig] = useState<HeroConfig>(InsForgeService.getHeroConfig());
   const [highlights, setHighlights] = useState<QuickHighlight[]>(InsForgeService.getHighlights());
@@ -59,7 +82,7 @@ export default function App() {
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [isCampusTourOpen, setIsCampusTourOpen] = useState(false);
 
-  // Global Notification
+  // Global Notification Banner
   const [notification, setNotification] = useState<string | null>(null);
 
   const triggerNotification = (text: string) => {
@@ -102,7 +125,7 @@ export default function App() {
     setActiveView(target);
     window.scrollTo({ top: 0, behavior: 'smooth' });
 
-    // Set demo user based on target portal
+    // Set demo user profile based on target portal
     if (target === 'applicant') {
       const u: User = {
         id: 'usr-applicant',
@@ -132,6 +155,79 @@ export default function App() {
       };
       setCurrentUser(u);
       InsForgeService.setCurrentUser(u);
+    } else if (target === 'lecturer') {
+      const u: User = {
+        id: 'usr-faculty',
+        name: 'Dr. Raymond Chen, Ph.D.',
+        email: 'r.chen@fortunecollege.edu',
+        role: 'lecturer',
+        department: 'Department of Nursing Science',
+      };
+      setCurrentUser(u);
+      InsForgeService.setCurrentUser(u);
+    } else if (target === 'admissions_officer') {
+      const u: User = {
+        id: 'usr-admissions',
+        name: 'Mrs. Patricia Davies',
+        email: 'admissions.director@fortunecollege.edu',
+        role: 'admissions_officer',
+      };
+      setCurrentUser(u);
+      InsForgeService.setCurrentUser(u);
+    } else if (target === 'examination_officer') {
+      const u: User = {
+        id: 'usr-exam',
+        name: 'Dr. Alistair Finch',
+        email: 'registrar@fortunecollege.edu',
+        role: 'examination_officer',
+      };
+      setCurrentUser(u);
+      InsForgeService.setCurrentUser(u);
+    } else if (target === 'finance_officer') {
+      const u: User = {
+        id: 'usr-finance',
+        name: 'Mr. Marcus Sterling, FCA',
+        email: 'bursar@fortunecollege.edu',
+        role: 'finance_officer',
+      };
+      setCurrentUser(u);
+      InsForgeService.setCurrentUser(u);
+    } else if (target === 'librarian') {
+      const u: User = {
+        id: 'usr-librarian',
+        name: 'Mrs. Beatrice Vance, MLS',
+        email: 'library@fortunecollege.edu',
+        role: 'librarian',
+      };
+      setCurrentUser(u);
+      InsForgeService.setCurrentUser(u);
+    } else if (target === 'student_affairs') {
+      const u: User = {
+        id: 'usr-affairs',
+        name: 'Dr. Felicia Gomez',
+        email: 'studentaffairs@fortunecollege.edu',
+        role: 'student_affairs',
+      };
+      setCurrentUser(u);
+      InsForgeService.setCurrentUser(u);
+    } else if (target === 'alumni') {
+      const u: User = {
+        id: 'usr-alumni',
+        name: 'Sister Chioma Okonkwo, RN',
+        email: 'c.okonkwo@alumni.fortunecollege.edu',
+        role: 'alumni',
+      };
+      setCurrentUser(u);
+      InsForgeService.setCurrentUser(u);
+    } else if (target === 'parent') {
+      const u: User = {
+        id: 'usr-parent',
+        name: 'Mr. & Mrs. Jenkins',
+        email: 'parents.jenkins@example.com',
+        role: 'parent',
+      };
+      setCurrentUser(u);
+      InsForgeService.setCurrentUser(u);
     } else if (target === 'admin') {
       const u: User = {
         id: 'usr-admin',
@@ -153,7 +249,7 @@ export default function App() {
         </div>
       )}
 
-      {/* Global Two-Level Header (always visible or synced) */}
+      {/* Global Two-Level Header (always accessible) */}
       <Header
         settings={settings}
         currentUser={currentUser}
@@ -172,6 +268,7 @@ export default function App() {
 
       {/* VIEW ROUTER */}
       <main className="flex-1">
+        {/* ================= PUBLIC WEBSITE VIEWS ================= */}
         {activeView === 'home' && (
           <>
             {/* 1. Homepage Hero with Floating Information Lead Form */}
@@ -210,7 +307,7 @@ export default function App() {
             {/* 6. Admissions Journey */}
             <AdmissionsJourney onStartApplication={() => handleOpenApply()} />
 
-            {/* 7. Portal Access Section */}
+            {/* 7. Comprehensive Role-Based Portal Access Section */}
             <PortalAccess
               onSelectPortal={handleOpenPortal}
               currentUser={currentUser}
@@ -230,7 +327,52 @@ export default function App() {
           </>
         )}
 
-        {/* APPLICANT PORTAL */}
+        {/* Dedicated Public Subpages */}
+        {activeView === 'about' && (
+          <AboutPage
+            settings={settings}
+            onOpenApply={() => handleOpenApply()}
+            onNavigatePage={(page) => setActiveView(page)}
+          />
+        )}
+
+        {activeView === 'programmes' && (
+          <ProgrammesPage
+            programmes={programmes}
+            onOpenApply={(prog) => handleOpenApply(prog)}
+          />
+        )}
+
+        {activeView === 'clinical-training' && (
+          <ClinicalTrainingPage
+            onOpenApply={() => handleOpenApply()}
+            onOpenInstructorPortal={() => handleOpenPortal('clinical_instructor')}
+          />
+        )}
+
+        {activeView === 'admissions' && (
+          <AdmissionsPage
+            programmes={programmes}
+            onOpenApply={() => handleOpenApply()}
+          />
+        )}
+
+        {activeView === 'faculty' && <FacultyPage />}
+
+        {activeView === 'news-events' && <NewsEventsPage />}
+
+        {activeView === 'campus-life' && (
+          <CampusLifePage onOpenPortal={handleOpenPortal} />
+        )}
+
+        {activeView === 'library' && (
+          <LibraryPage onOpenPortal={handleOpenPortal} />
+        )}
+
+        {activeView === 'contact' && <ContactPage settings={settings} />}
+
+        {/* ================= ROLE PORTALS & DASHBOARDS ================= */}
+        {/* 1. Applicant Portal */}
         {activeView === 'applicant' && (
           <ApplicantPortal
             onBackToSite={() => setActiveView('home')}
@@ -238,21 +380,70 @@ export default function App() {
           />
         )}
 
-        {/* STUDENT PORTAL */}
+        {/* 2. Student Portal */}
         {activeView === 'student' && (
           <StudentPortal onBackToSite={() => setActiveView('home')} />
         )}
 
-        {/* CLINICAL INSTRUCTOR PORTAL */}
+        {/* 3. Clinical Instructor Portal */}
         {activeView === 'clinical_instructor' && (
           <ClinicalInstructorPortal onBackToSite={() => setActiveView('home')} />
         )}
 
-        {/* ADMIN CMS DASHBOARD */}
+        {/* 4. Faculty & Lecturer Portal */}
+        {activeView === 'lecturer' && (
+          <FacultyPortal onBackToSite={() => setActiveView('home')} />
+        )}
+
+        {/* 5. Admissions Officer Portal */}
+        {activeView === 'admissions_officer' && (
+          <AdmissionsOfficerPortal onBackToSite={() => setActiveView('home')} />
+        )}
+
+        {/* 6. Examination Officer Portal */}
+        {activeView === 'examination_officer' && (
+          <ExaminationOfficerPortal onBackToSite={() => setActiveView('home')} />
+        )}
+
+        {/* 7. Finance & Bursary Portal */}
+        {activeView === 'finance_officer' && (
+          <FinancePortal onBackToSite={() => setActiveView('home')} />
+        )}
+
+        {/* 8. Medical Librarian Portal */}
+        {activeView === 'librarian' && (
+          <LibrarianPortal onBackToSite={() => setActiveView('home')} />
+        )}
+
+        {/* 9. Student Affairs & Housing Portal */}
+        {activeView === 'student_affairs' && (
+          <StudentAffairsPortal onBackToSite={() => setActiveView('home')} />
+        )}
+
+        {/* 10. Alumni Global Career Portal */}
+        {activeView === 'alumni' && (
+          <AlumniPortal onBackToSite={() => setActiveView('home')} />
+        )}
+
+        {/* 11. Parent & Guardian Portal */}
+        {activeView === 'parent' && (
+          <ParentPortal onBackToSite={() => setActiveView('home')} />
+        )}
+
+        {/* 12. Admin & Central CMS Dashboard */}
         {activeView === 'admin' && (
           <AdminCMSDashboard
             onBackToSite={() => setActiveView('home')}
             onRefreshGlobalData={refreshGlobalData}
+            onImpersonateUser={(user: User) => {
+              setCurrentUser(user);
+              setActiveView(user.role);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
+            onNavigatePageView={(view: string) => {
+              setActiveView(view);
+              window.scrollTo({ top: 0, behavior: 'smooth' });
+            }}
           />
         )}
       </main>
@@ -263,6 +454,10 @@ export default function App() {
         onOpenApply={() => handleOpenApply()}
         onOpenPortal={handleOpenPortal}
         onNavigateSection={handleNavigateSection}
+        onNavigateView={(view) => {
+          setActiveView(view);
+          window.scrollTo({ top: 0, behavior: 'smooth' });
+        }}
       />
 
       {/* Interactive Global Modals */}
@@ -271,7 +466,14 @@ export default function App() {
         onClose={() => setIsSearchModalOpen(false)}
         programmes={programmes}
         onSelectProgramme={(prog) => handleOpenApply(prog)}
-        onNavigateSection={handleNavigateSection}
+        onNavigateSection={(section) => {
+          if (section.startsWith('page:')) {
+            setActiveView(section.replace('page:', ''));
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          } else {
+            handleNavigateSection(section);
+          }
+        }}
       />
 
       <CampusTourModal
