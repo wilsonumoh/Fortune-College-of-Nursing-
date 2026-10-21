@@ -238,12 +238,12 @@ export const ContactPage: React.FC<ContactPageProps> = ({ settings }) => {
                     <strong className="text-emerald-300 block font-bold">Official WhatsApp Admissions Desk</strong>
                     <span className="text-slate-300 block text-xs">Instant chat with our student admissions counsellors</span>
                     <a
-                      href={`https://wa.me/${(settings.phone || '2348034593220').replace(/\D/g, '')}?text=Hello%20Fortune%20College%20of%20Nursing!%20I%20am%20inquiring%20about%20admissions.`}
+                      href={`https://wa.me/${(settings.whatsappNumber || settings.phone || '2348034593220').replace(/\D/g, '')}?text=Hello%20Fortune%20College%20of%20Nursing!%20I%20am%20inquiring%20about%20admissions.`}
                       target="_blank"
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-xs transition-colors shadow-xs"
                     >
-                      <span>Chat on WhatsApp: {settings.phone}</span>
+                      <span>Chat on WhatsApp: {settings.whatsappNumber || settings.phone}</span>
                       <ExternalLink className="w-3 h-3" />
                     </a>
                   </div>

@@ -8,7 +8,7 @@ export const FloatingWhatsApp: React.FC = () => {
   const settings = InsForgeService.getSettings();
 
   // Clean phone number for wa.me format (e.g. "+234 803 459 3220" -> "2348034593220")
-  const rawPhone = settings.phone || '+234 803 459 3220';
+  const rawPhone = settings.whatsappNumber || settings.phone || '+234 803 459 3220';
   const cleanPhone = rawPhone.replace(/\D/g, '') || '2348034593220';
 
   const defaultGreeting = `Hello Fortune College of Nursing! I am interested in learning more about your nursing programmes and admissions at the Uyo campus.`;
@@ -41,9 +41,17 @@ export const FloatingWhatsApp: React.FC = () => {
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="relative">
-                  <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-[#25D366] border border-white/20">
-                    <HeartPulse className="w-5 h-5 text-emerald-400" />
-                  </div>
+                  {settings.logoUrl ? (
+                    <img
+                      src={settings.logoUrl}
+                      alt={settings.name}
+                      className="w-10 h-10 rounded-full object-cover bg-white p-0.5 border border-white/20 shadow-xs"
+                    />
+                  ) : (
+                    <div className="w-10 h-10 rounded-full bg-white/10 flex items-center justify-center text-[#25D366] border border-white/20">
+                      <HeartPulse className="w-5 h-5 text-emerald-400" />
+                    </div>
+                  )}
                   <span className="absolute bottom-0 right-0 w-3 h-3 rounded-full bg-[#25D366] border-2 border-[#075E54]"></span>
                 </div>
                 <div>

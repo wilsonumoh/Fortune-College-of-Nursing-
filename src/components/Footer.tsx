@@ -50,9 +50,22 @@ export const Footer: React.FC<FooterProps> = ({
           {/* Column 1: Institution Brand & Mission */}
           <div className="lg:col-span-1 space-y-4">
             <div className="flex items-center gap-2.5">
-              <div className="w-9 h-9 rounded-lg bg-[#00A8B5] flex items-center justify-center text-white shadow-xs">
-                <GraduationCap className="w-5 h-5" />
-              </div>
+              {settings.logoUrl ? (
+                <div className="w-10 h-10 rounded-lg bg-white p-1 shadow-xs flex items-center justify-center shrink-0 overflow-hidden">
+                  <img
+                    src={settings.logoUrl}
+                    alt={settings.name}
+                    className="w-full h-full object-contain"
+                    onError={(e) => {
+                      (e.currentTarget as HTMLElement).style.display = 'none';
+                    }}
+                  />
+                </div>
+              ) : (
+                <div className="w-9 h-9 rounded-lg bg-[#00A8B5] flex items-center justify-center text-white shadow-xs">
+                  <GraduationCap className="w-5 h-5" />
+                </div>
+              )}
               <span className="font-extrabold text-base text-white tracking-tight">
                 {settings.name}
               </span>
@@ -71,6 +84,17 @@ export const Footer: React.FC<FooterProps> = ({
                 <Phone className="w-3.5 h-3.5 text-[#00A8B5] shrink-0" />
                 <span>{settings.phone}</span>
               </div>
+              <a
+                href={`https://wa.me/${(settings.whatsappNumber || settings.phone || '2348034593220').replace(/\D/g, '')}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="flex items-center gap-2 text-emerald-400 hover:text-emerald-300 transition-colors"
+              >
+                <span className="w-4 h-4 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-[9px]">
+                  WA
+                </span>
+                <span>WhatsApp: {settings.whatsappNumber || settings.phone}</span>
+              </a>
               <div className="flex items-center gap-2">
                 <Mail className="w-3.5 h-3.5 text-[#00A8B5] shrink-0" />
                 <span>{settings.admissionsEmail}</span>

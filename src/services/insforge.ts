@@ -57,6 +57,8 @@ const DEFAULT_SETTINGS: InstitutionSettings = {
   motto: 'Excellence in Nursing Science, Compassionate Clinical Care',
   address: '#6 Udo Usoro Lane, Efiat Offot, P.M.B. 1012, Uyo. Akwa Ibom State. Nigeria.',
   phone: '+234 803 459 3220',
+  whatsappNumber: '+234 803 459 3220',
+  logoUrl: '',
   admissionsEmail: 'admissions@fortunecollege.edu.ng',
   supportEmail: 'registrar@fortunecollege.edu.ng',
   officeHours: 'Monday – Friday: 8:00 AM – 5:00 PM (WAT)',
@@ -1055,6 +1057,9 @@ export const InsForgeService = {
       parsed.supportEmail = 'registrar@fortunecollege.edu.ng';
       parsed.accreditationText = 'Accredited by the Nursing & Midwifery Council of Nigeria (NMCN) & National Board for Technical Education (NBTE)';
       localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(parsed));
+    }
+    if (!parsed.whatsappNumber) {
+      parsed.whatsappNumber = '+234 803 459 3220';
     }
     return parsed;
   },

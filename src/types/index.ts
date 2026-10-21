@@ -33,6 +33,8 @@ export interface InstitutionSettings {
   motto: string;
   address: string;
   phone: string;
+  whatsappNumber?: string;
+  logoUrl?: string;
   admissionsEmail: string;
   supportEmail: string;
   officeHours: string;

@@ -88,14 +88,14 @@ export const Header: React.FC<HeaderProps> = ({
               <span>{settings.phone}</span>
             </a>
             <a
-              href={`https://wa.me/${(settings.phone || '2348034593220').replace(/\D/g, '')}`}
+              href={`https://wa.me/${(settings.whatsappNumber || settings.phone || '2348034593220').replace(/\D/g, '')}`}
               target="_blank"
               rel="noopener noreferrer"
               className="hidden lg:flex items-center gap-1.5 text-emerald-400 hover:text-emerald-300 font-medium transition-colors"
               title="Official Admissions WhatsApp line"
             >
               <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
-              <span>WhatsApp Official</span>
+              <span>WhatsApp: {settings.whatsappNumber || settings.phone}</span>
             </a>
             <span className="hidden xl:flex items-center gap-1.5 text-slate-400">
               <Clock className="w-3.5 h-3.5 text-[#00A8B5] shrink-0" />
@@ -145,12 +145,27 @@ export const Header: React.FC<HeaderProps> = ({
             onClick={() => navigateTo('home')}
             className="flex items-center gap-3 text-left group cursor-pointer focus:outline-hidden"
           >
-            <div className="w-10 h-10 rounded-lg bg-[#0A2540] flex items-center justify-center text-white shadow-xs group-hover:bg-[#00A8B5] transition-colors relative shrink-0">
-              <GraduationCap className="w-6 h-6 text-white" />
-              <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-[#00A8B5] flex items-center justify-center text-white border border-white">
-                <Stethoscope className="w-2.5 h-2.5" />
+            {settings.logoUrl ? (
+              <div className="w-10 h-10 rounded-lg bg-white p-1 border border-slate-200 shadow-xs flex items-center justify-center shrink-0 overflow-hidden group-hover:border-[#00A8B5] transition-colors">
+                <img
+                  src={settings.logoUrl}
+                  alt={settings.name}
+                  className="w-full h-full object-contain"
+                  onError={(e) => {
+                    // Fallback to default emblem if broken URL
+                    const target = e.currentTarget;
+                    target.style.display = 'none';
+                  }}
+                />
               </div>
-            </div>
+            ) : (
+              <div className="w-10 h-10 rounded-lg bg-[#0A2540] flex items-center justify-center text-white shadow-xs group-hover:bg-[#00A8B5] transition-colors relative shrink-0">
+                <GraduationCap className="w-6 h-6 text-white" />
+                <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-[#00A8B5] flex items-center justify-center text-white border border-white">
+                  <Stethoscope className="w-2.5 h-2.5" />
+                </div>
+              </div>
+            )}
             <div>
               <span className="block font-bold text-base sm:text-lg tracking-tight text-[#0A2540] leading-tight">
                 {settings.name}

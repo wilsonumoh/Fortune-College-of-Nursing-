@@ -26,6 +26,8 @@ import {
   Image as ImageIcon,
   HeartPulse,
   GraduationCap,
+  Stethoscope,
+  MessageSquare,
   X,
   RefreshCw,
   Sparkles,
@@ -1206,6 +1208,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                 <div className="flex flex-wrap gap-1.5">
                   {[
                     { id: 'all', label: 'All Images' },
+                    { id: 'branding', label: 'College Logo & Branding (1)' },
                     { id: 'home', label: 'Home & Landing' },
                     { id: 'programmes', label: `Programmes (${programmes.length})` },
                     { id: 'clinical', label: 'Clinical Sim Labs (4)' },
@@ -1235,6 +1238,23 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
             {/* Images Grid */}
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {[
+                // 0. College Branding & Official Logo
+                {
+                  id: 'collegeLogo',
+                  catGroup: 'branding',
+                  location: 'Global Header, Footer, WhatsApp & Portals',
+                  title: 'College Official Logo & Crest Emblem',
+                  desc: 'Primary institution brand logo displayed across navigation header, footer, floating WhatsApp widget, and portal headers.',
+                  url: settings.logoUrl || 'https://images.unsplash.com/photo-1590402494587-44b71d7772f6?auto=format&fit=crop&q=80&w=400',
+                  onUpdate: (url: string) => {
+                    const updated = { ...settings, logoUrl: url };
+                    setSettings(updated);
+                    InsForgeService.updateSettings(updated);
+                    onRefreshGlobalData();
+                    showToast('Official College Logo updated across all pages!');
+                  },
+                },
+
                 // 1. Home & Landing Cards
                 {
                   id: 'heroImage',
@@ -1741,25 +1761,244 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
         )}
 
         {/* ========================================================= */}
-        {/* TAB 5: INSTITUTION SETTINGS & CONTACT INFO                */}
+        {/* TAB 5: INSTITUTION SETTINGS & BRANDING                    */}
         {/* ========================================================= */}
         {activeTab === 'settings' && (
           <form
             onSubmit={handleSaveSettings}
-            className="bg-white rounded-2xl p-6 sm:p-8 border border-[#E5EAF0] shadow-xs space-y-6"
+            className="bg-white rounded-2xl p-6 sm:p-8 border border-[#E5EAF0] shadow-xs space-y-8"
           >
             <div>
               <span className="text-xs font-bold text-[#00A8B5] uppercase">
-                Campus Contact Bar &amp; Accreditation
+                Brand Identity, Contact &amp; Notification Bar
               </span>
               <h2 className="text-xl sm:text-2xl font-black text-[#0A2540] mt-0.5">
-                Institution Headquarters &amp; Notification Bar
+                College Logo, WhatsApp Hotline &amp; Institutional Settings
               </h2>
               <p className="text-xs text-slate-500 mt-1">
-                Updates sync live across the sticky notification bar, footer, and Contact Us page.
+                Changes saved here sync immediately across the website header, footer, floating WhatsApp desk, and Contact Us page.
               </p>
             </div>
 
+            {/* BRANDING SECTION 1: COLLEGE LOGO MANAGEMENT */}
+            <div className="p-5 sm:p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-[#0A2540] text-white flex items-center justify-center">
+                    <GraduationCap className="w-4 h-4" />
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-sm text-[#0A2540]">College Official Logo &amp; Crest Emblem</h3>
+                    <p className="text-[11px] text-slate-500">
+                      Renders in the top navigation bar, footer, floating WhatsApp widget, and portal headers.
+                    </p>
+                  </div>
+                </div>
+                {settings.logoUrl && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setSettings({ ...settings, logoUrl: '' });
+                      showToast('Logo cleared — using default vector college crest.');
+                    }}
+                    className="text-xs text-rose-600 hover:text-rose-700 font-semibold px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 transition-colors cursor-pointer self-start sm:self-auto"
+                  >
+                    Reset to Default Emblem
+                  </button>
+                )}
+              </div>
+
+              {/* Live Preview row: Light navbar vs Dark footer */}
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="p-3.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
+                  <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center justify-between">
+                    <span>Preview: White Surface (Header Navbar)</span>
+                    <span className="text-[10px] text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded font-semibold">Live Preview</span>
+                  </div>
+                  <div className="flex items-center gap-3 p-2 bg-white rounded-lg">
+                    {settings.logoUrl ? (
+                      <div className="w-12 h-12 rounded-lg bg-white p-1 border border-slate-200 shadow-2xs flex items-center justify-center overflow-hidden shrink-0">
+                        <img
+                          src={settings.logoUrl}
+                          alt="Logo Preview"
+                          className="w-full h-full object-contain"
+                          onError={(e) => {
+                            (e.currentTarget as HTMLElement).style.display = 'none';
+                          }}
+                        />
+                      </div>
+                    ) : (
+                      <div className="w-12 h-12 rounded-lg bg-[#0A2540] flex items-center justify-center text-white shadow-xs relative shrink-0">
+                        <GraduationCap className="w-7 h-7 text-white" />
+                        <div className="absolute -bottom-1 -right-1 w-4 h-4 rounded-full bg-[#00A8B5] flex items-center justify-center text-white border border-white">
+                          <Stethoscope className="w-2.5 h-2.5" />
+                        </div>
+                      </div>
+                    )}
+                    <div>
+                      <div className="font-bold text-sm text-[#0A2540] leading-tight">{settings.name}</div>
+                      <div className="text-[11px] text-[#667085] font-medium uppercase tracking-wide">Nursing &amp; Healthcare Sciences</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="p-3.5 rounded-xl bg-[#0A2540] border border-slate-800 shadow-2xs text-white">
+                  <div className="text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-2 flex items-center justify-between">
+                    <span>Preview: Dark Navy Surface (Footer &amp; Top Bar)</span>
+                    <span className="text-[10px] text-teal-300 bg-teal-950/60 px-1.5 py-0.5 rounded font-semibold">Live Preview</span>
+                  </div>
+                  <div className="flex items-center gap-3 p-2">
+                    {settings.logoUrl ? (
+                      <div className="w-12 h-12 rounded-lg bg-white p-1 shadow-2xs flex items-center justify-center overflow-hidden shrink-0">
+                        <img
+                          src={settings.logoUrl}
+                          alt="Logo Preview"
+                          className="w-full h-full object-contain"
+                        />
+                      </div>
+                    ) : (
+                      <div className="w-12 h-12 rounded-lg bg-[#00A8B5] flex items-center justify-center text-white shadow-xs shrink-0">
+                        <GraduationCap className="w-6 h-6" />
+                      </div>
+                    )}
+                    <div>
+                      <div className="font-bold text-sm text-white leading-tight">{settings.name}</div>
+                      <div className="text-[11px] text-teal-300/80 font-medium">{settings.motto}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Logo URL Input */}
+              <div>
+                <label className="block font-semibold text-slate-700 text-xs mb-1">
+                  Logo Image URL (Direct PNG, SVG, or JPEG Link)
+                </label>
+                <div className="flex gap-2">
+                  <input
+                    type="url"
+                    value={settings.logoUrl || ''}
+                    onChange={(e) => setSettings({ ...settings, logoUrl: e.target.value })}
+                    placeholder="https://... (paste direct image URL or select a preset below)"
+                    className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-hidden focus:border-[#00A8B5]"
+                  />
+                  {settings.logoUrl && (
+                    <button
+                      type="button"
+                      onClick={() => setSettings({ ...settings, logoUrl: '' })}
+                      className="px-3 py-2 bg-slate-200 hover:bg-slate-300 rounded-xl text-xs font-semibold text-slate-700 cursor-pointer"
+                    >
+                      Clear
+                    </button>
+                  )}
+                </div>
+              </div>
+
+              {/* Curated Logo Presets */}
+              <div>
+                <span className="text-[11px] font-bold text-slate-600 block mb-1.5">
+                  Or select a curated College Logo / Crest preset:
+                </span>
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                  {[
+                    {
+                      label: 'Academic Gold Shield',
+                      url: 'https://images.unsplash.com/photo-1590402494587-44b71d7772f6?auto=format&fit=crop&q=80&w=400',
+                      sub: 'Gold Academic Crest',
+                    },
+                    {
+                      label: 'Clinical Caduceus',
+                      url: 'https://images.unsplash.com/photo-1505751172876-fa1923c5c528?auto=format&fit=crop&q=80&w=400',
+                      sub: 'Medical Stethoscope & Seal',
+                    },
+                    {
+                      label: 'Nightingale Healthcare',
+                      url: 'https://images.unsplash.com/photo-1629909613654-28e377c37b09?auto=format&fit=crop&q=80&w=400',
+                      sub: 'Clinical Hospital Emblem',
+                    },
+                    {
+                      label: 'Modern Nursing Cross',
+                      url: 'https://images.unsplash.com/photo-1579684385127-1ef15d508118?auto=format&fit=crop&q=80&w=400',
+                      sub: 'Teal & Navy Medical Cross',
+                    },
+                  ].map((preset, idx) => (
+                    <button
+                      key={idx}
+                      type="button"
+                      onClick={() => {
+                        setSettings({ ...settings, logoUrl: preset.url });
+                        showToast(`Selected "${preset.label}" preset logo!`);
+                      }}
+                      className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
+                        settings.logoUrl === preset.url
+                          ? 'border-[#00A8B5] bg-teal-50 ring-2 ring-[#00A8B5]/20'
+                          : 'border-slate-200 bg-white hover:border-slate-300 hover:bg-slate-50'
+                      }`}
+                    >
+                      <span className="font-bold text-[#0A2540] text-xs">{preset.label}</span>
+                      <span className="text-[10px] text-slate-500 mt-1">{preset.sub}</span>
+                    </button>
+                  ))}
+                </div>
+              </div>
+            </div>
+
+            {/* BRANDING SECTION 2: OFFICIAL WHATSAPP HOTLINE */}
+            <div className="p-5 sm:p-6 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-4">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-emerald-200 pb-3">
+                <div className="flex items-center gap-2">
+                  <div className="w-8 h-8 rounded-lg bg-[#25D366] text-white flex items-center justify-center font-bold text-xs shadow-xs">
+                    WA
+                  </div>
+                  <div>
+                    <h3 className="font-bold text-sm text-[#0A2540]">Official WhatsApp Admissions &amp; Support Number</h3>
+                    <p className="text-[11px] text-slate-600">
+                      Controls the floating WhatsApp live desk on all pages, top notification bar link, Contact Us admissions desk, and footer direct chat.
+                    </p>
+                  </div>
+                </div>
+                <a
+                  href={`https://wa.me/${(settings.whatsappNumber || settings.phone || '2348034593220').replace(/\D/g, '')}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-xs transition-colors shadow-2xs self-start sm:self-auto"
+                >
+                  <span>Test Live WhatsApp</span>
+                  <ExternalLink className="w-3.5 h-3.5" />
+                </a>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div>
+                  <label className="block font-semibold text-slate-800 text-xs mb-1">
+                    WhatsApp Number (International format e.g. +234 803 459 3220) *
+                  </label>
+                  <input
+                    type="text"
+                    value={settings.whatsappNumber || ''}
+                    onChange={(e) => setSettings({ ...settings, whatsappNumber: e.target.value })}
+                    placeholder="+234 803 459 3220"
+                    className="w-full px-3.5 py-2 rounded-xl border border-emerald-300 bg-white text-xs font-semibold text-slate-800 focus:outline-hidden focus:border-emerald-600"
+                  />
+                  <p className="text-[11px] text-slate-500 mt-1">
+                    Direct wa.me destination: <span className="font-mono text-emerald-800 font-bold">https://wa.me/{(settings.whatsappNumber || settings.phone || '2348034593220').replace(/\D/g, '')}</span>
+                  </p>
+                </div>
+
+                <div className="p-3 bg-white rounded-xl border border-emerald-100 text-[11px] text-slate-600 space-y-1">
+                  <div className="font-bold text-slate-800 flex items-center gap-1">
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>Synchronized Touchpoints Across College Site</span>
+                  </div>
+                  <div>• <strong>Floating Icon:</strong> Opens instant pop-up chat drawer on every page</div>
+                  <div>• <strong>Notification Bar:</strong> Direct link in top sticky info bar</div>
+                  <div>• <strong>Contact Us:</strong> Dedicated WhatsApp admissions desk block</div>
+                  <div>• <strong>Footer:</strong> One-tap WhatsApp chat channel</div>
+                </div>
+              </div>
+            </div>
+
+            {/* GENERAL CONTACT & ADDRESS FIELDS */}
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 text-xs">
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">Institution Name</label>
