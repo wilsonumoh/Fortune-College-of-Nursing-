@@ -19,6 +19,7 @@ export interface User {
   email: string;
   role: UserRole;
   avatar?: string;
+  avatarKey?: string;
   title?: string;
   studentId?: string;
   applicantId?: string;
@@ -26,6 +27,7 @@ export interface User {
   specialization?: string;
   status?: 'Active' | 'Suspended' | 'Pending';
   joinedDate?: string;
+  isCloudAuthenticated?: boolean;
 }
 
 export interface InstitutionSettings {
@@ -35,6 +37,7 @@ export interface InstitutionSettings {
   phone: string;
   whatsappNumber?: string;
   logoUrl?: string;
+  logoKey?: string;
   admissionsEmail: string;
   supportEmail: string;
   officeHours: string;
@@ -56,6 +59,7 @@ export interface HeroConfig {
   feature3Title: string;
   feature3Desc: string;
   heroImage?: string;
+  heroImageKey?: string;
 }
 
 export interface SiteCardImages {
@@ -116,6 +120,7 @@ export interface Programme {
   code?: string;
   tuition?: string;
   imageUrl?: string;
+  imageKey?: string;
 }
 
 export interface ProgrammeInquiry {
@@ -152,6 +157,8 @@ export interface AdmissionApplication {
   uploadedDocuments: {
     name: string;
     type: string;
+    fileUrl?: string;
+    fileKey?: string;
     uploadedAt: string;
     status: 'Verified' | 'Pending';
   }[];
@@ -204,6 +211,7 @@ export interface Testimonial {
   facility: string;
   quote: string;
   avatarUrl: string;
+  avatarKey?: string;
   isDemoData: boolean;
 }
 
@@ -218,6 +226,7 @@ export interface NewsEventItem {
   location?: string;
   time?: string;
   imageUrl: string;
+  imageKey?: string;
   featured?: boolean;
 }
 
@@ -226,6 +235,7 @@ export interface GalleryItem {
   title: string;
   category: 'Campus' | 'Skills Laboratory' | 'Clinical Training' | 'Classrooms' | 'Students' | 'Facilities';
   imageUrl: string;
+  imageKey?: string;
   caption: string;
 }
 
@@ -251,6 +261,7 @@ export interface FacultyMember {
   email: string;
   office: string;
   avatarUrl: string;
+  avatarKey?: string;
   bio: string;
   clinicalAffiliation: string;
   coursesTaught: string[];
@@ -335,6 +346,7 @@ export interface AlumniProfile {
   licensingStatus: string;
   verifiedTranscript: boolean;
   avatarUrl: string;
+  avatarKey?: string;
   quote?: string;
 }
 

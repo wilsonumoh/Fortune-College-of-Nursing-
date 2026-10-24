@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { InsForgeService } from './services/insforge';
+import { syncAppFavicon } from './lib/favicon';
 import {
   InstitutionSettings,
   HeroConfig,
@@ -10,8 +11,7 @@ import {
   NewsEventItem,
   GalleryItem,
   User,
-  ProgrammeInquiry,
-  AdmissionApplication,
+  UserRole,
 } from './types';
 
 // Layout & Core Landing Sections
@@ -45,6 +45,7 @@ import { SearchModal } from './components/SearchModal';
 import { CampusTourModal } from './components/CampusTourModal';
 import { ApplicationFlowModal } from './components/portals/ApplicationFlowModal';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
+import { AuthModal } from './components/AuthModal';
 
 // Dedicated Role-Based User Portals & Dashboards
 import { ApplicantPortal } from './components/portals/ApplicantPortal';
@@ -82,6 +83,8 @@ export default function App() {
   const [selectedProgrammeForApply, setSelectedProgrammeForApply] = useState<Programme | null>(null);
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
   const [isCampusTourOpen, setIsCampusTourOpen] = useState(false);
+  const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
+  const [authTargetRole, setAuthTargetRole] = useState<UserRole | null>(null);
 
   // Global Notification Banner
   const [notification, setNotification] = useState<string | null>(null);
@@ -92,6 +95,7 @@ export default function App() {
   };
 
   const refreshGlobalData = () => {
+    setCurrentUser(InsForgeService.getCurrentUser());
     setSettings(InsForgeService.getSettings());
     setHeroConfig(InsForgeService.getHeroConfig());
     setHighlights(InsForgeService.getHighlights());
@@ -101,6 +105,19 @@ export default function App() {
     setNewsEvents(InsForgeService.getNewsAndEvents());
     setGallery(InsForgeService.getGallery());
   };
+
+  useEffect(() => {
+    const unsubscribe = InsForgeService.onChange(() => {
+      refreshGlobalData();
+    });
+    void InsForgeService.initCloudSync();
+    return unsubscribe;
+  }, []);
+
+  // Dynamically sync uploaded or updated institution logo to browser favicon & document title
+  useEffect(() => {
+    syncAppFavicon(settings.logoUrl, settings.name);
+  }, [settings.logoUrl, settings.name]);
 
   const handleNavigateSection = (sectionId: string) => {
     setActiveView('home');
@@ -122,123 +139,22 @@ export default function App() {
   };
 
   const handleOpenPortal = (portalType?: string) => {
-    const target = portalType || 'applicant';
-    setActiveView(target);
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+    const target = (portalType || 'applicant') as UserRole;
+    const isAuthenticated =
+      currentUser.role !== 'public' &&
+      Boolean(currentUser.isCloudAuthenticated) &&
+      InsForgeService.auth.isAuthenticated();
 
-    // Set demo user profile based on target portal
-    if (target === 'applicant') {
-      const u: User = {
-        id: 'usr-applicant',
-        name: 'David Adebayo',
-        email: 'david.adebayo@gmail.com',
-        role: 'applicant',
-        applicantId: 'APP-2026-1044',
-      };
-      setCurrentUser(u);
-      InsForgeService.setCurrentUser(u);
-    } else if (target === 'student') {
-      const u: User = {
-        id: 'usr-student',
-        name: 'Sarah Jenkins',
-        email: 'sarah.jenkins@student.fortunecollege.edu',
-        role: 'student',
-        studentId: 'FCN-2024-089',
-      };
-      setCurrentUser(u);
-      InsForgeService.setCurrentUser(u);
-    } else if (target === 'clinical_instructor') {
-      const u: User = {
-        id: 'usr-instructor',
-        name: 'Dr. Linda Morris, RN MSN',
-        email: 'l.morris@fortunecollege.edu',
-        role: 'clinical_instructor',
-      };
-      setCurrentUser(u);
-      InsForgeService.setCurrentUser(u);
-    } else if (target === 'lecturer') {
-      const u: User = {
-        id: 'usr-faculty',
-        name: 'Dr. Raymond Chen, Ph.D.',
-        email: 'r.chen@fortunecollege.edu',
-        role: 'lecturer',
-        department: 'Department of Nursing Science',
-      };
-      setCurrentUser(u);
-      InsForgeService.setCurrentUser(u);
-    } else if (target === 'admissions_officer') {
-      const u: User = {
-        id: 'usr-admissions',
-        name: 'Mrs. Patricia Davies',
-        email: 'admissions.director@fortunecollege.edu',
-        role: 'admissions_officer',
-      };
-      setCurrentUser(u);
-      InsForgeService.setCurrentUser(u);
-    } else if (target === 'examination_officer') {
-      const u: User = {
-        id: 'usr-exam',
-        name: 'Dr. Alistair Finch',
-        email: 'registrar@fortunecollege.edu',
-        role: 'examination_officer',
-      };
-      setCurrentUser(u);
-      InsForgeService.setCurrentUser(u);
-    } else if (target === 'finance_officer') {
-      const u: User = {
-        id: 'usr-finance',
-        name: 'Mr. Marcus Sterling, FCA',
-        email: 'bursar@fortunecollege.edu',
-        role: 'finance_officer',
-      };
-      setCurrentUser(u);
-      InsForgeService.setCurrentUser(u);
-    } else if (target === 'librarian') {
-      const u: User = {
-        id: 'usr-librarian',
-        name: 'Mrs. Beatrice Vance, MLS',
-        email: 'library@fortunecollege.edu',
-        role: 'librarian',
-      };
-      setCurrentUser(u);
-      InsForgeService.setCurrentUser(u);
-    } else if (target === 'student_affairs') {
-      const u: User = {
-        id: 'usr-affairs',
-        name: 'Dr. Felicia Gomez',
-        email: 'studentaffairs@fortunecollege.edu',
-        role: 'student_affairs',
-      };
-      setCurrentUser(u);
-      InsForgeService.setCurrentUser(u);
-    } else if (target === 'alumni') {
-      const u: User = {
-        id: 'usr-alumni',
-        name: 'Sister Chioma Okonkwo, RN',
-        email: 'c.okonkwo@alumni.fortunecollege.edu',
-        role: 'alumni',
-      };
-      setCurrentUser(u);
-      InsForgeService.setCurrentUser(u);
-    } else if (target === 'parent') {
-      const u: User = {
-        id: 'usr-parent',
-        name: 'Mr. & Mrs. Jenkins',
-        email: 'parents.jenkins@example.com',
-        role: 'parent',
-      };
-      setCurrentUser(u);
-      InsForgeService.setCurrentUser(u);
-    } else if (target === 'admin') {
-      const u: User = {
-        id: 'usr-admin',
-        name: 'Prof. Arthur Vance, Ph.D. RN',
-        email: 'provost@fortunecollege.edu',
-        role: 'admin',
-      };
-      setCurrentUser(u);
-      InsForgeService.setCurrentUser(u);
+    // Allow immediate entry when already authenticated as this role (or as Executive Admin)
+    if (isAuthenticated && (currentUser.role === target || currentUser.role === 'admin')) {
+      setActiveView(target);
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+      return;
     }
+
+    // Otherwise open the authentic Login / Sign-Up dialog targeted to the requested portal role
+    setAuthTargetRole(target);
+    setIsAuthModalOpen(true);
   };
 
   return (
@@ -265,6 +181,16 @@ export default function App() {
         }}
         activeView={activeView}
         setActiveView={setActiveView}
+        onOpenAuth={() => {
+          setAuthTargetRole(null);
+          setIsAuthModalOpen(true);
+        }}
+        onSignOut={async () => {
+          await InsForgeService.auth.signOut();
+          setCurrentUser(InsForgeService.getCurrentUser());
+          setActiveView('home');
+          triggerNotification('Signed out of institutional account.');
+        }}
       />
 
       {/* VIEW ROUTER */}
@@ -445,6 +371,7 @@ export default function App() {
               setActiveView(view);
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}
+            onOpenAuth={() => setIsAuthModalOpen(true)}
           />
         )}
       </main>
@@ -492,6 +419,45 @@ export default function App() {
           triggerNotification(
             `Admission application (${app.id}) recorded! Check the Applicant Portal to track review.`
           );
+        }}
+      />
+
+      <AuthModal
+        isOpen={isAuthModalOpen}
+        targetRole={authTargetRole}
+        currentUser={currentUser}
+        onClose={() => {
+          setIsAuthModalOpen(false);
+          setAuthTargetRole(null);
+        }}
+        onAuthenticated={(user) => {
+          setCurrentUser(user);
+          refreshGlobalData();
+          const destinationView =
+            user.role === 'admin' && authTargetRole && authTargetRole !== 'public'
+              ? authTargetRole
+              : user.role;
+
+          if (destinationView !== 'public') {
+            setActiveView(destinationView);
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+          }
+
+          if (
+            authTargetRole &&
+            authTargetRole !== 'public' &&
+            user.role !== authTargetRole &&
+            user.role !== 'admin'
+          ) {
+            triggerNotification(
+              `Signed in as ${user.name} — opened your ${user.role.replace('_', ' ')} dashboard.`
+            );
+          } else {
+            triggerNotification(
+              `Signed in as ${user.name} (${user.role.replace('_', ' ')}).`
+            );
+          }
+          setAuthTargetRole(null);
         }}
       />
 

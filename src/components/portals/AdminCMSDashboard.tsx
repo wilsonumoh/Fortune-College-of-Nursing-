@@ -31,6 +31,8 @@ import {
   X,
   RefreshCw,
   Sparkles,
+  UploadCloud,
+  CloudUpload,
 } from 'lucide-react';
 import {
   InstitutionSettings,
@@ -53,6 +55,7 @@ interface AdminCMSDashboardProps {
   onRefreshGlobalData: () => void;
   onImpersonateUser?: (user: User) => void;
   onNavigatePageView?: (view: string) => void;
+  onOpenAuth?: () => void;
 }
 
 export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
@@ -60,6 +63,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
   onRefreshGlobalData,
   onImpersonateUser,
   onNavigatePageView,
+  onOpenAuth,
 }) => {
   const [activeTab, setActiveTab] = useState<
     'users' | 'pages' | 'media' | 'enquiries' | 'applications' | 'settings' | 'metrics'
@@ -135,10 +139,67 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
   });
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [uploadingAssetId, setUploadingAssetId] = useState<string | null>(null);
+  const [publishingCloud, setPublishingCloud] = useState(false);
 
   const showToast = (msg: string) => {
     setToastMessage(msg);
-    setTimeout(() => setToastMessage(null), 3000);
+    setTimeout(() => setToastMessage(null), 3500);
+  };
+
+  React.useEffect(() => {
+    return InsForgeService.onChange(() => {
+      setUsers(InsForgeService.getUsers());
+      setSettings(InsForgeService.getSettings());
+      setHeroConfig(InsForgeService.getHeroConfig());
+      setInquiries(InsForgeService.getInquiries());
+      setApplications(InsForgeService.getApplications());
+      setProgrammes(InsForgeService.getProgrammes());
+      setMetrics(InsForgeService.getMetrics());
+      setNewsEvents(InsForgeService.getNewsAndEvents());
+      setGallery(InsForgeService.getGallery());
+      setSiteImages(InsForgeService.getSiteImages());
+      setTestimonials(InsForgeService.getTestimonials());
+    });
+  }, []);
+
+  const handleUploadImageToStorage = async (
+    file: File | undefined,
+    assetId: string,
+    folder: string,
+    onUrlReady: (url: string, key?: string) => void
+  ) => {
+    if (!file) return;
+    if (!InsForgeService.auth.isAuthenticated()) {
+      showToast('Please sign in with your InsForge Admin account to upload files to Storage.');
+      if (onOpenAuth) onOpenAuth();
+      return;
+    }
+    setUploadingAssetId(assetId);
+    const res = await InsForgeService.uploadMediaAsset(file, folder);
+    setUploadingAssetId(null);
+    if (res.error || !res.url) {
+      showToast(res.error || 'Upload failed.');
+      return;
+    }
+    onUrlReady(res.url, res.key);
+    showToast('Uploaded file to InsForge Storage!');
+  };
+
+  const handlePublishToCloud = async () => {
+    if (!InsForgeService.auth.isAuthenticated()) {
+      showToast('Sign in with your InsForge Admin account to publish content to PostgreSQL.');
+      if (onOpenAuth) onOpenAuth();
+      return;
+    }
+    setPublishingCloud(true);
+    const res = await InsForgeService.publishAllContentToCloud();
+    setPublishingCloud(false);
+    if (!res.success) {
+      showToast(res.error || 'Failed to sync to cloud.');
+    } else {
+      showToast('All settings, logo, WhatsApp number, cards & programmes synced to InsForge Cloud!');
+    }
   };
 
   // --- Handlers: Settings & Content ---
@@ -213,12 +274,10 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
   };
 
   const handleResetSiteImages = () => {
-    if (window.confirm('Reset all card and page images to institutional defaults?')) {
-      const def = InsForgeService.resetSiteImages();
-      setSiteImages(def);
-      onRefreshGlobalData();
-      showToast('All card and page images reset to defaults.');
-    }
+    const def = InsForgeService.resetSiteImages();
+    setSiteImages(def);
+    onRefreshGlobalData();
+    showToast('All card and page images reset to defaults.');
   };
 
   const handleUpdateInquiryStatus = (id: string, status: ProgrammeInquiry['status']) => {
@@ -292,11 +351,9 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
   };
 
   const handleDeleteUser = (userId: string, userName: string) => {
-    if (window.confirm(`Are you sure you want to remove user "${userName}"?`)) {
-      InsForgeService.deleteUser(userId);
-      setUsers(InsForgeService.getUsers());
-      showToast(`User ${userName} deleted.`);
-    }
+    InsForgeService.deleteUser(userId);
+    setUsers(InsForgeService.getUsers());
+    showToast(`User ${userName} deleted.`);
   };
 
   const handleToggleUserStatus = (userId: string) => {
@@ -308,11 +365,9 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
   };
 
   const handleResetUsers = () => {
-    if (window.confirm('Reset all users to default institutional roster?')) {
-      const reset = InsForgeService.resetUsers();
-      setUsers(reset);
-      showToast('User directory reset to default roster.');
-    }
+    const reset = InsForgeService.resetUsers();
+    setUsers(reset);
+    showToast('User directory reset to default roster.');
   };
 
   // --- Handlers: Programme Management ---
@@ -357,11 +412,9 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
   };
 
   const handleDeleteProgramme = (id: string, name: string) => {
-    if (window.confirm(`Delete programme "${name}"?`)) {
-      InsForgeService.deleteProgramme(id);
-      setProgrammes(InsForgeService.getProgrammes());
-      showToast(`Programme "${name}" deleted.`);
-    }
+    InsForgeService.deleteProgramme(id);
+    setProgrammes(InsForgeService.getProgrammes());
+    showToast(`Programme "${name}" deleted.`);
   };
 
   // --- Handlers: News Events ---
@@ -390,11 +443,9 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
   };
 
   const handleDeleteNews = (id: string) => {
-    if (window.confirm('Delete this announcement?')) {
-      InsForgeService.deleteNewsEvent(id);
-      setNewsEvents(InsForgeService.getNewsAndEvents());
-      showToast('Announcement removed.');
-    }
+    InsForgeService.deleteNewsEvent(id);
+    setNewsEvents(InsForgeService.getNewsAndEvents());
+    showToast('Announcement removed.');
   };
 
   // Filtered Users
@@ -446,10 +497,26 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
-            <span className="text-xs text-slate-300 hidden md:inline">
-              Logged in: <strong className="text-white">Prof. Arthur Vance (Provost)</strong>
-            </span>
+          <div className="flex flex-wrap items-center gap-2.5">
+            {!InsForgeService.auth.isAuthenticated() && onOpenAuth && (
+              <button
+                type="button"
+                onClick={onOpenAuth}
+                className="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition-colors cursor-pointer"
+              >
+                Admin Cloud Sign In
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={handlePublishToCloud}
+              disabled={publishingCloud}
+              className="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-xs font-bold px-3.5 py-2 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
+              title="Sync all CMS settings, logo, WhatsApp number, and page content to InsForge PostgreSQL"
+            >
+              <CloudUpload className="w-3.5 h-3.5" />
+              <span>{publishingCloud ? 'Syncing...' : 'Publish to Cloud'}</span>
+            </button>
             <button
               onClick={onBackToSite}
               className="bg-[#00A8B5] hover:bg-[#00929e] text-white text-xs font-semibold px-4 py-2 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
@@ -1242,16 +1309,16 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                 {
                   id: 'collegeLogo',
                   catGroup: 'branding',
-                  location: 'Global Header, Footer, WhatsApp & Portals',
-                  title: 'College Official Logo & Crest Emblem',
-                  desc: 'Primary institution brand logo displayed across navigation header, footer, floating WhatsApp widget, and portal headers.',
+                  location: 'Browser Favicon, Header, Footer & Portals',
+                  title: 'College Official Logo & Browser Favicon',
+                  desc: 'Primary institution brand logo displayed across the browser tab favicon, navigation header, footer, floating WhatsApp widget, and portal headers.',
                   url: settings.logoUrl || 'https://images.unsplash.com/photo-1590402494587-44b71d7772f6?auto=format&fit=crop&q=80&w=400',
                   onUpdate: (url: string) => {
                     const updated = { ...settings, logoUrl: url };
                     setSettings(updated);
                     InsForgeService.updateSettings(updated);
                     onRefreshGlobalData();
-                    showToast('Official College Logo updated across all pages!');
+                    showToast('Official College Logo & Browser Favicon updated across all pages!');
                   },
                 },
 
@@ -1544,11 +1611,35 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                           </p>
                         </div>
 
-                        {/* Direct URL input */}
+                        {/* Direct URL input + InsForge Storage File Upload */}
                         <div>
-                          <label className="block text-[11px] font-semibold text-slate-700 mb-1">
-                            Image URL:
-                          </label>
+                          <div className="flex items-center justify-between mb-1">
+                            <label className="block text-[11px] font-semibold text-slate-700">
+                              Image URL or Upload File:
+                            </label>
+                            <label className="inline-flex items-center gap-1 px-2 py-0.5 rounded bg-teal-50 hover:bg-teal-100 text-[#00A8B5] font-bold text-[10px] border border-teal-200 cursor-pointer transition-colors">
+                              <UploadCloud className="w-3 h-3" />
+                              <span>
+                                {uploadingAssetId === item.id ? 'Uploading...' : 'Upload Image'}
+                              </span>
+                              <input
+                                type="file"
+                                accept="image/*"
+                                className="hidden"
+                                disabled={uploadingAssetId === item.id}
+                                onChange={(e) => {
+                                  const file = e.target.files?.[0];
+                                  void handleUploadImageToStorage(
+                                    file,
+                                    item.id,
+                                    item.catGroup,
+                                    (uploadedUrl) => item.onUpdate(uploadedUrl)
+                                  );
+                                  e.target.value = '';
+                                }}
+                              />
+                            </label>
+                          </div>
                           <div className="flex gap-1.5">
                             <input
                               type="text"
@@ -1788,9 +1879,11 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                     <GraduationCap className="w-4 h-4" />
                   </div>
                   <div>
-                    <h3 className="font-bold text-sm text-[#0A2540]">College Official Logo &amp; Crest Emblem</h3>
+                    <h3 className="font-bold text-sm text-[#0A2540]">
+                      College Official Logo, Crest &amp; Browser Favicon
+                    </h3>
                     <p className="text-[11px] text-slate-500">
-                      Renders in the top navigation bar, footer, floating WhatsApp widget, and portal headers.
+                      Automatically serves as the browser tab favicon, Apple touch icon, top navigation logo, footer emblem, and portal brand mark.
                     </p>
                   </div>
                 </div>
@@ -1798,8 +1891,11 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                   <button
                     type="button"
                     onClick={() => {
-                      setSettings({ ...settings, logoUrl: '' });
-                      showToast('Logo cleared — using default vector college crest.');
+                      const next = { ...settings, logoUrl: '', logoKey: '' };
+                      setSettings(next);
+                      InsForgeService.updateSettings(next);
+                      onRefreshGlobalData();
+                      showToast('Logo cleared — restored default vector crest & favicon.');
                     }}
                     className="text-xs text-rose-600 hover:text-rose-700 font-semibold px-2.5 py-1 rounded-lg bg-rose-50 border border-rose-200 transition-colors cursor-pointer self-start sm:self-auto"
                   >
@@ -1869,23 +1965,62 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                 </div>
               </div>
 
-              {/* Logo URL Input */}
+              {/* Logo URL Input + Direct Cloud Storage Upload */}
               <div>
-                <label className="block font-semibold text-slate-700 text-xs mb-1">
-                  Logo Image URL (Direct PNG, SVG, or JPEG Link)
-                </label>
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
+                  <label className="block font-semibold text-slate-700 text-xs">
+                    Logo Image URL (Direct PNG, SVG, or JPEG Link — or Upload File to InsForge Storage)
+                  </label>
+                  <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#00A8B5] hover:bg-[#00929e] text-white font-bold text-xs cursor-pointer shadow-2xs transition-colors">
+                    <UploadCloud className="w-3.5 h-3.5" />
+                    <span>
+                      {uploadingAssetId === 'settingsLogo' ? 'Uploading Logo...' : 'Upload Logo File'}
+                    </span>
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      disabled={uploadingAssetId === 'settingsLogo'}
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        void handleUploadImageToStorage(
+                          file,
+                          'settingsLogo',
+                          'branding',
+                          (uploadedUrl, uploadedKey) => {
+                            const next = {
+                              ...settings,
+                              logoUrl: uploadedUrl,
+                              logoKey: uploadedKey,
+                            };
+                            setSettings(next);
+                            InsForgeService.updateSettings(next);
+                            onRefreshGlobalData();
+                            showToast('Uploaded logo synced to Header, Footer & Browser Favicon!');
+                          }
+                        );
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                </div>
                 <div className="flex gap-2">
                   <input
                     type="url"
                     value={settings.logoUrl || ''}
                     onChange={(e) => setSettings({ ...settings, logoUrl: e.target.value })}
-                    placeholder="https://... (paste direct image URL or select a preset below)"
+                    placeholder="https://... (paste direct image URL, upload a file, or select a preset below)"
                     className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-hidden focus:border-[#00A8B5]"
                   />
                   {settings.logoUrl && (
                     <button
                       type="button"
-                      onClick={() => setSettings({ ...settings, logoUrl: '' })}
+                      onClick={() => {
+                        const next = { ...settings, logoUrl: '', logoKey: '' };
+                        setSettings(next);
+                        InsForgeService.updateSettings(next);
+                        onRefreshGlobalData();
+                      }}
                       className="px-3 py-2 bg-slate-200 hover:bg-slate-300 rounded-xl text-xs font-semibold text-slate-700 cursor-pointer"
                     >
                       Clear
@@ -1926,8 +2061,11 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                       key={idx}
                       type="button"
                       onClick={() => {
-                        setSettings({ ...settings, logoUrl: preset.url });
-                        showToast(`Selected "${preset.label}" preset logo!`);
+                        const next = { ...settings, logoUrl: preset.url };
+                        setSettings(next);
+                        InsForgeService.updateSettings(next);
+                        onRefreshGlobalData();
+                        showToast(`Applied "${preset.label}" as College Logo & Browser Favicon!`);
                       }}
                       className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer flex flex-col justify-between ${
                         settings.logoUrl === preset.url

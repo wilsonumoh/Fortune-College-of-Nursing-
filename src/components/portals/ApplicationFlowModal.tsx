@@ -51,11 +51,21 @@ export const ApplicationFlowModal: React.FC<ApplicationFlowModalProps> = ({
     graduationYear: '2025',
   });
 
-  const [documents, setDocuments] = useState([
-    { name: 'Senior_Secondary_Science_Transcript.pdf', type: 'Transcript', status: 'Pending' as const },
-    { name: 'Birth_Certificate_Identification.pdf', type: 'ID Proof', status: 'Pending' as const },
-    { name: 'Immunization_HepatitisB_Tetanus.pdf', type: 'Medical Report', status: 'Pending' as const },
+  const [documents, setDocuments] = useState<
+    {
+      name: string;
+      type: string;
+      fileUrl?: string;
+      fileKey?: string;
+      status: 'Pending' | 'Verified';
+    }[]
+  >([
+    { name: 'Senior_Secondary_Science_Transcript.pdf', type: 'Transcript', status: 'Pending' },
+    { name: 'Birth_Certificate_Identification.pdf', type: 'ID Proof', status: 'Pending' },
+    { name: 'Immunization_HepatitisB_Tetanus.pdf', type: 'Medical Report', status: 'Pending' },
   ]);
+  const [stepError, setStepError] = useState<string | null>(null);
+  const [uploadingDocIdx, setUploadingDocIdx] = useState<number | null>(null);
 
   if (!isOpen) return null;
 
@@ -81,6 +91,8 @@ export const ApplicationFlowModal: React.FC<ApplicationFlowModalProps> = ({
         uploadedDocuments: documents.map((d) => ({
           name: d.name,
           type: d.type,
+          fileUrl: d.fileUrl,
+          fileKey: d.fileKey,
           uploadedAt: 'Today',
           status: 'Pending',
         })),
@@ -186,6 +198,11 @@ export const ApplicationFlowModal: React.FC<ApplicationFlowModalProps> = ({
             </div>
           ) : (
             <div>
+              {stepError && (
+                <div className="mb-4 p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 text-xs font-medium">
+                  {stepError}
+                </div>
+              )}
               {/* STEP 1: Personal Profile */}
               {step === 1 && (
                 <div className="space-y-4">
@@ -351,15 +368,67 @@ export const ApplicationFlowModal: React.FC<ApplicationFlowModalProps> = ({
                       {documents.map((doc, idx) => (
                         <div
                           key={idx}
-                          className="flex items-center justify-between p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs"
+                          className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs"
                         >
                           <div className="flex items-center gap-2">
                             <FileCheck className="w-4 h-4 text-[#00A8B5]" />
-                            <span className="font-semibold text-slate-800">{doc.name}</span>
+                            <div>
+                              <span className="font-semibold text-slate-800 block">{doc.name}</span>
+                              <span className="text-[10px] text-slate-500">{doc.type}</span>
+                            </div>
                           </div>
-                          <span className="text-[11px] text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
-                            Attached &amp; Encrypted
-                          </span>
+                          <div className="flex items-center gap-2">
+                            <label className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg bg-white hover:bg-teal-50 text-[#0A2540] border border-slate-200 text-[11px] font-semibold cursor-pointer">
+                              <UploadCloud className="w-3.5 h-3.5 text-[#00A8B5]" />
+                              <span>
+                                {uploadingDocIdx === idx
+                                  ? 'Uploading...'
+                                  : doc.fileKey
+                                  ? 'Replace File'
+                                  : 'Attach File'}
+                              </span>
+                              <input
+                                type="file"
+                                accept=".pdf,image/*"
+                                className="hidden"
+                                disabled={uploadingDocIdx === idx}
+                                onChange={async (e) => {
+                                  const file = e.target.files?.[0];
+                                  e.target.value = '';
+                                  if (!file) return;
+                                  if (InsForgeService.auth.isAuthenticated()) {
+                                    setUploadingDocIdx(idx);
+                                    const res = await InsForgeService.uploadApplicationDocument(
+                                      file,
+                                      doc.type.toLowerCase().replace(/\s+/g, '-')
+                                    );
+                                    setUploadingDocIdx(null);
+                                    if (!res.error && res.url && res.key) {
+                                      setDocuments((prev) =>
+                                        prev.map((d, i) =>
+                                          i === idx
+                                            ? {
+                                                ...d,
+                                                name: file.name,
+                                                fileUrl: res.url,
+                                                fileKey: res.key,
+                                              }
+                                            : d
+                                        )
+                                      );
+                                      return;
+                                    }
+                                  }
+                                  setDocuments((prev) =>
+                                    prev.map((d, i) => (i === idx ? { ...d, name: file.name } : d))
+                                  );
+                                }}
+                              />
+                            </label>
+                            <span className="text-[11px] text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
+                              {doc.fileKey ? 'Cloud Encrypted' : 'Attached'}
+                            </span>
+                          </div>
                         </div>
                       ))}
                     </div>
@@ -410,13 +479,14 @@ export const ApplicationFlowModal: React.FC<ApplicationFlowModalProps> = ({
             {step < 4 ? (
               <button
                 onClick={() => {
-                  if (step === 1 && (!personal.fullName || !personal.email)) {
-                    alert('Please provide your full legal name and email address.');
+                  if (step === 1 && (!personal.fullName.trim() || !personal.email.trim())) {
+                    setStepError('Please provide your full legal name and email address to continue.');
                     return;
                   }
+                  setStepError(null);
                   setStep(step + 1);
                 }}
-                className="bg-[#00A8B5] hover:bg-[#00929e] text-white text-xs font-bold px-5 py-2.5 rounded-lg flex items-center gap-1.5"
+                className="bg-[#00A8B5] hover:bg-[#00929e] text-white text-xs font-bold px-5 py-2.5 rounded-lg flex items-center gap-1.5 cursor-pointer"
               >
                 <span>Continue</span>
                 <ArrowRight className="w-3.5 h-3.5" />
