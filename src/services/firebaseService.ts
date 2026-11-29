@@ -27,6 +27,7 @@ import {
 import {
   BOOTSTRAP_ADMIN_EMAIL,
   OperationType,
+  app,
   auth,
   db,
   googleProvider,
@@ -1488,6 +1489,15 @@ function buildProgrammePayload(p: Programme): Record<string, unknown> {
 
 function mapFirebaseAuthError(error: unknown, fallbackMessage: string): string {
   const code = (error as { code?: string })?.code || '';
+  const msg = error instanceof Error ? error.message : String(error || '');
+  if (code === 'auth/unauthorized-domain' || msg.includes('auth/unauthorized-domain')) {
+    const currentHost =
+      typeof window !== 'undefined' && window.location?.hostname
+        ? window.location.hostname
+        : 'this app domain';
+    const projectId = app.options.projectId || 'your Firebase project';
+    return `The domain "${currentHost}" is not yet authorized for Google Sign-In. Add "${currentHost}" in Firebase Console → Authentication → Settings → Authorized domains (project: ${projectId}), then retry.`;
+  }
   if (code === 'auth/operation-not-allowed' || code === 'auth/admin-restricted-operation') {
     return 'Email/Password sign-in is not yet enabled in Firebase Console (Authentication → Sign-in method → Email/Password). Use "Continue with Google" or enable Email/Password in Firebase Console.';
   }
