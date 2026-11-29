@@ -46,6 +46,7 @@ import { CampusTourModal } from './components/CampusTourModal';
 import { ApplicationFlowModal } from './components/portals/ApplicationFlowModal';
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { AuthModal } from './components/AuthModal';
+import { PasswordSettingsModal } from './components/PasswordSettingsModal';
 
 // Dedicated Role-Based User Portals & Dashboards
 import { ApplicantPortal } from './components/portals/ApplicantPortal';
@@ -85,6 +86,7 @@ export default function App() {
   const [isCampusTourOpen, setIsCampusTourOpen] = useState(false);
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authTargetRole, setAuthTargetRole] = useState<UserRole | null>(null);
+  const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
 
   // Global Notification Banner
   const [notification, setNotification] = useState<string | null>(null);
@@ -190,6 +192,7 @@ export default function App() {
           setActiveView('home');
           triggerNotification('Signed out of institutional account.');
         }}
+        onOpenPasswordSettings={() => setIsPasswordModalOpen(true)}
       />
 
       {/* VIEW ROUTER */}
@@ -359,6 +362,7 @@ export default function App() {
         {/* 12. Admin & Central CMS Dashboard */}
         {activeView === 'admin' && (
           <AdminCMSDashboard
+            currentUser={currentUser}
             onBackToSite={() => setActiveView('home')}
             onRefreshGlobalData={refreshGlobalData}
             onImpersonateUser={(user: User) => {
@@ -449,7 +453,7 @@ export default function App() {
             user.role !== 'admin'
           ) {
             triggerNotification(
-              `Signed in as ${user.name} — opened your ${user.role.replace('_', ' ')} dashboard.`
+              `Signed in as ${user.name}. Your account does not hold ${authTargetRole.replace('_', ' ')} privileges, so your ${user.role.replace('_', ' ')} dashboard was opened.`
             );
           } else {
             triggerNotification(
@@ -458,6 +462,13 @@ export default function App() {
           }
           setAuthTargetRole(null);
         }}
+      />
+
+      <PasswordSettingsModal
+        isOpen={isPasswordModalOpen}
+        onClose={() => setIsPasswordModalOpen(false)}
+        currentUser={currentUser}
+        onPasswordUpdated={() => triggerNotification('Your account password has been updated.')}
       />
 
       {/* Floating Official WhatsApp Chat Icon on All Pages */}

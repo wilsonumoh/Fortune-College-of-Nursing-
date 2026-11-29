@@ -14,7 +14,6 @@ import {
   UserPlus,
 } from 'lucide-react';
 import { FirebaseService } from '../services/firebaseService';
-import { BOOTSTRAP_ADMIN_EMAIL } from '../lib/firebase';
 import { User, UserRole } from '../types';
 
 interface AuthModalProps {
@@ -25,7 +24,7 @@ interface AuthModalProps {
   currentUser?: User;
 }
 
-type AuthTab = 'signin' | 'signup' | 'reset-password' | 'verify-email';
+type AuthTab = 'signin' | 'signup' | 'request-reset' | 'verify-email';
 
 export const SELF_SIGNUP_ROLES: UserRole[] = ['applicant', 'student', 'parent', 'alumni'];
 
@@ -112,86 +111,6 @@ export const PORTAL_ROLE_DETAILS: Record<
   },
 };
 
-const TEST_ACCOUNTS: Array<{
-  role: Exclude<UserRole, 'public'>;
-  label: string;
-  name: string;
-  email: string;
-}> = [
-  {
-    role: 'admin',
-    label: 'Provost & Central CMS',
-    name: 'Administrator (Google SSO)',
-    email: BOOTSTRAP_ADMIN_EMAIL,
-  },
-  {
-    role: 'admissions_officer',
-    label: 'Admissions Officer',
-    name: 'Mrs. Beatrice Lawson',
-    email: 'admissions@fortunecollege.edu.ng',
-  },
-  {
-    role: 'examination_officer',
-    label: 'Examination Officer',
-    name: 'Dr. Kingsley Obi',
-    email: 'exams@fortunecollege.edu.ng',
-  },
-  {
-    role: 'finance_officer',
-    label: 'Bursar / Finance',
-    name: 'Mr. Rowland Mensah',
-    email: 'bursar@fortunecollege.edu.ng',
-  },
-  {
-    role: 'librarian',
-    label: 'Medical Librarian',
-    name: 'Mrs. Deborah Adeyemi',
-    email: 'librarian@fortunecollege.edu.ng',
-  },
-  {
-    role: 'student_affairs',
-    label: 'Student Affairs',
-    name: 'Dr. Tunde Bakare',
-    email: 'affairs@fortunecollege.edu.ng',
-  },
-  {
-    role: 'lecturer',
-    label: 'Faculty / Lecturer',
-    name: 'Dr. Samuel Thorne',
-    email: 'lecturer@fortunecollege.edu.ng',
-  },
-  {
-    role: 'clinical_instructor',
-    label: 'Clinical Instructor',
-    name: 'Dr. Linda Morris',
-    email: 'clinical@fortunecollege.edu.ng',
-  },
-  {
-    role: 'student',
-    label: 'Nursing Student',
-    name: 'Sarah Jenkins',
-    email: 'student@fortunecollege.edu.ng',
-  },
-  {
-    role: 'applicant',
-    label: 'Admission Applicant',
-    name: 'David Adebayo',
-    email: 'applicant@fortunecollege.edu.ng',
-  },
-  {
-    role: 'parent',
-    label: 'Parent / Guardian',
-    name: 'Chief & Mrs. Jenkins',
-    email: 'parent@fortunecollege.edu.ng',
-  },
-  {
-    role: 'alumni',
-    label: 'Alumni Member',
-    name: 'Nurse Chinelo Okafor',
-    email: 'alumni@fortunecollege.edu.ng',
-  },
-];
-
 export const AuthModal: React.FC<AuthModalProps> = ({
   isOpen,
   onClose,
@@ -203,14 +122,18 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [resetReason, setResetReason] = useState('');
   const [role, setRole] = useState<UserRole>('applicant');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
-  const [showRoleDirectory, setShowRoleDirectory] = useState(false);
 
   const activePortalMeta =
     targetRole && targetRole !== 'public' ? PORTAL_ROLE_DETAILS[targetRole] : null;
+  const isRestrictedStaffPortal = Boolean(activePortalMeta && !activePortalMeta.allowsSelfSignup);
+  const isLockedSelfSignupPortal = Boolean(
+    targetRole && SELF_SIGNUP_ROLES.includes(targetRole)
+  );
 
   useEffect(() => {
     if (!isOpen) return;
@@ -218,14 +141,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setInfoMessage(null);
     setMode('signin');
     setPassword('');
+    setResetReason('');
 
     if (targetRole && SELF_SIGNUP_ROLES.includes(targetRole)) {
       setRole(targetRole);
     } else {
       setRole('applicant');
     }
-
-    setShowRoleDirectory(false);
   }, [isOpen, targetRole]);
 
   if (!isOpen) return null;
@@ -264,7 +186,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     if (res.needsVerification) {
       setMode('verify-email');
       setInfoMessage(
-        'Your Firebase account exists, but your email address is not verified yet. Check your inbox for the verification link and click Confirm below.'
+        'Your account exists, but your email address is not verified yet. Check your inbox for the verification link and click Confirm below.'
       );
       return;
     }
@@ -281,6 +203,22 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     resetFeedback();
+
+    if (isRestrictedStaffPortal) {
+      setError(
+        'Public registration is disabled for staff and administrative portals. Sign in with your provisioned account.'
+      );
+      setMode('signin');
+      return;
+    }
+
+    const effectiveRole: UserRole =
+      targetRole && SELF_SIGNUP_ROLES.includes(targetRole)
+        ? targetRole
+        : SELF_SIGNUP_ROLES.includes(role)
+        ? role
+        : 'applicant';
+
     if (password.length < 6) {
       setError('Password must be at least 6 characters long.');
       return;
@@ -291,7 +229,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       name: name.trim() || email.split('@')[0],
       email: email.trim(),
       password,
-      role,
+      role: effectiveRole,
     });
     setLoading(false);
 
@@ -303,7 +241,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     if (res.requireEmailVerification) {
       setMode('verify-email');
       setInfoMessage(
-        'Verification email sent via Firebase Authentication. Open the verification link in your inbox, then click "Confirm Verification & Continue".'
+        'Verification email sent. Open the verification link in your inbox, then click "Confirm Verification & Continue".'
       );
       return;
     }
@@ -317,9 +255,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const handleConfirmVerification = async () => {
     resetFeedback();
     setLoading(true);
+    const effectiveRole: UserRole =
+      targetRole && SELF_SIGNUP_ROLES.includes(targetRole)
+        ? targetRole
+        : SELF_SIGNUP_ROLES.includes(role)
+        ? role
+        : 'applicant';
     const res = await FirebaseService.auth.verifyEmail({
       name: name.trim() || undefined,
-      role,
+      role: effectiveRole,
     });
     setLoading(false);
 
@@ -344,23 +288,25 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
   };
 
-  const handleResetPassword = async (e: React.FormEvent) => {
+  const handleRequestAdminPasswordReset = async (e: React.FormEvent) => {
     e.preventDefault();
     resetFeedback();
     setLoading(true);
-    const res = await FirebaseService.auth.sendPasswordReset(email);
+    const res = await FirebaseService.submitPasswordResetRequest({
+      email,
+      portalRole: targetRole && targetRole !== 'public' ? targetRole : undefined,
+      reason: resetReason.trim() || undefined,
+    });
     setLoading(false);
-    if (res.error) {
-      setError(res.error);
+    if (!res.success) {
+      setError(res.error || 'Unable to submit password reset request.');
       return;
     }
-    setInfoMessage('Password reset instructions have been sent to your email address.');
+    setResetReason('');
+    setInfoMessage(
+      'Your password reset request has been logged for Super Admin review. The Super Admin will verify your identity and dispatch a reset link to your email.'
+    );
   };
-
-  const targetedTestAccount =
-    targetRole && targetRole !== 'public'
-      ? TEST_ACCOUNTS.find((acct) => acct.role === targetRole) || null
-      : null;
 
   const isSwitchingFromDifferentRole = Boolean(
     currentUser &&
@@ -370,6 +316,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       targetRole !== 'public' &&
       currentUser.role !== targetRole
   );
+
+  const effectiveSignupRole: UserRole =
+    isLockedSelfSignupPortal && targetRole
+      ? targetRole
+      : SELF_SIGNUP_ROLES.includes(role)
+      ? role
+      : 'applicant';
 
   return (
     <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
@@ -382,7 +335,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <span>
                 {activePortalMeta
                   ? `${activePortalMeta.roleLabel} Access`
-                  : 'Fortune College Firebase Identity'}
+                  : 'Fortune College Institutional Access'}
               </span>
             </div>
             <h3 className="font-bold text-lg mt-0.5 leading-snug">
@@ -392,7 +345,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <>
                   {mode === 'signin' && 'Sign In to Institutional Account'}
                   {mode === 'signup' && 'Create Institutional Account'}
-                  {mode === 'reset-password' && 'Reset Account Password'}
+                  {mode === 'request-reset' && 'Request Super Admin Password Reset'}
                   {mode === 'verify-email' && 'Verify Your Email Address'}
                 </>
               )}
@@ -412,9 +365,13 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </button>
         </div>
 
-        {/* Mode Switch Tabs */}
-        {(mode === 'signin' || mode === 'signup' || mode === 'reset-password') && (
-          <div className="grid grid-cols-3 bg-slate-50 border-b border-[#E5EAF0] text-xs font-bold shrink-0">
+        {/* Mode Switch Tabs (Sign Up disabled for Staff & Executive Portals; Password Resets managed by Super Admin) */}
+        {(mode === 'signin' || mode === 'signup') && (
+          <div
+            className={`grid ${
+              isRestrictedStaffPortal ? 'grid-cols-1' : 'grid-cols-2'
+            } bg-slate-50 border-b border-[#E5EAF0] text-xs font-bold shrink-0`}
+          >
             <button
               type="button"
               onClick={() => {
@@ -429,34 +386,25 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             >
               Login
             </button>
-            <button
-              type="button"
-              onClick={() => {
-                resetFeedback();
-                setMode('signup');
-              }}
-              className={`py-3 border-b-2 transition-colors cursor-pointer ${
-                mode === 'signup'
-                  ? 'border-[#00A8B5] text-[#0A2540] bg-white'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              Sign Up
-            </button>
-            <button
-              type="button"
-              onClick={() => {
-                resetFeedback();
-                setMode('reset-password');
-              }}
-              className={`py-3 border-b-2 transition-colors cursor-pointer ${
-                mode === 'reset-password'
-                  ? 'border-[#00A8B5] text-[#0A2540] bg-white'
-                  : 'border-transparent text-slate-500 hover:text-slate-800'
-              }`}
-            >
-              Reset Password
-            </button>
+            {!isRestrictedStaffPortal && (
+              <button
+                type="button"
+                onClick={() => {
+                  resetFeedback();
+                  if (targetRole && SELF_SIGNUP_ROLES.includes(targetRole)) {
+                    setRole(targetRole);
+                  }
+                  setMode('signup');
+                }}
+                className={`py-3 border-b-2 transition-colors cursor-pointer ${
+                  mode === 'signup'
+                    ? 'border-[#00A8B5] text-[#0A2540] bg-white'
+                    : 'border-transparent text-slate-500 hover:text-slate-800'
+                }`}
+              >
+                Sign Up
+              </button>
+            )}
           </div>
         )}
 
@@ -479,15 +427,19 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 {activePortalMeta.allowsSelfSignup ? (
                   <span>
                     <strong>{activePortalMeta.roleLabel} Access:</strong> Continue with Google or
-                    sign in / sign up with your email credentials.
+                    sign in / sign up with your personal email credentials.
+                  </span>
+                ) : targetRole === 'admin' ? (
+                  <span>
+                    <strong>Authorised Executive Governance Portal:</strong> Sign in with your
+                    authorised Google account or provisioned administrator credentials. Public
+                    self-registration is disabled.
                   </span>
                 ) : (
                   <span>
-                    <strong>Staff &amp; Executive Governance Portal:</strong> Sign in with Google as{' '}
-                    <code className="font-mono font-bold text-[#0A2540]">
-                      {BOOTSTRAP_ADMIN_EMAIL}
-                    </code>{' '}
-                    to unlock all 12 portals &amp; Central CMS, or sign in with your provisioned staff email.
+                    <strong>Restricted Staff &amp; Faculty Portal:</strong> Sign in with your
+                    provisioned institutional email and password or authorised Google account. Staff
+                    roles require administrative provisioning.
                   </span>
                 )}
                 {isSwitchingFromDifferentRole && currentUser && (
@@ -564,7 +516,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       required
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
-                      placeholder={targetedTestAccount?.email || 'you@fortunecollege.edu.ng'}
+                      placeholder="Enter your email address"
                       className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#00A8B5]"
                     />
                   </div>
@@ -601,8 +553,23 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </button>
               </form>
 
-              {/* Direct Sign-Up Prompt for Self-Service Roles */}
-              {(!activePortalMeta || activePortalMeta.allowsSelfSignup) && (
+              <div className="flex items-center justify-between text-[11px] pt-0.5">
+                <span className="text-slate-500">Forgotten password?</span>
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetFeedback();
+                    setMode('request-reset');
+                  }}
+                  className="font-semibold text-[#0A2540] hover:text-[#00A8B5] hover:underline flex items-center gap-1 cursor-pointer"
+                >
+                  <KeyRound className="w-3 h-3 text-[#00A8B5]" />
+                  <span>Request Reset from Super Admin →</span>
+                </button>
+              </div>
+
+              {/* Direct Sign-Up Prompt for Self-Service Roles Only */}
+              {!isRestrictedStaffPortal && (
                 <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px]">
                   <span className="text-slate-600">
                     {activePortalMeta
@@ -624,156 +591,27 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </button>
                 </div>
               )}
+            </>
+          )}
 
-              {/* Firebase Role & Email Directory Helper */}
-              <div className="rounded-xl border border-slate-200 bg-slate-50/80 overflow-hidden">
-                <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">
-                  <div>
-                    <span className="font-bold text-[#0A2540] block">
-                      Firebase Roles &amp; Institutional Directory
-                    </span>
-                    <span className="text-[11px] text-slate-500">
-                      Google Admin:{' '}
-                      <code className="font-mono font-semibold text-[#0A2540]">
-                        {BOOTSTRAP_ADMIN_EMAIL}
-                      </code>
-                    </span>
-                  </div>
-                  <button
-                    type="button"
-                    onClick={() => setShowRoleDirectory(!showRoleDirectory)}
-                    className="text-[11px] font-semibold text-[#00A8B5] hover:underline cursor-pointer shrink-0"
-                  >
-                    {showRoleDirectory ? 'Hide Roles' : 'View All 12 Roles'}
-                  </button>
+          {/* SIGN UP FORM (Self-Service Roles Only) */}
+          {mode === 'signup' && !isRestrictedStaffPortal && (
+            <form onSubmit={handleSignUp} className="space-y-3.5">
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Full Name</label>
+                <div className="relative">
+                  <UserIcon className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                  <input
+                    type="text"
+                    required
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    placeholder="Enter your full name"
+                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#00A8B5]"
+                  />
                 </div>
-
-                {showRoleDirectory && (
-                  <div className="px-3 pb-3 pt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-48 overflow-y-auto border-t border-slate-200/70">
-                    {TEST_ACCOUNTS.map((acct) => (
-                      <button
-                        key={acct.role}
-                        type="button"
-                        onClick={() => {
-                          resetFeedback();
-                          setEmail(acct.email);
-                        }}
-                        className="bg-white border border-slate-200 hover:border-[#00A8B5] rounded-lg p-2 text-left transition-colors cursor-pointer"
-                      >
-                        <span className="block font-bold text-[#0A2540] truncate text-[11px]">
-                          {acct.label}
-                        </span>
-                        <span className="block text-[10px] font-mono text-slate-500 truncate">
-                          {acct.email}
-                        </span>
-                      </button>
-                    ))}
-                  </div>
-                )}
               </div>
-            </>
-          )}
 
-          {/* SIGN UP FORM */}
-          {mode === 'signup' && (
-            <>
-              {activePortalMeta && !activePortalMeta.allowsSelfSignup && (
-                <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 space-y-1.5">
-                  <div className="font-bold">
-                    {activePortalMeta.roleLabel} Accounts Require Administrative Provisioning
-                  </div>
-                  <p className="text-[11px] leading-relaxed">
-                    Faculty, clinical preceptor, bursary, library, and governance roles cannot be
-                    self-assigned during public registration. Sign in with Google as{' '}
-                    <code className="font-mono font-semibold">{BOOTSTRAP_ADMIN_EMAIL}</code> for full
-                    access, or register below as an Applicant, Student, Parent, or Alumni member.
-                  </p>
-                </div>
-              )}
-
-              <form onSubmit={handleSignUp} className="space-y-3.5">
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Full Name</label>
-                  <div className="relative">
-                    <UserIcon className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-                    <input
-                      type="text"
-                      required
-                      value={name}
-                      onChange={(e) => setName(e.target.value)}
-                      placeholder="e.g. Nurse Grace Okon"
-                      className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#00A8B5]"
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Email Address</label>
-                  <div className="relative">
-                    <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
-                    <input
-                      type="email"
-                      required
-                      value={email}
-                      onChange={(e) => setEmail(e.target.value)}
-                      placeholder="you@email.com"
-                      className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#00A8B5]"
-                    />
-                  </div>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">
-                      Password (min 6 chars)
-                    </label>
-                    <input
-                      type="password"
-                      required
-                      minLength={6}
-                      value={password}
-                      onChange={(e) => setPassword(e.target.value)}
-                      placeholder="••••••••"
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#00A8B5]"
-                    />
-                  </div>
-                  <div>
-                    <label className="block font-semibold text-slate-700 mb-1">Portal Role</label>
-                    <select
-                      value={role}
-                      onChange={(e) => setRole(e.target.value as UserRole)}
-                      className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-semibold focus:outline-hidden focus:border-[#00A8B5]"
-                    >
-                      <option value="applicant">Admission Applicant</option>
-                      <option value="student">Nursing Student</option>
-                      <option value="parent">Parent / Guardian</option>
-                      <option value="alumni">Alumni Member</option>
-                    </select>
-                  </div>
-                </div>
-
-                <button
-                  type="submit"
-                  disabled={loading}
-                  className="w-full bg-[#00A8B5] hover:bg-[#00929e] disabled:opacity-60 text-white font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer"
-                >
-                  <span>
-                    {loading
-                      ? 'Creating Account...'
-                      : `Sign Up & Open ${
-                          PORTAL_ROLE_DETAILS[role as Exclude<UserRole, 'public'>]?.roleLabel ||
-                          'Portal'
-                        } Dashboard`}
-                  </span>
-                  <ArrowRight className="w-4 h-4" />
-                </button>
-              </form>
-            </>
-          )}
-
-          {/* PASSWORD RESET REQUEST */}
-          {mode === 'reset-password' && (
-            <form onSubmit={handleResetPassword} className="space-y-3.5">
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">Email Address</label>
                 <div className="relative">
@@ -783,10 +621,104 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     required
                     value={email}
                     onChange={(e) => setEmail(e.target.value)}
-                    placeholder="you@fortunecollege.edu.ng"
+                    placeholder="you@email.com"
                     className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#00A8B5]"
                   />
                 </div>
+              </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Password (min 6 chars)
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    minLength={6}
+                    value={password}
+                    onChange={(e) => setPassword(e.target.value)}
+                    placeholder="••••••••"
+                    className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#00A8B5]"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Portal Role</label>
+                  {isLockedSelfSignupPortal && activePortalMeta ? (
+                    <div className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 font-semibold text-[#0A2540]">
+                      {activePortalMeta.roleLabel}
+                    </div>
+                  ) : (
+                    <select
+                      value={effectiveSignupRole}
+                      onChange={(e) => setRole(e.target.value as UserRole)}
+                      className="w-full px-3 py-2 rounded-xl border border-slate-200 bg-white font-semibold focus:outline-hidden focus:border-[#00A8B5]"
+                    >
+                      <option value="applicant">Admission Applicant</option>
+                      <option value="student">Nursing Student</option>
+                      <option value="parent">Parent / Guardian</option>
+                      <option value="alumni">Alumni Member</option>
+                    </select>
+                  )}
+                </div>
+              </div>
+
+              <button
+                type="submit"
+                disabled={loading}
+                className="w-full bg-[#00A8B5] hover:bg-[#00929e] disabled:opacity-60 text-white font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 shadow-xs transition-all cursor-pointer"
+              >
+                <span>
+                  {loading
+                    ? 'Creating Account...'
+                    : `Sign Up & Open ${
+                        PORTAL_ROLE_DETAILS[effectiveSignupRole as Exclude<UserRole, 'public'>]
+                          ?.roleLabel || 'Portal'
+                      } Dashboard`}
+                </span>
+                <ArrowRight className="w-4 h-4" />
+              </button>
+            </form>
+          )}
+
+          {/* SUPER ADMIN PASSWORD RESET REQUEST */}
+          {mode === 'request-reset' && (
+            <form onSubmit={handleRequestAdminPasswordReset} className="space-y-3.5">
+              <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 leading-relaxed">
+                <strong>Super Admin Password Reset Governance:</strong> Forgotten password resets
+                are reviewed and dispatched exclusively by the Super Admin. Submit your registered
+                email below to log a reset request.
+              </div>
+
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">
+                  Registered Email Address
+                </label>
+                <div className="relative">
+                  <Mail className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                  <input
+                    type="email"
+                    required
+                    value={email}
+                    onChange={(e) => setEmail(e.target.value)}
+                    placeholder="Enter your registered institutional email"
+                    className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#00A8B5]"
+                  />
+                </div>
+              </div>
+
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">
+                  Verification Note / Department (Optional)
+                </label>
+                <input
+                  type="text"
+                  maxLength={400}
+                  value={resetReason}
+                  onChange={(e) => setResetReason(e.target.value)}
+                  placeholder="e.g. Matric ID or Staff Department for faster verification"
+                  className="w-full px-3 py-2 rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#00A8B5]"
+                />
               </div>
 
               <button
@@ -795,8 +727,25 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 className="w-full bg-[#0A2540] hover:bg-[#13365c] disabled:opacity-60 text-white font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer"
               >
                 <KeyRound className="w-4 h-4 text-[#00A8B5]" />
-                <span>{loading ? 'Sending Reset Link...' : 'Send Password Reset Email'}</span>
+                <span>
+                  {loading
+                    ? 'Submitting Request...'
+                    : 'Submit Password Reset Request to Super Admin'}
+                </span>
               </button>
+
+              <div className="text-center pt-1">
+                <button
+                  type="button"
+                  onClick={() => {
+                    resetFeedback();
+                    setMode('signin');
+                  }}
+                  className="text-slate-500 hover:text-[#0A2540] font-semibold cursor-pointer"
+                >
+                  ← Back to Login
+                </button>
+              </div>
             </form>
           )}
 

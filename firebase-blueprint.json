@@ -474,6 +474,23 @@
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "studentId", "studentName", "gender", "hallName", "roomNumber", "bedSpace", "session", "status", "updatedAt"]
+    },
+    "PasswordResetRequest": {
+      "title": "PasswordResetRequest",
+      "description": "User forgotten password reset request managed by the Super Admin.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "portalRole": { "type": "string", "maxLength": 40 },
+        "reason": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["Pending", "Reset Link Sent", "Resolved", "Dismissed"] },
+        "processedBy": { "type": "string", "maxLength": 200 },
+        "adminNotes": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "email", "status", "createdAt", "updatedAt"]
     }
   },
   "firestore": {
@@ -572,6 +589,10 @@
     "/hostel_allocations/{allocationId}": {
       "schema": { "$ref": "#/entities/HostelAllocation" },
       "description": "Campus hostel bed-space allocations."
+    },
+    "/password_reset_requests/{requestId}": {
+      "schema": { "$ref": "#/entities/PasswordResetRequest" },
+      "description": "Forgotten password reset requests submitted at login and resolved by the Super Admin."
     }
   }
 }

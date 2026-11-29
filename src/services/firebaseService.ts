@@ -1,13 +1,20 @@
+import { getApp, getApps, initializeApp } from 'firebase/app';
 import {
+  EmailAuthProvider,
   User as FirebaseUser,
   createUserWithEmailAndPassword,
+  getAuth,
+  linkWithCredential,
   onAuthStateChanged,
+  reauthenticateWithCredential,
+  reauthenticateWithPopup,
   reload,
   sendEmailVerification,
   sendPasswordResetEmail,
   signInWithEmailAndPassword,
   signInWithPopup,
   signOut as firebaseSignOut,
+  updatePassword,
   updateProfile,
 } from 'firebase/auth';
 import {
@@ -24,6 +31,7 @@ import {
   updateDoc,
   where,
 } from 'firebase/firestore';
+import firebaseConfig from '../../firebase-applet-config.json';
 import {
   BOOTSTRAP_ADMIN_EMAIL,
   OperationType,
@@ -51,6 +59,7 @@ import {
   LibraryResource,
   MetricStat,
   NewsEventItem,
+  PasswordResetRequest,
   Programme,
   ProgrammeInquiry,
   QuickHighlight,
@@ -85,6 +94,7 @@ const STORAGE_KEYS = {
   HOSTELS: 'fcn_hostels',
   ALUMNI: 'fcn_alumni',
   CONTACT_MESSAGES: 'fcn_contact_messages',
+  PASSWORD_RESET_REQUESTS: 'fcn_password_reset_requests',
 };
 
 const PUBLIC_VISITOR: User = {
@@ -1263,6 +1273,16 @@ const DEFAULT_CONTACT_MESSAGES: ContactMessage[] = [
 ];
 
 const ALLOWED_SELF_SIGNUP_ROLES: UserRole[] = ['applicant', 'student', 'parent', 'alumni'];
+const STAFF_AND_GOVERNANCE_ROLES: UserRole[] = [
+  'clinical_instructor',
+  'lecturer',
+  'admissions_officer',
+  'examination_officer',
+  'finance_officer',
+  'librarian',
+  'student_affairs',
+  'admin',
+];
 
 // --- Subscribers & Realtime Cloud Session State ---
 type ChangeListener = () => void;
@@ -1270,6 +1290,7 @@ const listeners = new Set<ChangeListener>();
 let cloudSyncInitialized = false;
 let authUserState: FirebaseUser | null = null;
 let isCurrentUserAdminMarker = false;
+let isCurrentUserProvisionedActive = false;
 const activeSnapshots: Unsubscribe[] = [];
 const privateSnapshots: Unsubscribe[] = [];
 
@@ -1312,13 +1333,21 @@ function isBootstrapAdminUser(user: FirebaseUser | null = authUserState): boolea
 }
 
 function isVerifiedUserSession(user: FirebaseUser | null = authUserState): boolean {
-  return Boolean(user && user.emailVerified);
+  return Boolean(user && (user.emailVerified || isCurrentUserProvisionedActive));
 }
 
 function isAdminSession(): boolean {
   if (isBootstrapAdminUser()) return true;
   const cached = FirebaseService.getCurrentUser();
   return Boolean(isVerifiedUserSession() && isCurrentUserAdminMarker && cached.role === 'admin');
+}
+
+function getProvisioningAuth() {
+  const workerName = 'admin-provisioning-worker';
+  const workerApp = getApps().some((a) => a.name === workerName)
+    ? getApp(workerName)
+    : initializeApp(firebaseConfig, workerName);
+  return getAuth(workerApp);
 }
 
 function formatDateLabel(value: unknown): string {
@@ -1532,22 +1561,7 @@ async function ensureUserProfile(
   const isBootstrap =
     fbUser.emailVerified && email.toLowerCase() === BOOTSTRAP_ADMIN_EMAIL.toLowerCase();
 
-  // Unverified email users cannot write/read Firestore under isVerifiedUser()
-  if (!fbUser.emailVerified) {
-    isCurrentUserAdminMarker = false;
-    return {
-      id: fbUser.uid,
-      name: defaultName,
-      email,
-      role:
-        preferredRole && ALLOWED_SELF_SIGNUP_ROLES.includes(preferredRole)
-          ? preferredRole
-          : 'applicant',
-      avatar: fbUser.photoURL || undefined,
-      status: 'Pending',
-      isCloudAuthenticated: false,
-    };
-  }
+  isCurrentUserProvisionedActive = false;
 
   // Bootstrap admin grants admin marker + admin profile automatically
   if (isBootstrap) {
@@ -1579,34 +1593,85 @@ async function ensureUserProfile(
     const snap = await getDoc(profileRef);
     if (snap.exists()) {
       const data = snap.data() as Record<string, unknown>;
+      const storedStatus = (data.status as User['status']) || 'Active';
+      let storedRole = (data.role as UserRole) || 'applicant';
+
+      if (storedStatus === 'Suspended' && !isBootstrap) {
+        isCurrentUserProvisionedActive = false;
+        return {
+          id: fbUser.uid,
+          name: String(data.name || defaultName),
+          email: String(data.email || email),
+          role: storedRole,
+          status: 'Suspended',
+          isCloudAuthenticated: false,
+        };
+      }
+
       // Ensure bootstrap admin always holds admin role
-      if (isBootstrap && data.role !== 'admin') {
+      if (isBootstrap && storedRole !== 'admin') {
         await updateDoc(profileRef, {
           role: 'admin',
           status: 'Active',
           updatedAt: serverTimestamp(),
         });
-        data.role = 'admin';
-        data.status = 'Active';
+        storedRole = 'admin';
       }
+
+      const isProvisionedActive =
+        storedStatus === 'Active' &&
+        (isCurrentUserAdminMarker || STAFF_AND_GOVERNANCE_ROLES.includes(storedRole));
+
+      if (!fbUser.emailVerified && !isProvisionedActive) {
+        isCurrentUserProvisionedActive = false;
+        return {
+          id: fbUser.uid,
+          name: String(data.name || defaultName),
+          email: String(data.email || email),
+          role: storedRole,
+          avatar: typeof data.avatar === 'string' ? data.avatar : fbUser.photoURL || undefined,
+          status: 'Pending',
+          isCloudAuthenticated: false,
+        };
+      }
+
+      isCurrentUserProvisionedActive = isProvisionedActive;
       return {
         id: fbUser.uid,
         name: String(data.name || defaultName),
         email: String(data.email || email),
-        role: (data.role as UserRole) || 'applicant',
+        role: storedRole,
         avatar: typeof data.avatar === 'string' ? data.avatar : fbUser.photoURL || undefined,
         title: typeof data.title === 'string' ? data.title : undefined,
         studentId: typeof data.studentId === 'string' ? data.studentId : undefined,
         applicantId: typeof data.applicantId === 'string' ? data.applicantId : undefined,
         department: typeof data.department === 'string' ? data.department : undefined,
         specialization: typeof data.specialization === 'string' ? data.specialization : undefined,
-        status: (data.status as User['status']) || 'Active',
+        status: isBootstrap ? 'Active' : storedStatus,
         joinedDate: typeof data.joinedDate === 'string' ? data.joinedDate : undefined,
         isCloudAuthenticated: true,
       };
     }
 
+    // Self-created profiles require email verification first
+    if (!fbUser.emailVerified && !isCurrentUserAdminMarker) {
+      return {
+        id: fbUser.uid,
+        name: defaultName,
+        email,
+        role:
+          preferredRole && ALLOWED_SELF_SIGNUP_ROLES.includes(preferredRole)
+            ? preferredRole
+            : 'applicant',
+        avatar: fbUser.photoURL || undefined,
+        status: 'Pending',
+        isCloudAuthenticated: false,
+      };
+    }
+
     const assignedRole: UserRole = isBootstrap
+      ? 'admin'
+      : isCurrentUserAdminMarker
       ? 'admin'
       : preferredRole && ALLOWED_SELF_SIGNUP_ROLES.includes(preferredRole)
       ? preferredRole
@@ -1629,7 +1694,9 @@ async function ensureUserProfile(
       role: assignedRole,
       avatar: fbUser.photoURL ? clipStr(fbUser.photoURL, 300000) : undefined,
       title: isBootstrap
-        ? 'College Provost & Chief Administrator'
+        ? 'College Provost & Super Administrator'
+        : isCurrentUserAdminMarker
+        ? 'School Administrator'
         : assignedRole === 'student'
         ? 'Nursing Student'
         : assignedRole === 'parent'
@@ -1637,7 +1704,7 @@ async function ensureUserProfile(
         : assignedRole === 'alumni'
         ? 'College Alumni Member'
         : 'Prospective Nursing Applicant',
-      department: isBootstrap ? 'Office of the College Provost' : undefined,
+      department: isBootstrap || isCurrentUserAdminMarker ? 'Office of the College Provost' : undefined,
       studentId,
       applicantId,
       status: 'Active',
@@ -1647,6 +1714,7 @@ async function ensureUserProfile(
     });
 
     await setDoc(profileRef, newProfilePayload);
+    isCurrentUserProvisionedActive = isCurrentUserAdminMarker;
 
     return {
       id: fbUser.uid,
@@ -1886,7 +1954,7 @@ export const FirebaseService = {
 
   attachPrivateRealtimeListeners(fbUser: FirebaseUser): void {
     clearSnapshotList(privateSnapshots);
-    if (!fbUser.emailVerified) return;
+    if (!fbUser || (!fbUser.emailVerified && !isCurrentUserProvisionedActive)) return;
 
     const isBootstrap = isBootstrapAdminUser(fbUser);
     const uid = fbUser.uid;
@@ -2003,6 +2071,35 @@ export const FirebaseService = {
         }
       )
     );
+
+    if (isBootstrap) {
+      privateSnapshots.push(
+        onSnapshot(
+          collection(db, 'password_reset_requests'),
+          (snap) => {
+            const mapped: PasswordResetRequest[] = snap.docs.map((d) => {
+              const r = d.data() as Record<string, unknown>;
+              return {
+                id: String(r.id || d.id),
+                email: String(r.email || ''),
+                portalRole: typeof r.portalRole === 'string' ? (r.portalRole as UserRole) : undefined,
+                reason: typeof r.reason === 'string' ? r.reason : undefined,
+                status: (r.status as PasswordResetRequest['status']) || 'Pending',
+                processedBy: typeof r.processedBy === 'string' ? r.processedBy : undefined,
+                adminNotes: typeof r.adminNotes === 'string' ? r.adminNotes : undefined,
+                createdAt: formatDateLabel(r.createdAt),
+                updatedAt: r.updatedAt ? formatDateLabel(r.updatedAt) : undefined,
+              };
+            });
+            localStorage.setItem(STORAGE_KEYS.PASSWORD_RESET_REQUESTS, JSON.stringify(mapped));
+            notifyListeners();
+          },
+          (error) => {
+            handleFirestoreError(error, OperationType.LIST, 'password_reset_requests');
+          }
+        )
+      );
+    }
   },
 
   async initCloudSync(): Promise<void> {
@@ -2012,24 +2109,28 @@ export const FirebaseService = {
 
       onAuthStateChanged(auth, async (fbUser) => {
         authUserState = fbUser;
-        if (fbUser && fbUser.emailVerified) {
+        if (fbUser) {
           try {
             const profileUser = await ensureUserProfile(fbUser);
-            localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(profileUser));
-            this.attachPrivateRealtimeListeners(fbUser);
-            await this.syncFromCloud();
-            notifyListeners();
+            if (profileUser.isCloudAuthenticated) {
+              localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(profileUser));
+              this.attachPrivateRealtimeListeners(fbUser);
+              await this.syncFromCloud();
+              notifyListeners();
+              return;
+            }
           } catch (err) {
             console.error('Auth hydration error:', err);
           }
-        } else {
-          isCurrentUserAdminMarker = false;
-          clearSnapshotList(privateSnapshots);
-          const cached = this.getCurrentUser();
-          if (cached.role !== 'public') {
-            localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(PUBLIC_VISITOR));
-            notifyListeners();
-          }
+        }
+
+        isCurrentUserAdminMarker = false;
+        isCurrentUserProvisionedActive = false;
+        clearSnapshotList(privateSnapshots);
+        const cached = this.getCurrentUser();
+        if (cached.role !== 'public') {
+          localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(PUBLIC_VISITOR));
+          notifyListeners();
         }
       });
     }
@@ -2389,6 +2490,29 @@ export const FirebaseService = {
           });
           localStorage.setItem(STORAGE_KEYS.HOSTELS, JSON.stringify(mapped));
         }
+
+        if (isBootstrap) {
+          const resetSnap = await getDocs(collection(db, 'password_reset_requests')).catch((e) => {
+            handleFirestoreError(e, OperationType.LIST, 'password_reset_requests');
+          });
+          if (resetSnap) {
+            const mappedResets: PasswordResetRequest[] = resetSnap.docs.map((d) => {
+              const r = d.data() as Record<string, unknown>;
+              return {
+                id: String(r.id || d.id),
+                email: String(r.email || ''),
+                portalRole: typeof r.portalRole === 'string' ? (r.portalRole as UserRole) : undefined,
+                reason: typeof r.reason === 'string' ? r.reason : undefined,
+                status: (r.status as PasswordResetRequest['status']) || 'Pending',
+                processedBy: typeof r.processedBy === 'string' ? r.processedBy : undefined,
+                adminNotes: typeof r.adminNotes === 'string' ? r.adminNotes : undefined,
+                createdAt: formatDateLabel(r.createdAt),
+                updatedAt: r.updatedAt ? formatDateLabel(r.updatedAt) : undefined,
+              };
+            });
+            localStorage.setItem(STORAGE_KEYS.PASSWORD_RESET_REQUESTS, JSON.stringify(mappedResets));
+          }
+        }
       }
 
       notifyListeners();
@@ -2407,6 +2531,15 @@ export const FirebaseService = {
       return isVerifiedUserSession(authUserState || auth.currentUser);
     },
 
+    isSuperAdmin(): boolean {
+      return isBootstrapAdminUser(authUserState || auth.currentUser);
+    },
+
+    getAuthProviders(): string[] {
+      const fbUser = authUserState || auth.currentUser;
+      return fbUser?.providerData?.map((p) => p.providerId).filter(Boolean) || [];
+    },
+
     getCloudUser() {
       return authUserState || auth.currentUser;
     },
@@ -2416,6 +2549,13 @@ export const FirebaseService = {
         const cred = await signInWithPopup(auth, googleProvider);
         authUserState = cred.user;
         const profile = await ensureUserProfile(cred.user, preferredRole);
+        if (profile.status === 'Suspended') {
+          await firebaseSignOut(auth);
+          authUserState = null;
+          return {
+            error: 'Your institutional account is currently suspended. Contact the Super Admin.',
+          };
+        }
         localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(profile));
         FirebaseService.attachPrivateRealtimeListeners(cred.user);
         await FirebaseService.syncFromCloud();
@@ -2521,10 +2661,50 @@ export const FirebaseService = {
       }
     },
 
+    async changeOwnPassword(params: {
+      currentPassword?: string;
+      newPassword: string;
+    }): Promise<{ success: boolean; error?: string }> {
+      const fbUser = auth.currentUser;
+      if (!fbUser || !fbUser.email) {
+        return { success: false, error: 'You must be signed in to manage your password.' };
+      }
+      if (!params.newPassword || params.newPassword.length < 6) {
+        return { success: false, error: 'New password must be at least 6 characters long.' };
+      }
+
+      const providers = fbUser.providerData.map((p) => p.providerId);
+      const hasPasswordProvider = providers.includes('password');
+
+      try {
+        if (hasPasswordProvider) {
+          if (!params.currentPassword) {
+            return {
+              success: false,
+              error: 'Enter your current password to authorize this password change.',
+            };
+          }
+          const credential = EmailAuthProvider.credential(fbUser.email, params.currentPassword);
+          await reauthenticateWithCredential(fbUser, credential);
+          await updatePassword(fbUser, params.newPassword);
+        } else {
+          await reauthenticateWithPopup(fbUser, googleProvider);
+          const emailCred = EmailAuthProvider.credential(fbUser.email, params.newPassword);
+          await linkWithCredential(fbUser, emailCred);
+        }
+        return { success: true };
+      } catch (err) {
+        return {
+          success: false,
+          error: mapFirebaseAuthError(err, 'Unable to update password.'),
+        };
+      }
+    },
+
     async sendPasswordReset(email: string): Promise<{ error?: string }> {
       const targetEmail = email.trim();
       if (!targetEmail) {
-        return { error: 'Enter your email address to receive a password reset link.' };
+        return { error: 'Enter an email address to send a password reset link.' };
       }
       try {
         await sendPasswordResetEmail(auth, targetEmail);
@@ -2545,10 +2725,17 @@ export const FirebaseService = {
       try {
         const cred = await signInWithEmailAndPassword(auth, normalizedEmail, params.password);
         authUserState = cred.user;
-        if (!cred.user.emailVerified) {
+        const profile = await ensureUserProfile(cred.user);
+        if (profile.status === 'Suspended') {
+          await firebaseSignOut(auth);
+          authUserState = null;
+          return {
+            error: 'Your institutional account has been suspended. Contact the Super Admin.',
+          };
+        }
+        if (!profile.isCloudAuthenticated) {
           return { needsVerification: true };
         }
-        const profile = await ensureUserProfile(cred.user);
         localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(profile));
         FirebaseService.attachPrivateRealtimeListeners(cred.user);
         await FirebaseService.syncFromCloud();
@@ -2567,6 +2754,7 @@ export const FirebaseService = {
       }
       authUserState = null;
       isCurrentUserAdminMarker = false;
+      isCurrentUserProvisionedActive = false;
       clearSnapshotList(privateSnapshots);
       localStorage.setItem(STORAGE_KEYS.CURRENT_USER, JSON.stringify(PUBLIC_VISITOR));
       notifyListeners();
@@ -3490,6 +3678,7 @@ export const FirebaseService = {
     const users = this.getUsers();
     const safeId = sanitizeId(user.id || `usr-${Date.now()}`);
     const index = users.findIndex((u) => u.id === safeId);
+    const prevUser = index >= 0 ? users[index] : undefined;
     let updatedUser: User = {
       ...user,
       id: safeId,
@@ -3528,9 +3717,167 @@ export const FirebaseService = {
         createdAt: serverTimestamp(),
       };
       void updateDocument('user_profiles', safeId, updateFields, fullCreate);
+
+      // Sync admins/{uid} marker when Super Admin assigns or revokes School Admin role
+      if (isBootstrapAdminUser() && !safeId.startsWith('usr-')) {
+        if (updatedUser.role === 'admin') {
+          void writeDocument(
+            'admins',
+            safeId,
+            {
+              uid: safeId,
+              email: clipStr(updatedUser.email, 200),
+              createdAt: serverTimestamp(),
+            },
+            OperationType.CREATE
+          );
+        } else if (prevUser?.role === 'admin') {
+          void deleteDoc(doc(db, 'admins', safeId)).catch(() => {
+            // Ignore if marker does not exist
+          });
+        }
+      }
     }
 
     return updatedUser;
+  },
+
+  async provisionStaffOrAdminUser(params: {
+    user: Omit<User, 'id'>;
+    password: string;
+  }): Promise<{ user?: User; alreadyExists?: boolean; error?: string }> {
+    if (!isAdminSession()) {
+      return { error: 'Only an authorized Administrator can provision accounts.' };
+    }
+    if (params.user.role === 'admin' && !isBootstrapAdminUser()) {
+      return { error: 'Only the Super Admin can create School Admin accounts.' };
+    }
+    const email = params.user.email.trim();
+    if (!email || !params.password || params.password.length < 6) {
+      return { error: 'Valid email and initial password (min 6 characters) are required.' };
+    }
+
+    try {
+      const workerAuth = getProvisioningAuth();
+      const cred = await createUserWithEmailAndPassword(workerAuth, email, params.password);
+      if (params.user.name.trim()) {
+        await updateProfile(cred.user, { displayName: params.user.name.trim() });
+      }
+      const realUid = cred.user.uid;
+      await firebaseSignOut(workerAuth);
+
+      const joinedDate = params.user.joinedDate || new Date().toISOString().split('T')[0];
+      const profileDoc: User = {
+        ...params.user,
+        id: realUid,
+        email,
+        status: params.user.status || 'Active',
+        joinedDate,
+      };
+
+      const firestorePayload = stripEmptyKeys({
+        uid: realUid,
+        name: clipStr(profileDoc.name, 160),
+        email: clipStr(email, 200),
+        role: profileDoc.role,
+        avatar: profileDoc.avatar ? clipStr(profileDoc.avatar, 300000) : undefined,
+        title: profileDoc.title ? clipStr(profileDoc.title, 200) : undefined,
+        studentId: profileDoc.studentId ? clipStr(profileDoc.studentId, 64) : undefined,
+        applicantId: profileDoc.applicantId ? clipStr(profileDoc.applicantId, 64) : undefined,
+        department: profileDoc.department ? clipStr(profileDoc.department, 160) : undefined,
+        specialization: profileDoc.specialization
+          ? clipStr(profileDoc.specialization, 200)
+          : undefined,
+        status: profileDoc.status || 'Active',
+        joinedDate: clipStr(joinedDate, 40),
+        createdAt: serverTimestamp(),
+        updatedAt: serverTimestamp(),
+      });
+
+      await setDoc(doc(db, 'user_profiles', realUid), firestorePayload);
+
+      if (profileDoc.role === 'admin' && isBootstrapAdminUser()) {
+        await setDoc(doc(db, 'admins', realUid), {
+          uid: realUid,
+          email: clipStr(email, 200),
+          createdAt: serverTimestamp(),
+        });
+      }
+
+      // Replace any seed placeholder entry for this email in local cache
+      const currentUsers = this.getUsers().filter(
+        (u) => u.id !== realUid && u.email.toLowerCase() !== email.toLowerCase()
+      );
+      currentUsers.unshift(profileDoc);
+      localStorage.setItem(STORAGE_KEYS.USERS, JSON.stringify(currentUsers));
+      notifyListeners();
+
+      return { user: profileDoc };
+    } catch (err) {
+      const code = (err as { code?: string })?.code || '';
+      if (code === 'auth/email-already-in-use') {
+        return {
+          alreadyExists: true,
+          error: `An account for ${email} already exists in Firebase Authentication.`,
+        };
+      }
+      return {
+        error: mapFirebaseAuthError(err, 'Unable to provision Firebase Auth account.'),
+      };
+    }
+  },
+
+  async provisionAllStaffTestAccounts(initialPassword: string): Promise<{
+    created: string[];
+    alreadyExists: string[];
+    failed: Array<{ email: string; error: string }>;
+  }> {
+    if (!isBootstrapAdminUser()) {
+      return {
+        created: [],
+        alreadyExists: [],
+        failed: [
+          {
+            email: 'all',
+            error: 'Only the Super Admin can batch-provision Staff & Governance logins.',
+          },
+        ],
+      };
+    }
+    const staffRoster = DEFAULT_USERS.filter((u) => STAFF_AND_GOVERNANCE_ROLES.includes(u.role));
+    const created: string[] = [];
+    const alreadyExists: string[] = [];
+    const failed: Array<{ email: string; error: string }> = [];
+
+    for (const member of staffRoster) {
+      const res = await this.provisionStaffOrAdminUser({
+        user: {
+          name: member.name,
+          email: member.email,
+          role: member.role,
+          avatar: member.avatar,
+          title: member.title,
+          department: member.department,
+          specialization: member.specialization,
+          status: 'Active',
+        },
+        password: initialPassword,
+      });
+
+      if (res.user) {
+        created.push(member.email);
+      } else if (res.alreadyExists) {
+        alreadyExists.push(member.email);
+      } else {
+        failed.push({ email: member.email, error: res.error || 'Provisioning failed.' });
+        // Abort early if Email/Password sign-in provider itself is disabled
+        if ((res.error || '').includes('Email/Password sign-in is not yet enabled')) {
+          break;
+        }
+      }
+    }
+
+    return { created, alreadyExists, failed };
   },
 
   deleteUser(userId: string): void {
@@ -3543,6 +3890,11 @@ export const FirebaseService = {
       void (async () => {
         try {
           await deleteDoc(doc(db, 'user_profiles', safeId));
+          if (isBootstrapAdminUser()) {
+            await deleteDoc(doc(db, 'admins', safeId)).catch(() => {
+              // Ignore if not an admin
+            });
+          }
         } catch (err) {
           handleFirestoreError(err, OperationType.DELETE, `user_profiles/${safeId}`);
         }
@@ -3577,6 +3929,118 @@ export const FirebaseService = {
 
   getAvailablePresetUsers(): User[] {
     return this.getUsers();
+  },
+
+  // --- Super Admin Forgotten Password Reset Management ---
+  getPasswordResetRequests(): PasswordResetRequest[] {
+    return readJsonCache<PasswordResetRequest[]>(STORAGE_KEYS.PASSWORD_RESET_REQUESTS, []);
+  },
+
+  async submitPasswordResetRequest(params: {
+    email: string;
+    portalRole?: UserRole;
+    reason?: string;
+  }): Promise<{ success: boolean; error?: string }> {
+    const cleanEmail = clipStr(params.email, 200);
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)) {
+      return { success: false, error: 'Please enter a valid email address.' };
+    }
+    const reqId = `prr-${Date.now()}-${Math.floor(100 + Math.random() * 900)}`;
+    const payload = stripEmptyKeys({
+      id: reqId,
+      email: cleanEmail,
+      portalRole: params.portalRole && params.portalRole !== 'public' ? clipStr(params.portalRole, 40) : undefined,
+      reason: params.reason?.trim() ? clipStr(params.reason, 500) : undefined,
+      status: 'Pending',
+      createdAt: serverTimestamp(),
+      updatedAt: serverTimestamp(),
+    });
+
+    try {
+      await setDoc(doc(db, 'password_reset_requests', reqId), payload);
+      return { success: true };
+    } catch (err) {
+      return {
+        success: false,
+        error: mapFirebaseAuthError(err, 'Unable to submit password reset request.'),
+      };
+    }
+  },
+
+  async sendAdminPasswordResetLink(
+    email: string,
+    requestId?: string
+  ): Promise<{ success: boolean; error?: string }> {
+    if (!isBootstrapAdminUser()) {
+      return {
+        success: false,
+        error: 'Only the Super Admin can dispatch forgotten password resets.',
+      };
+    }
+    const targetEmail = email.trim();
+    if (!targetEmail) {
+      return { success: false, error: 'Target user email is required.' };
+    }
+    try {
+      await sendPasswordResetEmail(auth, targetEmail);
+      if (requestId) {
+        await this.updatePasswordResetRequestStatus(
+          requestId,
+          'Reset Link Sent',
+          'Firebase password reset link dispatched by Super Admin.'
+        );
+      }
+      return { success: true };
+    } catch (err) {
+      return {
+        success: false,
+        error: mapFirebaseAuthError(err, 'Failed to dispatch password reset email.'),
+      };
+    }
+  },
+
+  async updatePasswordResetRequestStatus(
+    requestId: string,
+    status: PasswordResetRequest['status'],
+    adminNotes?: string
+  ): Promise<void> {
+    if (!isBootstrapAdminUser()) return;
+    const safeId = sanitizeId(requestId);
+    const processor = authUserState?.email || BOOTSTRAP_ADMIN_EMAIL;
+    const list = this.getPasswordResetRequests().map((r) =>
+      r.id === safeId
+        ? {
+            ...r,
+            status,
+            processedBy: processor,
+            adminNotes: adminNotes ?? r.adminNotes,
+            updatedAt: 'Just now',
+          }
+        : r
+    );
+    localStorage.setItem(STORAGE_KEYS.PASSWORD_RESET_REQUESTS, JSON.stringify(list));
+    notifyListeners();
+
+    const updateFields = stripEmptyKeys({
+      status,
+      processedBy: clipStr(processor, 200),
+      adminNotes: adminNotes ? clipStr(adminNotes, 1000) : undefined,
+      updatedAt: serverTimestamp(),
+    });
+    await updateDocument('password_reset_requests', safeId, updateFields);
+  },
+
+  async deletePasswordResetRequest(requestId: string): Promise<void> {
+    if (!isBootstrapAdminUser()) return;
+    const safeId = sanitizeId(requestId);
+    const next = this.getPasswordResetRequests().filter((r) => r.id !== safeId);
+    localStorage.setItem(STORAGE_KEYS.PASSWORD_RESET_REQUESTS, JSON.stringify(next));
+    notifyListeners();
+    try {
+      await deleteDoc(doc(db, 'password_reset_requests', safeId));
+    } catch (err) {
+      handleFirestoreError(err, OperationType.DELETE, `password_reset_requests/${safeId}`);
+    }
   },
 
   // --- Student Academics ---

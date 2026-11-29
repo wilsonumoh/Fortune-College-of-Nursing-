@@ -33,6 +33,12 @@ import {
   Sparkles,
   UploadCloud,
   CloudUpload,
+  KeyRound,
+  Send,
+  AlertCircle,
+  EyeOff,
+  Lock,
+  UserCheck,
 } from 'lucide-react';
 import {
   InstitutionSettings,
@@ -47,10 +53,12 @@ import {
   UserRole,
   NewsEventItem,
   GalleryItem,
+  PasswordResetRequest,
 } from '../../types';
 import { FirebaseService } from '../../services/firebaseService';
 
 interface AdminCMSDashboardProps {
+  currentUser?: User;
   onBackToSite: () => void;
   onRefreshGlobalData: () => void;
   onImpersonateUser?: (user: User) => void;
@@ -58,7 +66,19 @@ interface AdminCMSDashboardProps {
   onOpenAuth?: () => void;
 }
 
+const STAFF_GOVERNANCE_ROLES: UserRole[] = [
+  'admin',
+  'clinical_instructor',
+  'lecturer',
+  'admissions_officer',
+  'examination_officer',
+  'finance_officer',
+  'librarian',
+  'student_affairs',
+];
+
 export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
+  currentUser: _currentUser,
   onBackToSite,
   onRefreshGlobalData,
   onImpersonateUser,
@@ -142,6 +162,24 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
   const [uploadingAssetId, setUploadingAssetId] = useState<string | null>(null);
   const [publishingCloud, setPublishingCloud] = useState(false);
 
+  // Super Admin Staff Auth Provisioning & Password Reset Governance
+  const isSuperAdmin = FirebaseService.auth.isSuperAdmin();
+  const [passwordResetRequests, setPasswordResetRequests] = useState<PasswordResetRequest[]>(
+    FirebaseService.getPasswordResetRequests()
+  );
+  const [batchPassword, setBatchPassword] = useState('');
+  const [showBatchPassword, setShowBatchPassword] = useState(false);
+  const [provisioningAll, setProvisioningAll] = useState(false);
+  const [provisionSummary, setProvisionSummary] = useState<{
+    created: string[];
+    alreadyExists: string[];
+    failed: Array<{ email: string; error: string }>;
+  } | null>(null);
+  const [newUserPassword, setNewUserPassword] = useState('');
+  const [savingUser, setSavingUser] = useState(false);
+  const [userModalError, setUserModalError] = useState<string | null>(null);
+  const [processingResetId, setProcessingResetId] = useState<string | null>(null);
+
   const showToast = (msg: string) => {
     setToastMessage(msg);
     setTimeout(() => setToastMessage(null), 3500);
@@ -160,6 +198,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
       setGallery(FirebaseService.getGallery());
       setSiteImages(FirebaseService.getSiteImages());
       setTestimonials(FirebaseService.getTestimonials());
+      setPasswordResetRequests(FirebaseService.getPasswordResetRequests());
     });
   }, []);
 
@@ -294,6 +333,8 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
   // --- Handlers: User Management ---
   const handleOpenAddUser = () => {
     setEditingUser(null);
+    setNewUserPassword('');
+    setUserModalError(null);
     setUserFormData({
       name: '',
       email: '',
@@ -309,19 +350,74 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
   };
 
   const handleOpenEditUser = (user: User) => {
+    if (user.role === 'admin' && !isSuperAdmin) {
+      showToast('Only the Super Admin can modify School Admin accounts.');
+      return;
+    }
     setEditingUser(user);
+    setNewUserPassword('');
+    setUserModalError(null);
     setUserFormData({ ...user });
     setUserModalOpen(true);
   };
 
-  const handleSaveUser = (e: React.FormEvent) => {
+  const handleSaveUser = async (e: React.FormEvent) => {
     e.preventDefault();
+    setUserModalError(null);
     if (!userFormData.name || !userFormData.email || !userFormData.role) return;
+
+    if (userFormData.role === 'admin' && !isSuperAdmin) {
+      setUserModalError('Only the Super Admin can create or assign School Admin accounts.');
+      return;
+    }
+
+    const baseAvatar =
+      userFormData.avatar ||
+      'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=200';
+
+    if (!editingUser && newUserPassword.trim()) {
+      if (newUserPassword.trim().length < 6) {
+        setUserModalError('Initial login password must be at least 6 characters long.');
+        return;
+      }
+      setSavingUser(true);
+      const res = await FirebaseService.provisionStaffOrAdminUser({
+        user: {
+          name: userFormData.name.trim(),
+          email: userFormData.email.trim(),
+          role: userFormData.role as UserRole,
+          title: userFormData.title || '',
+          department: userFormData.department || 'Department of Nursing Science',
+          studentId: userFormData.studentId,
+          applicantId: userFormData.applicantId,
+          status: userFormData.status || 'Active',
+          joinedDate: userFormData.joinedDate || new Date().toISOString().split('T')[0],
+          avatar: baseAvatar,
+        },
+        password: newUserPassword.trim(),
+      });
+      setSavingUser(false);
+
+      if (res.error || !res.user) {
+        setUserModalError(res.error || 'Unable to provision Firebase Auth login.');
+        return;
+      }
+
+      setUsers(FirebaseService.getUsers());
+      setUserModalOpen(false);
+      setNewUserPassword('');
+      showToast(
+        res.user.role === 'admin'
+          ? `School Admin "${res.user.name}" provisioned and active!`
+          : `User "${res.user.name}" provisioned with Firebase login!`
+      );
+      return;
+    }
 
     const userToSave: User = {
       id: editingUser ? editingUser.id : `usr-${Date.now()}`,
-      name: userFormData.name,
-      email: userFormData.email,
+      name: userFormData.name.trim(),
+      email: userFormData.email.trim(),
       role: userFormData.role as UserRole,
       title: userFormData.title || '',
       department: userFormData.department || 'Department of Nursing Science',
@@ -329,25 +425,31 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
       applicantId: userFormData.applicantId,
       status: userFormData.status || 'Active',
       joinedDate: userFormData.joinedDate || new Date().toISOString().split('T')[0],
-      avatar:
-        userFormData.avatar ||
-        'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=200',
+      avatar: baseAvatar,
     };
 
     FirebaseService.saveUser(userToSave);
     setUsers(FirebaseService.getUsers());
     setUserModalOpen(false);
-    showToast(editingUser ? 'User profile updated!' : 'New user created successfully!');
+    showToast(editingUser ? 'User profile updated!' : 'New user profile saved to directory!');
   };
 
-  const handleDeleteUser = (userId: string, userName: string) => {
-    FirebaseService.deleteUser(userId);
+  const handleDeleteUser = (user: User) => {
+    if (user.role === 'admin' && !isSuperAdmin) {
+      showToast('Only the Super Admin can delete School Admin accounts.');
+      return;
+    }
+    FirebaseService.deleteUser(user.id);
     setUsers(FirebaseService.getUsers());
-    showToast(`User ${userName} deleted.`);
+    showToast(`User ${user.name} deleted.`);
   };
 
-  const handleToggleUserStatus = (userId: string) => {
-    const updated = FirebaseService.toggleUserStatus(userId);
+  const handleToggleUserStatus = (user: User) => {
+    if (user.role === 'admin' && !isSuperAdmin) {
+      showToast('Only the Super Admin can change School Admin status.');
+      return;
+    }
+    const updated = FirebaseService.toggleUserStatus(user.id);
     if (updated) {
       setUsers(FirebaseService.getUsers());
       showToast(`User status set to ${updated.status}`);
@@ -358,6 +460,86 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
     const reset = FirebaseService.resetUsers();
     setUsers(reset);
     showToast('User directory reset to default roster.');
+  };
+
+  const handleProvisionAllStaff = async (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!isSuperAdmin) {
+      showToast('Only the Super Admin can provision all Staff & Governance logins.');
+      return;
+    }
+    if (batchPassword.trim().length < 6) {
+      showToast('Enter an initial password of at least 6 characters.');
+      return;
+    }
+    setProvisioningAll(true);
+    setProvisionSummary(null);
+    const res = await FirebaseService.provisionAllStaffTestAccounts(batchPassword.trim());
+    setProvisioningAll(false);
+    setProvisionSummary(res);
+    setUsers(FirebaseService.getUsers());
+    if (res.failed.length === 0) {
+      setBatchPassword('');
+      showToast(
+        `Staff Auth sync complete: ${res.created.length} created, ${res.alreadyExists.length} already active.`
+      );
+    } else {
+      showToast(res.failed[0]?.error || 'Some accounts could not be provisioned.');
+    }
+  };
+
+  const handleSendResetLinkForUser = async (targetUser: User) => {
+    if (!isSuperAdmin) {
+      showToast('Forgotten password resets are managed exclusively by the Super Admin.');
+      return;
+    }
+    if (!targetUser.email) {
+      showToast('This user has no email address on file.');
+      return;
+    }
+    setProcessingResetId(targetUser.id);
+    const res = await FirebaseService.sendAdminPasswordResetLink(targetUser.email);
+    setProcessingResetId(null);
+    if (!res.success) {
+      showToast(res.error || 'Could not send password reset link.');
+      return;
+    }
+    showToast(`Password reset link sent to ${targetUser.email}.`);
+  };
+
+  const handleProcessResetRequest = async (req: PasswordResetRequest) => {
+    if (!isSuperAdmin) return;
+    setProcessingResetId(req.id);
+    const res = await FirebaseService.sendAdminPasswordResetLink(req.email, req.id);
+    setProcessingResetId(null);
+    if (!res.success) {
+      showToast(res.error || 'Failed to dispatch reset email.');
+      return;
+    }
+    setPasswordResetRequests(FirebaseService.getPasswordResetRequests());
+    showToast(`Password reset email dispatched to ${req.email}.`);
+  };
+
+  const handleUpdateResetStatus = async (
+    reqId: string,
+    status: PasswordResetRequest['status'],
+    notes?: string
+  ) => {
+    if (!isSuperAdmin) return;
+    setProcessingResetId(reqId);
+    await FirebaseService.updatePasswordResetRequestStatus(reqId, status, notes);
+    setProcessingResetId(null);
+    setPasswordResetRequests(FirebaseService.getPasswordResetRequests());
+    showToast(`Reset request marked as ${status}.`);
+  };
+
+  const handleDeleteResetRequest = async (reqId: string) => {
+    if (!isSuperAdmin) return;
+    setProcessingResetId(reqId);
+    await FirebaseService.deletePasswordResetRequest(reqId);
+    setProcessingResetId(null);
+    setPasswordResetRequests(FirebaseService.getPasswordResetRequests());
+    showToast('Password reset request removed.');
   };
 
   // --- Handlers: Programme Management ---
@@ -478,7 +660,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                   Central Administration &amp; CMS
                 </h1>
                 <span className="text-[10px] bg-teal-500/20 text-teal-300 font-mono px-2 py-0.5 rounded border border-teal-500/30">
-                  SUPER ADMIN
+                  {isSuperAdmin ? 'SUPER ADMIN' : 'SCHOOL ADMIN'}
                 </span>
               </div>
               <p className="text-xs text-slate-300 mt-0.5">
@@ -556,13 +738,20 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
       <div className="bg-white border-b border-[#E5EAF0] px-4 sm:px-8 sticky top-0 z-20 shadow-xs">
         <div className="max-w-7xl mx-auto flex flex-wrap gap-2 sm:gap-6 text-xs sm:text-sm font-semibold">
           {[
-            { id: 'users', label: `Users & Roles (${users.length})`, icon: Users },
-            { id: 'pages', label: 'Website Pages CMS', icon: Layers },
-            { id: 'media', label: 'All Cards & Page Images', icon: ImageIcon },
-            { id: 'enquiries', label: `Lead Enquiries (${inquiries.length})`, icon: FileText },
-            { id: 'applications', label: `Applications (${applications.length})`, icon: Award },
-            { id: 'settings', label: 'Institution & Contact Info', icon: Settings },
-            { id: 'metrics', label: 'College Statistics', icon: HeartPulse },
+            {
+              id: 'users',
+              label: `Users & Roles (${users.length})`,
+              icon: Users,
+              badge: isSuperAdmin
+                ? passwordResetRequests.filter((r) => r.status === 'Pending').length
+                : 0,
+            },
+            { id: 'pages', label: 'Website Pages CMS', icon: Layers, badge: 0 },
+            { id: 'media', label: 'All Cards & Page Images', icon: ImageIcon, badge: 0 },
+            { id: 'enquiries', label: `Lead Enquiries (${inquiries.length})`, icon: FileText, badge: 0 },
+            { id: 'applications', label: `Applications (${applications.length})`, icon: Award, badge: 0 },
+            { id: 'settings', label: 'Institution & Contact Info', icon: Settings, badge: 0 },
+            { id: 'metrics', label: 'College Statistics', icon: HeartPulse, badge: 0 },
           ].map((tab) => {
             const Icon = tab.icon;
             return (
@@ -577,6 +766,11 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
               >
                 <Icon className="w-4 h-4" />
                 <span>{tab.label}</span>
+                {tab.badge > 0 && (
+                  <span className="px-1.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-200 text-[10px] font-bold">
+                    {tab.badge} Reset{tab.badge === 1 ? '' : 's'}
+                  </span>
+                )}
               </button>
             );
           })}
@@ -589,6 +783,214 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
         {/* ========================================================= */}
         {activeTab === 'users' && (
           <div className="space-y-6">
+            {/* Super Admin Provisioning & Password Reset Governance Panels */}
+            {isSuperAdmin && (
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* Panel A: Staff & Governance Auth Provisioning */}
+                <div className="bg-white rounded-2xl p-6 border border-[#E5EAF0] shadow-xs space-y-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <span className="text-[11px] font-bold text-[#00A8B5] uppercase tracking-wider flex items-center gap-1">
+                        <UserCheck className="w-3.5 h-3.5" />
+                        <span>Super Admin Auth Provisioning</span>
+                      </span>
+                      <h3 className="text-base font-black text-[#0A2540] mt-0.5">
+                        Staff &amp; Governance Portal Passwords
+                      </h3>
+                      <p className="text-xs text-slate-500 mt-1 leading-relaxed">
+                        Create real Firebase Email/Password logins and Firestore profiles for all 8
+                        Staff &amp; Governance portals (including School Admin) without signing
+                        yourself out.
+                      </p>
+                    </div>
+                    <span className="shrink-0 px-2.5 py-1 rounded-full bg-teal-50 text-[#0A2540] border border-teal-200 text-[10px] font-bold">
+                      {
+                        users.filter(
+                          (u) =>
+                            STAFF_GOVERNANCE_ROLES.includes(u.role) && !u.id.startsWith('usr-')
+                        ).length
+                      }
+                      /{STAFF_GOVERNANCE_ROLES.length} Provisioned
+                    </span>
+                  </div>
+
+                  <form onSubmit={handleProvisionAllStaff} className="space-y-3 text-xs">
+                    <div>
+                      <label className="block font-semibold text-slate-700 mb-1">
+                        Initial Password for All 8 Staff &amp; Governance Accounts
+                      </label>
+                      <div className="flex flex-col sm:flex-row gap-2">
+                        <div className="relative flex-1">
+                          <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                          <input
+                            type={showBatchPassword ? 'text' : 'password'}
+                            required
+                            minLength={6}
+                            value={batchPassword}
+                            onChange={(e) => setBatchPassword(e.target.value)}
+                            placeholder="Enter initial password (min 6 chars)"
+                            className="w-full pl-9 pr-9 py-2 rounded-xl border border-slate-200 focus:outline-hidden focus:border-[#00A8B5]"
+                          />
+                          <button
+                            type="button"
+                            onClick={() => setShowBatchPassword(!showBatchPassword)}
+                            aria-label={showBatchPassword ? 'Hide password' : 'Show password'}
+                            className="absolute right-3 top-2.5 text-slate-400 hover:text-slate-700 cursor-pointer"
+                          >
+                            {showBatchPassword ? (
+                              <EyeOff className="w-4 h-4" />
+                            ) : (
+                              <Eye className="w-4 h-4" />
+                            )}
+                          </button>
+                        </div>
+                        <button
+                          type="submit"
+                          disabled={provisioningAll}
+                          className="px-4 py-2 rounded-xl bg-[#0A2540] hover:bg-[#13365c] disabled:opacity-60 text-white font-bold flex items-center justify-center gap-1.5 shrink-0 cursor-pointer"
+                        >
+                          <KeyRound className="w-3.5 h-3.5 text-[#00A8B5]" />
+                          <span>
+                            {provisioningAll ? 'Provisioning...' : 'Provision All 8 Staff Logins'}
+                          </span>
+                        </button>
+                      </div>
+                    </div>
+                  </form>
+
+                  {provisionSummary && (
+                    <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-[11px] space-y-1.5">
+                      <div className="flex flex-wrap gap-3 font-semibold">
+                        <span className="text-emerald-700">
+                          Created: {provisionSummary.created.length}
+                        </span>
+                        <span className="text-slate-600">
+                          Already Active: {provisionSummary.alreadyExists.length}
+                        </span>
+                        {provisionSummary.failed.length > 0 && (
+                          <span className="text-rose-700">
+                            Failed: {provisionSummary.failed.length}
+                          </span>
+                        )}
+                      </div>
+                      {provisionSummary.failed.length > 0 && (
+                        <div className="text-rose-700 bg-rose-50 border border-rose-200 rounded-lg p-2">
+                          {provisionSummary.failed[0].error}
+                        </div>
+                      )}
+                    </div>
+                  )}
+                </div>
+
+                {/* Panel B: Forgotten Password Reset Queue (Super Admin Managed) */}
+                <div className="bg-white rounded-2xl p-6 border border-[#E5EAF0] shadow-xs space-y-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <span className="text-[11px] font-bold text-[#00A8B5] uppercase tracking-wider flex items-center gap-1">
+                        <KeyRound className="w-3.5 h-3.5" />
+                        <span>Super Admin Reset Governance</span>
+                      </span>
+                      <h3 className="text-base font-black text-[#0A2540] mt-0.5">
+                        Forgotten Password Reset Queue
+                      </h3>
+                      <p className="text-xs text-slate-500 mt-1">
+                        Users request forgotten password resets from the Login dialog. Review
+                        identity and dispatch reset links here.
+                      </p>
+                    </div>
+                    <span className="shrink-0 px-2.5 py-1 rounded-full bg-amber-50 text-amber-800 border border-amber-200 text-[10px] font-bold">
+                      {passwordResetRequests.filter((r) => r.status === 'Pending').length} Pending
+                    </span>
+                  </div>
+
+                  <div className="space-y-2 max-h-56 overflow-y-auto pr-1">
+                    {passwordResetRequests.length === 0 ? (
+                      <div className="p-4 rounded-xl bg-slate-50 border border-slate-200 text-xs text-slate-500 text-center">
+                        No forgotten password reset requests yet.
+                      </div>
+                    ) : (
+                      passwordResetRequests.map((req) => (
+                        <div
+                          key={req.id}
+                          className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col gap-2 text-xs"
+                        >
+                          <div className="flex items-start justify-between gap-2">
+                            <div className="min-w-0">
+                              <div className="font-bold text-[#0A2540] truncate">{req.email}</div>
+                              <div className="text-[11px] text-slate-500">
+                                {req.portalRole
+                                  ? `Portal: ${req.portalRole.replace('_', ' ')}`
+                                  : 'General portal account'}{' '}
+                                · {req.createdAt}
+                              </div>
+                              {req.reason && (
+                                <div className="text-[11px] text-slate-600 mt-1 italic">
+                                  &ldquo;{req.reason}&rdquo;
+                                </div>
+                              )}
+                            </div>
+                            <span
+                              className={`shrink-0 px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                                req.status === 'Pending'
+                                  ? 'bg-amber-100 text-amber-800'
+                                  : req.status === 'Reset Link Sent'
+                                  ? 'bg-teal-100 text-teal-800'
+                                  : req.status === 'Resolved'
+                                  ? 'bg-emerald-100 text-emerald-800'
+                                  : 'bg-slate-200 text-slate-700'
+                              }`}
+                            >
+                              {req.status}
+                            </span>
+                          </div>
+                          <div className="flex flex-wrap items-center justify-end gap-1.5">
+                            <button
+                              type="button"
+                              disabled={processingResetId === req.id}
+                              onClick={() => void handleProcessResetRequest(req)}
+                              className="px-2.5 py-1 rounded-lg bg-[#00A8B5] hover:bg-[#00929e] disabled:opacity-60 text-white font-semibold text-[11px] flex items-center gap-1 cursor-pointer"
+                            >
+                              <Send className="w-3 h-3" />
+                              <span>Send Reset Link</span>
+                            </button>
+                            {req.status !== 'Resolved' && (
+                              <button
+                                type="button"
+                                disabled={processingResetId === req.id}
+                                onClick={() => void handleUpdateResetStatus(req.id, 'Resolved')}
+                                className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 font-semibold text-[11px] cursor-pointer"
+                              >
+                                Mark Resolved
+                              </button>
+                            )}
+                            {req.status === 'Pending' && (
+                              <button
+                                type="button"
+                                disabled={processingResetId === req.id}
+                                onClick={() => void handleUpdateResetStatus(req.id, 'Dismissed')}
+                                className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 font-semibold text-[11px] cursor-pointer"
+                              >
+                                Dismiss
+                              </button>
+                            )}
+                            <button
+                              type="button"
+                              disabled={processingResetId === req.id}
+                              onClick={() => void handleDeleteResetRequest(req.id)}
+                              className="p-1 rounded-lg hover:bg-rose-50 text-rose-500 cursor-pointer"
+                              title="Remove request"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ))
+                    )}
+                  </div>
+                </div>
+              </div>
+            )}
+
             {/* Top Toolbar */}
             <div className="bg-white rounded-2xl p-6 border border-[#E5EAF0] shadow-xs">
               <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#E5EAF0]">
@@ -601,7 +1003,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                   </h2>
                   <p className="text-xs text-slate-500 mt-1">
                     Manage students, applicants, lecturers, clinical preceptors, officers, bursars,
-                    librarians, parents, and alumni.
+                    librarians, parents, alumni{isSuperAdmin ? ', and School Admins' : ''}.
                   </p>
                 </div>
 
@@ -734,20 +1136,30 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                             <div className="text-[11px] text-slate-400">{user.department || 'General'}</div>
                           </td>
 
-                          {/* Student/Staff IDs */}
+                          {/* Student/Staff IDs & Auth Status */}
                           <td className="py-3 px-4 font-mono text-[11px] text-slate-600">
                             {user.studentId && <div>Matric: {user.studentId}</div>}
                             {user.applicantId && <div>App: {user.applicantId}</div>}
                             {!user.studentId && !user.applicantId && (
                               <div className="text-slate-400">UID: {user.id.slice(0, 10)}</div>
                             )}
+                            <span
+                              className={`inline-block mt-1 px-1.5 py-0.5 rounded font-sans text-[10px] font-bold ${
+                                !user.id.startsWith('usr-')
+                                  ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                                  : 'bg-amber-50 text-amber-700 border border-amber-200'
+                              }`}
+                            >
+                              {!user.id.startsWith('usr-') ? 'Auth Provisioned' : 'Seed Profile'}
+                            </span>
                           </td>
 
                           {/* Status */}
                           <td className="py-3 px-4">
                             <button
-                              onClick={() => handleToggleUserStatus(user.id)}
-                              className={`px-2 py-0.5 rounded text-[10px] font-bold transition-colors cursor-pointer ${
+                              onClick={() => handleToggleUserStatus(user)}
+                              disabled={user.role === 'admin' && !isSuperAdmin}
+                              className={`px-2 py-0.5 rounded text-[10px] font-bold transition-colors cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed ${
                                 user.status === 'Suspended'
                                   ? 'bg-rose-100 text-rose-800 hover:bg-rose-200'
                                   : 'bg-emerald-100 text-emerald-800 hover:bg-emerald-200'
@@ -773,21 +1185,38 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                                 </button>
                               )}
 
-                              <button
-                                onClick={() => handleOpenEditUser(user)}
-                                className="p-1.5 rounded hover:bg-slate-100 text-slate-600 transition-colors cursor-pointer"
-                                title="Edit user"
-                              >
-                                <Edit className="w-3.5 h-3.5" />
-                              </button>
+                              {isSuperAdmin && user.email && (
+                                <button
+                                  type="button"
+                                  disabled={processingResetId === user.id}
+                                  onClick={() => void handleSendResetLinkForUser(user)}
+                                  className="px-2 py-1 rounded bg-slate-100 hover:bg-[#0A2540] hover:text-white text-[#0A2540] font-semibold text-[11px] flex items-center gap-1 transition-colors cursor-pointer disabled:opacity-50"
+                                  title="Send Firebase password reset link (Super Admin only)"
+                                >
+                                  <KeyRound className="w-3 h-3" />
+                                  <span>Reset PW</span>
+                                </button>
+                              )}
 
-                              <button
-                                onClick={() => handleDeleteUser(user.id, user.name)}
-                                className="p-1.5 rounded hover:bg-rose-50 text-rose-500 transition-colors cursor-pointer"
-                                title="Delete user"
-                              >
-                                <Trash2 className="w-3.5 h-3.5" />
-                              </button>
+                              {(user.role !== 'admin' || isSuperAdmin) && (
+                                <>
+                                  <button
+                                    onClick={() => handleOpenEditUser(user)}
+                                    className="p-1.5 rounded hover:bg-slate-100 text-slate-600 transition-colors cursor-pointer"
+                                    title="Edit user"
+                                  >
+                                    <Edit className="w-3.5 h-3.5" />
+                                  </button>
+
+                                  <button
+                                    onClick={() => handleDeleteUser(user)}
+                                    className="p-1.5 rounded hover:bg-rose-50 text-rose-500 transition-colors cursor-pointer"
+                                    title="Delete user"
+                                  >
+                                    <Trash2 className="w-3.5 h-3.5" />
+                                  </button>
+                                </>
+                              )}
                             </div>
                           </td>
                         </tr>
@@ -2348,6 +2777,13 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
             </div>
 
             <form onSubmit={handleSaveUser} className="space-y-4 mt-4 text-xs">
+              {userModalError && (
+                <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 flex items-start gap-2">
+                  <AlertCircle className="w-4 h-4 shrink-0 mt-0.5" />
+                  <span>{userModalError}</span>
+                </div>
+              )}
+
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">Full Name *</label>
                 <input
@@ -2365,10 +2801,11 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                 <input
                   type="email"
                   required
+                  disabled={Boolean(editingUser && !editingUser.id.startsWith('usr-'))}
                   value={userFormData.email}
                   onChange={(e) => setUserFormData({ ...userFormData, email: e.target.value })}
                   placeholder="jennifer@fortunecollege.edu.ng"
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 disabled:bg-slate-50"
                 />
               </div>
 
@@ -2393,7 +2830,9 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                     <option value="student_affairs">Student Affairs</option>
                     <option value="parent">Parent / Guardian</option>
                     <option value="alumni">Alumni</option>
-                    <option value="admin">Admin</option>
+                    <option value="admin" disabled={!isSuperAdmin}>
+                      {isSuperAdmin ? 'School Admin (Provost / CMS)' : 'Admin (Super Admin Only)'}
+                    </option>
                   </select>
                 </div>
 
@@ -2412,6 +2851,30 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                   </select>
                 </div>
               </div>
+
+              {!editingUser && (
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Initial Login Password (min 6 chars, provisions Firebase Auth)
+                  </label>
+                  <div className="relative">
+                    <Lock className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
+                    <input
+                      type="password"
+                      minLength={6}
+                      value={newUserPassword}
+                      onChange={(e) => setNewUserPassword(e.target.value)}
+                      placeholder="Set initial password to create immediate sign-in"
+                      className="w-full pl-9 pr-3 py-2 rounded-lg border border-slate-200"
+                    />
+                  </div>
+                  <p className="text-[11px] text-slate-500 mt-1">
+                    {userFormData.role === 'admin'
+                      ? 'Creating a School Admin grants Central CMS governance access and registers their admin authorization automatically.'
+                      : 'Entering a password creates an active Firebase login right away without signing you out.'}
+                  </p>
+                </div>
+              )}
 
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">
@@ -2470,9 +2933,16 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                 </button>
                 <button
                   type="submit"
-                  className="px-5 py-2 rounded-lg bg-[#00A8B5] hover:bg-[#00929e] text-white font-bold cursor-pointer"
+                  disabled={savingUser}
+                  className="px-5 py-2 rounded-lg bg-[#00A8B5] hover:bg-[#00929e] disabled:opacity-60 text-white font-bold cursor-pointer"
                 >
-                  {editingUser ? 'Update User' : 'Save User'}
+                  {savingUser
+                    ? 'Provisioning...'
+                    : editingUser
+                    ? 'Update User'
+                    : newUserPassword.trim()
+                    ? 'Create & Provision Auth'
+                    : 'Save User'}
                 </button>
               </div>
             </form>

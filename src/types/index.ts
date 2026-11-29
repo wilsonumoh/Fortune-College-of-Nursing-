@@ -362,3 +362,16 @@ export interface ContactMessage {
   createdAt: string;
   status: 'New' | 'Replied';
 }
+
+export interface PasswordResetRequest {
+  id: string;
+  email: string;
+  portalRole?: UserRole;
+  reason?: string;
+  status: 'Pending' | 'Reset Link Sent' | 'Resolved' | 'Dismissed';
+  processedBy?: string;
+  adminNotes?: string;
+  createdAt: string;
+  updatedAt?: string;
+}
+

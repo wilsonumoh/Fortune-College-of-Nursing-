@@ -32,18 +32,18 @@ service cloud.firestore {
     }
 
     function isOwner(uid) {
-      return isVerifiedUser() && request.auth.uid == uid;
+      return isSignedIn() && request.auth.uid == uid;
     }
 
-    // Token-only verified bootstrap admin (safe in allow list without DB lookups)
+    // Token-only verified bootstrap super admin (safe in allow list without DB lookups)
     function isBootstrapAdmin() {
       return isVerifiedUser() && request.auth.token.email == 'wilson.umoh@gmail.com';
     }
 
-    // Single-document / write-time admin check
+    // Single-document / write-time admin check (Super Admin or Super-Admin-provisioned School Admin)
     function isAdmin() {
       return isBootstrapAdmin() ||
-        (isVerifiedUser() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
+        (isSignedIn() && exists(/databases/$(database)/documents/admins/$(request.auth.uid)));
     }
 
     function getUserProfile() {
@@ -52,11 +52,25 @@ service cloud.firestore {
 
     function isStaffRole(allowedRoles) {
       return isAdmin() || (
-        isVerifiedUser() &&
+        isSignedIn() &&
         exists(/databases/$(database)/documents/user_profiles/$(request.auth.uid)) &&
         getUserProfile().data.status == 'Active' &&
         getUserProfile().data.role in allowedRoles
       );
+    }
+
+    // Either email-verified user OR an active staff/admin account explicitly provisioned by Admin
+    function isAuthorizedUser() {
+      return isVerifiedUser() || isStaffRole([
+        'clinical_instructor',
+        'lecturer',
+        'admissions_officer',
+        'examination_officer',
+        'finance_officer',
+        'librarian',
+        'student_affairs',
+        'admin'
+      ]);
     }
 
     function isValidString(val, minLen, maxLen) {
@@ -441,6 +455,19 @@ service cloud.firestore {
         data.updatedAt == request.time;
     }
 
+    function isValidPasswordResetRequest(data) {
+      return isValidId(data.id) &&
+        isValidString(data.email, 5, 200) &&
+        data.email.matches('^[^@\\s]+@[^@\\s]+\\.[^@\\s]+$') &&
+        isValidOptionalString(data, 'portalRole', 40) &&
+        isValidOptionalString(data, 'reason', 500) &&
+        data.status in ['Pending', 'Reset Link Sent', 'Resolved', 'Dismissed'] &&
+        isValidOptionalString(data, 'processedBy', 200) &&
+        isValidOptionalString(data, 'adminNotes', 1000) &&
+        data.createdAt is timestamp &&
+        data.updatedAt == request.time;
+    }
+
     // =========================================================================
     // CONNECTION CHECK DOCUMENT
     // =========================================================================
@@ -452,24 +479,27 @@ service cloud.firestore {
     // IDENTITY & ADMIN COLLECTIONS
     // =========================================================================
     match /admins/{uid} {
-      allow get: if isOwner(uid) || isAdmin();
+      allow get: if isValidId(uid) && (isOwner(uid) || isAdmin());
       allow list: if isBootstrapAdmin();
-      allow create: if isVerifiedUser() && isValidId(uid) && isValidAdminMarker(incoming()) && (
-        isBootstrapAdmin() || isAdmin()
-      );
+      allow create: if isValidId(uid) && isBootstrapAdmin() && isValidAdminMarker(incoming()) &&
+        incoming().keys().hasAll(['uid', 'email', 'createdAt']) &&
+        incoming().keys().hasOnly(['uid', 'email', 'createdAt']) &&
+        incoming().uid == uid;
       allow update, delete: if isValidId(uid) && isBootstrapAdmin();
     }
 
     match /user_profiles/{uid} {
       allow get: if isValidId(uid) && (isOwner(uid) || isAdmin() || isStaffRole(['admissions_officer', 'examination_officer', 'finance_officer', 'student_affairs', 'lecturer', 'clinical_instructor']));
-      allow list: if isVerifiedUser() && (isBootstrapAdmin() || resource.data.uid == request.auth.uid);
+      allow list: if isSignedIn() && (isBootstrapAdmin() || resource.data.uid == request.auth.uid);
 
-      allow create: if isVerifiedUser() && isValidId(uid) && isValidUserProfile(incoming()) &&
+      allow create: if isSignedIn() && isValidId(uid) && isValidUserProfile(incoming()) &&
         incoming().keys().hasAll(['uid', 'name', 'email', 'role', 'status', 'createdAt', 'updatedAt']) &&
         incoming().keys().hasOnly(['uid', 'name', 'email', 'role', 'avatar', 'title', 'studentId', 'applicantId', 'department', 'specialization', 'status', 'joinedDate', 'createdAt', 'updatedAt']) &&
         incoming().createdAt == request.time && (
-          isAdmin() ||
+          isBootstrapAdmin() ||
+          (isAdmin() && incoming().role != 'admin') ||
           (
+            isVerifiedUser() &&
             uid == request.auth.uid &&
             incoming().uid == request.auth.uid &&
             incoming().status == 'Active' &&
@@ -477,22 +507,45 @@ service cloud.firestore {
           )
         );
 
-      allow update: if isVerifiedUser() && isValidId(uid) && isValidUserProfile(incoming()) &&
+      allow update: if isSignedIn() && isValidId(uid) && isValidUserProfile(incoming()) &&
         incoming().uid == existing().uid &&
         incoming().createdAt == existing().createdAt && (
           (
+            isBootstrapAdmin() &&
+            incoming().diff(existing()).affectedKeys().hasOnly(['name', 'email', 'role', 'avatar', 'title', 'studentId', 'applicantId', 'department', 'specialization', 'status', 'joinedDate', 'updatedAt'])
+          ) ||
+          (
             isAdmin() &&
+            existing().role != 'admin' &&
+            incoming().role != 'admin' &&
             incoming().diff(existing()).affectedKeys().hasOnly(['name', 'email', 'role', 'avatar', 'title', 'studentId', 'applicantId', 'department', 'specialization', 'status', 'joinedDate', 'updatedAt'])
           ) ||
           (
             isOwner(uid) &&
+            isAuthorizedUser() &&
             incoming().role == existing().role &&
             incoming().status == existing().status &&
             incoming().diff(existing()).affectedKeys().hasOnly(['name', 'avatar', 'title', 'department', 'specialization', 'updatedAt'])
           )
         );
 
-      allow delete: if isValidId(uid) && isAdmin();
+      allow delete: if isValidId(uid) && (isBootstrapAdmin() || (isAdmin() && existing().role != 'admin'));
+    }
+
+    match /password_reset_requests/{requestId} {
+      allow get: if isValidId(requestId) && isBootstrapAdmin();
+      allow list: if isBootstrapAdmin();
+      allow create: if isValidId(requestId) && isValidPasswordResetRequest(incoming()) &&
+        incoming().keys().hasAll(['id', 'email', 'status', 'createdAt', 'updatedAt']) &&
+        incoming().keys().hasOnly(['id', 'email', 'portalRole', 'reason', 'status', 'processedBy', 'adminNotes', 'createdAt', 'updatedAt']) &&
+        incoming().status == 'Pending' &&
+        incoming().createdAt == request.time;
+      allow update: if isValidId(requestId) && isBootstrapAdmin() && isValidPasswordResetRequest(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().email == existing().email &&
+        incoming().createdAt == existing().createdAt &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['status', 'processedBy', 'adminNotes', 'updatedAt']);
+      allow delete: if isValidId(requestId) && isBootstrapAdmin();
     }
 
     // =========================================================================
@@ -639,7 +692,7 @@ service cloud.firestore {
       allow update: if isValidId(resourceId) && isValidLibraryResource(incoming()) &&
         incoming().id == existing().id && (
           (isStaffRole(['admin', 'librarian']) && incoming().diff(existing()).affectedKeys().hasOnly(['title', 'authors', 'category', 'isbn', 'shelfLocation', 'totalCopies', 'availableCopies', 'accessType', 'databaseUrl', 'updatedAt'])) ||
-          (isVerifiedUser() && incoming().diff(existing()).affectedKeys().hasOnly(['availableCopies', 'updatedAt']))
+          (isAuthorizedUser() && incoming().diff(existing()).affectedKeys().hasOnly(['availableCopies', 'updatedAt']))
         );
       allow delete: if isValidId(resourceId) && isStaffRole(['admin', 'librarian']);
     }
@@ -660,12 +713,12 @@ service cloud.firestore {
     // PUBLIC LEAD CAPTURE COLLECTIONS (Strict Create, Admin/Owner Read)
     // =========================================================================
     match /programme_inquiries/{inquiryId} {
-      allow get: if isValidId(inquiryId) && isVerifiedUser() && (
+      allow get: if isValidId(inquiryId) && isAuthorizedUser() && (
         isAdmin() ||
         isStaffRole(['admissions_officer']) ||
         ('userId' in existing() && existing().userId == request.auth.uid)
       );
-      allow list: if isVerifiedUser() && (
+      allow list: if isSignedIn() && (
         isBootstrapAdmin() ||
         ('userId' in resource.data && resource.data.userId == request.auth.uid)
       );
@@ -685,12 +738,12 @@ service cloud.firestore {
     }
 
     match /contact_messages/{messageId} {
-      allow get: if isValidId(messageId) && isVerifiedUser() && (
+      allow get: if isValidId(messageId) && isAuthorizedUser() && (
         isAdmin() ||
         isStaffRole(['admissions_officer']) ||
         ('userId' in existing() && existing().userId == request.auth.uid)
       );
-      allow list: if isVerifiedUser() && (
+      allow list: if isSignedIn() && (
         isBootstrapAdmin() ||
         ('userId' in resource.data && resource.data.userId == request.auth.uid)
       );
@@ -710,7 +763,7 @@ service cloud.firestore {
     }
 
     match /newsletter_subscribers/{subscriberId} {
-      allow get: if isVerifiedUser() && isAdmin();
+      allow get: if isAuthorizedUser() && isAdmin();
       allow list: if isBootstrapAdmin();
       allow create: if isValidId(subscriberId) && isValidNewsletterSubscriber(incoming()) &&
         incoming().keys().hasAll(['id', 'email', 'createdAt']) &&
@@ -722,12 +775,12 @@ service cloud.firestore {
     // ADMISSIONS, CLINICAL, EXAMS, FINANCE & HOSTEL COLLECTIONS
     // =========================================================================
     match /admission_applications/{applicationId} {
-      allow get: if isValidId(applicationId) && isVerifiedUser() && (
+      allow get: if isValidId(applicationId) && isAuthorizedUser() && (
         isAdmin() ||
         isStaffRole(['admissions_officer']) ||
         ('userId' in existing() && existing().userId == request.auth.uid)
       );
-      allow list: if isVerifiedUser() && (
+      allow list: if isSignedIn() && (
         isBootstrapAdmin() ||
         ('userId' in resource.data && resource.data.userId == request.auth.uid)
       );
@@ -741,7 +794,7 @@ service cloud.firestore {
           !('userId' in incoming()) ||
           (isSignedIn() && incoming().userId == request.auth.uid)
         );
-      allow update: if isVerifiedUser() && isValidId(applicationId) && isValidAdmissionApplication(incoming()) &&
+      allow update: if isAuthorizedUser() && isValidId(applicationId) && isValidAdmissionApplication(incoming()) &&
         incoming().id == existing().id &&
         incoming().createdAt == existing().createdAt && (
           (isAdmin() && incoming().diff(existing()).affectedKeys().hasOnly(['applicantName', 'email', 'phone', 'programmeId', 'programmeName', 'entryType', 'status', 'interviewDate', 'admissionRemarks', 'educationHistory', 'uploadedDocuments', 'updatedAt'])) ||
@@ -761,16 +814,16 @@ service cloud.firestore {
     }
 
     match /clinical_logbook_entries/{entryId} {
-      allow get: if isValidId(entryId) && isVerifiedUser() && (
+      allow get: if isValidId(entryId) && isAuthorizedUser() && (
         isAdmin() ||
         isStaffRole(['clinical_instructor', 'lecturer', 'examination_officer']) ||
         existing().userId == request.auth.uid
       );
-      allow list: if isVerifiedUser() && (
+      allow list: if isSignedIn() && (
         isBootstrapAdmin() ||
         resource.data.userId == request.auth.uid
       );
-      allow create: if isVerifiedUser() && isValidId(entryId) && isValidClinicalLogbook(incoming()) &&
+      allow create: if isAuthorizedUser() && isValidId(entryId) && isValidClinicalLogbook(incoming()) &&
         incoming().keys().hasAll(['id', 'userId', 'studentId', 'studentName', 'clinicalSite', 'wardUnit', 'date', 'hoursSpent', 'procedurePerformed', 'patientCategory', 'reflections', 'supervisorName', 'verificationStatus', 'createdAt', 'updatedAt']) &&
         incoming().keys().hasOnly(['id', 'userId', 'studentId', 'studentName', 'clinicalSite', 'wardUnit', 'date', 'hoursSpent', 'procedurePerformed', 'patientCategory', 'reflections', 'supervisorName', 'verificationStatus', 'instructorFeedback', 'createdAt', 'updatedAt']) &&
         incoming().createdAt == request.time && (
@@ -778,7 +831,7 @@ service cloud.firestore {
           isStaffRole(['clinical_instructor']) ||
           (incoming().userId == request.auth.uid && incoming().verificationStatus == 'Pending Review')
         );
-      allow update: if isVerifiedUser() && isValidId(entryId) && isValidClinicalLogbook(incoming()) &&
+      allow update: if isAuthorizedUser() && isValidId(entryId) && isValidClinicalLogbook(incoming()) &&
         incoming().id == existing().id &&
         incoming().userId == existing().userId &&
         incoming().createdAt == existing().createdAt && (
@@ -798,7 +851,8 @@ service cloud.firestore {
     }
 
     match /clinical_competencies/{competencyId} {
-      allow get, list: if isVerifiedUser();
+      allow get: if isAuthorizedUser();
+      allow list: if isSignedIn() && resource.data.id is string;
       allow create: if isValidId(competencyId) && isStaffRole(['admin', 'clinical_instructor']) && isValidClinicalCompetency(incoming()) &&
         incoming().keys().hasAll(['id', 'code', 'title', 'category', 'requiredCount', 'completedCount', 'status', 'updatedAt']) &&
         incoming().keys().hasOnly(['id', 'code', 'title', 'category', 'requiredCount', 'completedCount', 'status', 'verifiedDate', 'verifiedBy', 'updatedAt']);
@@ -809,12 +863,12 @@ service cloud.firestore {
     }
 
     match /exam_records/{examId} {
-      allow get: if isValidId(examId) && isVerifiedUser() && (
+      allow get: if isValidId(examId) && isAuthorizedUser() && (
         isAdmin() ||
         isStaffRole(['examination_officer', 'lecturer']) ||
         ('studentUserId' in existing() && existing().studentUserId == request.auth.uid)
       );
-      allow list: if isVerifiedUser() && (
+      allow list: if isSignedIn() && (
         isBootstrapAdmin() ||
         ('studentUserId' in resource.data && resource.data.studentUserId == request.auth.uid)
       );
@@ -834,12 +888,12 @@ service cloud.firestore {
     }
 
     match /finance_invoices/{invoiceId} {
-      allow get: if isValidId(invoiceId) && isVerifiedUser() && (
+      allow get: if isValidId(invoiceId) && isAuthorizedUser() && (
         isAdmin() ||
         isStaffRole(['finance_officer', 'parent']) ||
         ('studentUserId' in existing() && existing().studentUserId == request.auth.uid)
       );
-      allow list: if isVerifiedUser() && (
+      allow list: if isSignedIn() && (
         isBootstrapAdmin() ||
         ('studentUserId' in resource.data && resource.data.studentUserId == request.auth.uid)
       );
@@ -866,12 +920,12 @@ service cloud.firestore {
     }
 
     match /hostel_allocations/{allocationId} {
-      allow get: if isValidId(allocationId) && isVerifiedUser() && (
+      allow get: if isValidId(allocationId) && isAuthorizedUser() && (
         isAdmin() ||
         isStaffRole(['student_affairs']) ||
         ('studentUserId' in existing() && existing().studentUserId == request.auth.uid)
       );
-      allow list: if isVerifiedUser() && (
+      allow list: if isSignedIn() && (
         isBootstrapAdmin() ||
         ('studentUserId' in resource.data && resource.data.studentUserId == request.auth.uid)
       );
