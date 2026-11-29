@@ -11,10 +11,10 @@ import {
   Share2,
 } from 'lucide-react';
 import { NewsEventItem } from '../../types';
-import { InsForgeService } from '../../services/insforge';
+import { FirebaseService } from '../../services/firebaseService';
 
 export const NewsEventsPage: React.FC = () => {
-  const [items] = useState<NewsEventItem[]>(InsForgeService.getNewsAndEvents());
+  const [items] = useState<NewsEventItem[]>(FirebaseService.getNewsAndEvents());
   const [selectedType, setSelectedType] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeArticle, setActiveArticle] = useState<NewsEventItem | null>(null);

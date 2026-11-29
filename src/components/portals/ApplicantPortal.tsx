@@ -11,7 +11,7 @@ import {
   Award,
 } from 'lucide-react';
 import { AdmissionApplication } from '../../types';
-import { InsForgeService } from '../../services/insforge';
+import { FirebaseService } from '../../services/firebaseService';
 
 interface ApplicantPortalProps {
   onBackToSite: () => void;
@@ -20,17 +20,17 @@ interface ApplicantPortalProps {
 
 export const ApplicantPortal: React.FC<ApplicantPortalProps> = ({ onBackToSite, onOpenApply }) => {
   const [applications, setApplications] = useState<AdmissionApplication[]>(
-    InsForgeService.getApplications()
+    FirebaseService.getApplications()
   );
 
   const activeApp = applications[0];
 
   const handleAcceptOffer = (appId: string) => {
-    InsForgeService.updateApplication(appId, {
+    FirebaseService.updateApplication(appId, {
       status: 'Accepted',
       admissionRemarks: 'Offer formally accepted by candidate. Matriculation invoice issued.',
     });
-    setApplications(InsForgeService.getApplications());
+    setApplications(FirebaseService.getApplications());
   };
 
   return (

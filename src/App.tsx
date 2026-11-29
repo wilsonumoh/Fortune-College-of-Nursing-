@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { InsForgeService } from './services/insforge';
+import { FirebaseService } from './services/firebaseService';
 import { syncAppFavicon } from './lib/favicon';
 import {
   InstitutionSettings,
@@ -66,17 +66,17 @@ export default function App() {
   // Public Views: 'home' | 'about' | 'programmes' | 'clinical-training' | 'admissions' | 'faculty' | 'news-events' | 'campus-life' | 'library' | 'contact'
   // Portal Views: 'applicant' | 'student' | 'clinical_instructor' | 'lecturer' | 'admissions_officer' | 'examination_officer' | 'finance_officer' | 'librarian' | 'student_affairs' | 'alumni' | 'parent' | 'admin'
   const [activeView, setActiveView] = useState<string>('home');
-  const [currentUser, setCurrentUser] = useState<User>(InsForgeService.getCurrentUser());
+  const [currentUser, setCurrentUser] = useState<User>(FirebaseService.getCurrentUser());
 
-  // Dynamic Data Sources from InsForge Local Storage Store
-  const [settings, setSettings] = useState<InstitutionSettings>(InsForgeService.getSettings());
-  const [heroConfig, setHeroConfig] = useState<HeroConfig>(InsForgeService.getHeroConfig());
-  const [highlights, setHighlights] = useState<QuickHighlight[]>(InsForgeService.getHighlights());
-  const [programmes, setProgrammes] = useState<Programme[]>(InsForgeService.getProgrammes());
-  const [metrics, setMetrics] = useState<MetricStat[]>(InsForgeService.getMetrics());
-  const [testimonials, setTestimonials] = useState<Testimonial[]>(InsForgeService.getTestimonials());
-  const [newsEvents, setNewsEvents] = useState<NewsEventItem[]>(InsForgeService.getNewsAndEvents());
-  const [gallery, setGallery] = useState<GalleryItem[]>(InsForgeService.getGallery());
+  // Dynamic Data Sources backed by Cloud Firestore & local cache
+  const [settings, setSettings] = useState<InstitutionSettings>(FirebaseService.getSettings());
+  const [heroConfig, setHeroConfig] = useState<HeroConfig>(FirebaseService.getHeroConfig());
+  const [highlights, setHighlights] = useState<QuickHighlight[]>(FirebaseService.getHighlights());
+  const [programmes, setProgrammes] = useState<Programme[]>(FirebaseService.getProgrammes());
+  const [metrics, setMetrics] = useState<MetricStat[]>(FirebaseService.getMetrics());
+  const [testimonials, setTestimonials] = useState<Testimonial[]>(FirebaseService.getTestimonials());
+  const [newsEvents, setNewsEvents] = useState<NewsEventItem[]>(FirebaseService.getNewsAndEvents());
+  const [gallery, setGallery] = useState<GalleryItem[]>(FirebaseService.getGallery());
 
   // Modals
   const [isApplyModalOpen, setIsApplyModalOpen] = useState(false);
@@ -95,22 +95,22 @@ export default function App() {
   };
 
   const refreshGlobalData = () => {
-    setCurrentUser(InsForgeService.getCurrentUser());
-    setSettings(InsForgeService.getSettings());
-    setHeroConfig(InsForgeService.getHeroConfig());
-    setHighlights(InsForgeService.getHighlights());
-    setProgrammes(InsForgeService.getProgrammes());
-    setMetrics(InsForgeService.getMetrics());
-    setTestimonials(InsForgeService.getTestimonials());
-    setNewsEvents(InsForgeService.getNewsAndEvents());
-    setGallery(InsForgeService.getGallery());
+    setCurrentUser(FirebaseService.getCurrentUser());
+    setSettings(FirebaseService.getSettings());
+    setHeroConfig(FirebaseService.getHeroConfig());
+    setHighlights(FirebaseService.getHighlights());
+    setProgrammes(FirebaseService.getProgrammes());
+    setMetrics(FirebaseService.getMetrics());
+    setTestimonials(FirebaseService.getTestimonials());
+    setNewsEvents(FirebaseService.getNewsAndEvents());
+    setGallery(FirebaseService.getGallery());
   };
 
   useEffect(() => {
-    const unsubscribe = InsForgeService.onChange(() => {
+    const unsubscribe = FirebaseService.onChange(() => {
       refreshGlobalData();
     });
-    void InsForgeService.initCloudSync();
+    void FirebaseService.initCloudSync();
     return unsubscribe;
   }, []);
 
@@ -142,8 +142,7 @@ export default function App() {
     const target = (portalType || 'applicant') as UserRole;
     const isAuthenticated =
       currentUser.role !== 'public' &&
-      Boolean(currentUser.isCloudAuthenticated) &&
-      InsForgeService.auth.isAuthenticated();
+      FirebaseService.auth.isAuthenticated();
 
     // Allow immediate entry when already authenticated as this role (or as Executive Admin)
     if (isAuthenticated && (currentUser.role === target || currentUser.role === 'admin')) {
@@ -176,7 +175,7 @@ export default function App() {
         onNavigateSection={handleNavigateSection}
         onSwitchUser={(user) => {
           setCurrentUser(user);
-          InsForgeService.setCurrentUser(user);
+          FirebaseService.setCurrentUser(user);
           setActiveView('home');
         }}
         activeView={activeView}
@@ -186,8 +185,8 @@ export default function App() {
           setIsAuthModalOpen(true);
         }}
         onSignOut={async () => {
-          await InsForgeService.auth.signOut();
-          setCurrentUser(InsForgeService.getCurrentUser());
+          await FirebaseService.auth.signOut();
+          setCurrentUser(FirebaseService.getCurrentUser());
           setActiveView('home');
           triggerNotification('Signed out of institutional account.');
         }}
@@ -363,7 +362,7 @@ export default function App() {
             onBackToSite={() => setActiveView('home')}
             onRefreshGlobalData={refreshGlobalData}
             onImpersonateUser={(user: User) => {
-              setCurrentUser(user);
+              setCurrentUser({ ...user, isCloudAuthenticated: true });
               setActiveView(user.role);
               window.scrollTo({ top: 0, behavior: 'smooth' });
             }}

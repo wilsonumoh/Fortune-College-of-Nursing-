@@ -27,7 +27,8 @@ export const PortalAccess: React.FC<PortalAccessProps> = ({ onSelectPortal, curr
   const [activeCategory, setActiveCategory] = useState<'all' | 'students' | 'faculty' | 'admin' | 'community'>('all');
 
   const isAuthenticatedUser =
-    currentUser.role !== 'public' && Boolean(currentUser.isCloudAuthenticated);
+    currentUser.role !== 'public' &&
+    Boolean(currentUser.isCloudAuthenticated || currentUser.isLocalAuthenticated);
 
   const allPortals: Array<{
     id: Exclude<UserRole, 'public'>;

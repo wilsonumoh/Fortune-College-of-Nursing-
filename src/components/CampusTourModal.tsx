@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { X, Play, MapPin, Eye, CheckCircle2 } from 'lucide-react';
-import { InsForgeService } from '../services/insforge';
+import { FirebaseService } from '../services/firebaseService';
 
 interface CampusTourModalProps {
   isOpen: boolean;
@@ -14,7 +14,7 @@ export const CampusTourModal: React.FC<CampusTourModalProps> = ({
   onOpenApply,
 }) => {
   const [selectedSpot, setSelectedSpot] = useState(0);
-  const siteImages = InsForgeService.getSiteImages();
+  const siteImages = FirebaseService.getSiteImages();
 
   if (!isOpen) return null;
 

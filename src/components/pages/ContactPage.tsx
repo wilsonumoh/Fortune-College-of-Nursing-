@@ -12,7 +12,7 @@ import {
   ExternalLink,
 } from 'lucide-react';
 import { InstitutionSettings } from '../../types';
-import { InsForgeService } from '../../services/insforge';
+import { FirebaseService } from '../../services/firebaseService';
 
 interface ContactPageProps {
   settings: InstitutionSettings;
@@ -34,7 +34,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ settings }) => {
     e.preventDefault();
     if (!formData.name || !formData.email || !formData.message) return;
 
-    InsForgeService.sendContactMessage({
+    FirebaseService.sendContactMessage({
       name: formData.name,
       email: formData.email,
       phone: formData.phone,

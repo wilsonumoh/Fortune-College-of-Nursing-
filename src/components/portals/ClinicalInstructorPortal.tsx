@@ -14,7 +14,7 @@ import {
   MessageSquare,
 } from 'lucide-react';
 import { ClinicalLogbookEntry, ClinicalCompetency } from '../../types';
-import { InsForgeService } from '../../services/insforge';
+import { FirebaseService } from '../../services/firebaseService';
 
 interface ClinicalInstructorPortalProps {
   onBackToSite: () => void;
@@ -24,28 +24,28 @@ export const ClinicalInstructorPortal: React.FC<ClinicalInstructorPortalProps> =
   onBackToSite,
 }) => {
   const [entries, setEntries] = useState<ClinicalLogbookEntry[]>(
-    InsForgeService.getLogbookEntries()
+    FirebaseService.getLogbookEntries()
   );
   const [competencies, setCompetencies] = useState<ClinicalCompetency[]>(
-    InsForgeService.getCompetencies()
+    FirebaseService.getCompetencies()
   );
 
   const [feedbackDraft, setFeedbackDraft] = useState<Record<string, string>>({});
 
   const handleVerify = (id: string, approved: boolean) => {
     const feedback = feedbackDraft[id] || (approved ? 'Skill verified at satisfactory level.' : 'Needs re-demonstration in simulation lab.');
-    InsForgeService.verifyLogbookEntry(id, approved ? 'Verified' : 'Needs Revision', feedback);
-    setEntries(InsForgeService.getLogbookEntries());
+    FirebaseService.verifyLogbookEntry(id, approved ? 'Verified' : 'Needs Revision', feedback);
+    setEntries(FirebaseService.getLogbookEntries());
   };
 
   const handleSignOffCompetency = (compId: string) => {
-    InsForgeService.updateCompetency(compId, {
+    FirebaseService.updateCompetency(compId, {
       status: 'Competent',
       completedCount: competencies.find((c) => c.id === compId)?.requiredCount || 20,
       verifiedDate: new Date().toISOString().split('T')[0],
       verifiedBy: 'Dr. Linda Morris, RN MSN',
     });
-    setCompetencies(InsForgeService.getCompetencies());
+    setCompetencies(FirebaseService.getCompetencies());
   };
 
   const pendingCount = entries.filter((e) => e.verificationStatus === 'Pending Review').length;

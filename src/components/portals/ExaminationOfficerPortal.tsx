@@ -12,7 +12,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { ExamRecord } from '../../types';
-import { InsForgeService } from '../../services/insforge';
+import { FirebaseService } from '../../services/firebaseService';
 
 interface ExaminationOfficerPortalProps {
   onBackToSite: () => void;
@@ -20,7 +20,7 @@ interface ExaminationOfficerPortalProps {
 
 export const ExaminationOfficerPortal: React.FC<ExaminationOfficerPortalProps> = ({ onBackToSite }) => {
   const [activeTab, setActiveTab] = useState<'moderation' | 'audit' | 'transcript' | 'licensure'>('moderation');
-  const [records, setRecords] = useState<ExamRecord[]>(InsForgeService.getExamRecords());
+  const [records, setRecords] = useState<ExamRecord[]>(FirebaseService.getExamRecords());
   const [searchQuery, setSearchQuery] = useState('');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
 
@@ -30,16 +30,16 @@ export const ExaminationOfficerPortal: React.FC<ExaminationOfficerPortalProps> =
   };
 
   const handleApproveSenate = (id: string) => {
-    InsForgeService.updateExamRecord(id, { status: 'Senate Approved' });
-    setRecords(InsForgeService.getExamRecords());
+    FirebaseService.updateExamRecord(id, { status: 'Senate Approved' });
+    setRecords(FirebaseService.getExamRecords());
     triggerToast('Grade officially confirmed & signed off by Academic Senate!');
   };
 
   const handleApproveAll = () => {
     records.forEach((r) => {
-      InsForgeService.updateExamRecord(r.id, { status: 'Senate Approved' });
+      FirebaseService.updateExamRecord(r.id, { status: 'Senate Approved' });
     });
-    setRecords(InsForgeService.getExamRecords());
+    setRecords(FirebaseService.getExamRecords());
     triggerToast('All pending moderated grades approved by Senate resolution!');
   };
 

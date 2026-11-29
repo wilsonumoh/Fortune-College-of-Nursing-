@@ -1,0 +1,577 @@
+{
+  "entities": {
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Authenticated institutional user profile and role assignment.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "role": {
+          "type": "string",
+          "enum": [
+            "applicant",
+            "student",
+            "clinical_instructor",
+            "lecturer",
+            "admissions_officer",
+            "examination_officer",
+            "finance_officer",
+            "librarian",
+            "student_affairs",
+            "parent",
+            "alumni",
+            "admin"
+          ]
+        },
+        "avatar": { "type": "string", "maxLength": 300000 },
+        "title": { "type": "string", "maxLength": 200 },
+        "studentId": { "type": "string", "maxLength": 64 },
+        "applicantId": { "type": "string", "maxLength": 64 },
+        "department": { "type": "string", "maxLength": 160 },
+        "specialization": { "type": "string", "maxLength": 200 },
+        "status": { "type": "string", "enum": ["Active", "Suspended", "Pending"] },
+        "joinedDate": { "type": "string", "maxLength": 40 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "role", "status", "createdAt", "updatedAt"]
+    },
+    "AdminMarker": {
+      "title": "AdminMarker",
+      "description": "Server-verified administrator grant document keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "createdAt"]
+    },
+    "InstitutionSettings": {
+      "title": "InstitutionSettings",
+      "description": "Global branding, logo, favicon, contact, and accreditation configuration.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 200 },
+        "motto": { "type": "string", "maxLength": 300 },
+        "address": { "type": "string", "maxLength": 400 },
+        "phone": { "type": "string", "maxLength": 60 },
+        "whatsappNumber": { "type": "string", "maxLength": 60 },
+        "logoUrl": { "type": "string", "maxLength": 300000 },
+        "admissionsEmail": { "type": "string", "maxLength": 200 },
+        "supportEmail": { "type": "string", "maxLength": 200 },
+        "officeHours": { "type": "string", "maxLength": 160 },
+        "emergencyContact": { "type": "string", "maxLength": 160 },
+        "accreditationText": { "type": "string", "maxLength": 500 },
+        "foundedYear": { "type": "string", "maxLength": 16 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "motto", "address", "phone", "admissionsEmail", "supportEmail", "officeHours", "emergencyContact", "accreditationText", "foundedYear", "updatedAt"]
+    },
+    "HeroConfig": {
+      "title": "HeroConfig",
+      "description": "Homepage hero banner headlines, CTAs, feature highlights, and background image.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "badge": { "type": "string", "maxLength": 160 },
+        "headline": { "type": "string", "maxLength": 300 },
+        "subheadline": { "type": "string", "maxLength": 1000 },
+        "primaryCtaText": { "type": "string", "maxLength": 80 },
+        "secondaryCtaText": { "type": "string", "maxLength": 80 },
+        "feature1Title": { "type": "string", "maxLength": 160 },
+        "feature1Desc": { "type": "string", "maxLength": 400 },
+        "feature2Title": { "type": "string", "maxLength": 160 },
+        "feature2Desc": { "type": "string", "maxLength": 400 },
+        "feature3Title": { "type": "string", "maxLength": 160 },
+        "feature3Desc": { "type": "string", "maxLength": 400 },
+        "heroImage": { "type": "string", "maxLength": 300000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "badge", "headline", "subheadline", "primaryCtaText", "secondaryCtaText", "feature1Title", "feature1Desc", "feature2Title", "feature2Desc", "feature3Title", "feature3Desc", "updatedAt"]
+    },
+    "SiteAsset": {
+      "title": "SiteAsset",
+      "description": "CMS-managed card and page image asset.",
+      "type": "object",
+      "properties": {
+        "assetKey": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "imageUrl": { "type": "string", "maxLength": 300000 },
+        "category": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["assetKey", "imageUrl", "category", "updatedAt"]
+    },
+    "QuickHighlight": {
+      "title": "QuickHighlight",
+      "description": "Homepage quick highlight card item.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 400 },
+        "iconName": { "type": "string", "maxLength": 60 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "description", "iconName", "sortOrder", "updatedAt"]
+    },
+    "Programme": {
+      "title": "Programme",
+      "description": "Accredited nursing or allied health academic programme.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "maxLength": 120 },
+        "name": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "enum": ["Undergraduate", "Post-Basic", "Midwifery", "Advanced Practice", "Certificate"] },
+        "department": { "type": "string", "maxLength": 160 },
+        "duration": { "type": "string", "maxLength": 80 },
+        "entryType": { "type": "string", "maxLength": 120 },
+        "qualification": { "type": "string", "maxLength": 120 },
+        "clinicalHours": { "type": "number" },
+        "description": { "type": "string", "maxLength": 2000 },
+        "entryRequirements": { "type": "array", "maxLength": 20 },
+        "curriculumOverview": { "type": "array", "maxLength": 25 },
+        "learningOutcomes": { "type": "array", "maxLength": 20 },
+        "careerPathways": { "type": "array", "maxLength": 20 },
+        "certification": { "type": "string", "maxLength": 300 },
+        "isPopular": { "type": "boolean" },
+        "code": { "type": "string", "maxLength": 40 },
+        "tuition": { "type": "string", "maxLength": 120 },
+        "imageUrl": { "type": "string", "maxLength": 300000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "name", "category", "department", "duration", "entryType", "qualification", "clinicalHours", "description", "entryRequirements", "curriculumOverview", "learningOutcomes", "careerPathways", "certification", "updatedAt"]
+    },
+    "MetricStat": {
+      "title": "MetricStat",
+      "description": "Institutional achievement statistic displayed on landing pages.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "value": { "type": "string", "maxLength": 40 },
+        "label": { "type": "string", "maxLength": 120 },
+        "sublabel": { "type": "string", "maxLength": 200 },
+        "iconName": { "type": "string", "maxLength": 60 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "value", "label", "sublabel", "iconName", "sortOrder", "updatedAt"]
+    },
+    "Testimonial": {
+      "title": "Testimonial",
+      "description": "Graduate or student testimonial.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 160 },
+        "programme": { "type": "string", "maxLength": 160 },
+        "graduationYear": { "type": "string", "maxLength": 20 },
+        "currentRole": { "type": "string", "maxLength": 160 },
+        "facility": { "type": "string", "maxLength": 200 },
+        "quote": { "type": "string", "maxLength": 1500 },
+        "avatarUrl": { "type": "string", "maxLength": 300000 },
+        "isDemoData": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "programme", "graduationYear", "currentRole", "facility", "quote", "avatarUrl", "updatedAt"]
+    },
+    "NewsEventItem": {
+      "title": "NewsEventItem",
+      "description": "Campus news article, event, or announcement.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["news", "event", "announcement"] },
+        "title": { "type": "string", "maxLength": 240 },
+        "date": { "type": "string", "maxLength": 60 },
+        "category": { "type": "string", "maxLength": 80 },
+        "summary": { "type": "string", "maxLength": 600 },
+        "content": { "type": "string", "maxLength": 6000 },
+        "location": { "type": "string", "maxLength": 200 },
+        "time": { "type": "string", "maxLength": 100 },
+        "imageUrl": { "type": "string", "maxLength": 300000 },
+        "featured": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "type", "title", "date", "category", "summary", "content", "imageUrl", "updatedAt"]
+    },
+    "GalleryItem": {
+      "title": "GalleryItem",
+      "description": "Campus and clinical skills gallery photo.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "enum": ["Campus", "Skills Laboratory", "Clinical Training", "Classrooms", "Students", "Facilities"] },
+        "imageUrl": { "type": "string", "maxLength": 300000 },
+        "caption": { "type": "string", "maxLength": 600 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "category", "imageUrl", "caption", "updatedAt"]
+    },
+    "DepartmentInfo": {
+      "title": "DepartmentInfo",
+      "description": "Academic department record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 160 },
+        "code": { "type": "string", "maxLength": 24 },
+        "hodName": { "type": "string", "maxLength": 160 },
+        "hodTitle": { "type": "string", "maxLength": 160 },
+        "description": { "type": "string", "maxLength": 1500 },
+        "programmesOffered": { "type": "array", "maxLength": 20 },
+        "laboratories": { "type": "array", "maxLength": 20 },
+        "facultyCount": { "type": "number" },
+        "studentCount": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "code", "hodName", "hodTitle", "description", "programmesOffered", "laboratories", "facultyCount", "studentCount", "updatedAt"]
+    },
+    "FacultyMember": {
+      "title": "FacultyMember",
+      "description": "Faculty lecturer or clinical educator directory card.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 160 },
+        "designation": { "type": "string", "maxLength": 160 },
+        "department": { "type": "string", "maxLength": 160 },
+        "qualifications": { "type": "string", "maxLength": 200 },
+        "specialization": { "type": "string", "maxLength": 200 },
+        "email": { "type": "string", "maxLength": 200 },
+        "office": { "type": "string", "maxLength": 160 },
+        "avatarUrl": { "type": "string", "maxLength": 300000 },
+        "bio": { "type": "string", "maxLength": 2000 },
+        "clinicalAffiliation": { "type": "string", "maxLength": 200 },
+        "coursesTaught": { "type": "array", "maxLength": 20 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "designation", "department", "qualifications", "specialization", "email", "office", "avatarUrl", "bio", "clinicalAffiliation", "coursesTaught", "updatedAt"]
+    },
+    "LibraryResource": {
+      "title": "LibraryResource",
+      "description": "Physical textbook or digital clinical journal resource.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "maxLength": 240 },
+        "authors": { "type": "string", "maxLength": 240 },
+        "category": { "type": "string", "maxLength": 100 },
+        "isbn": { "type": "string", "maxLength": 60 },
+        "shelfLocation": { "type": "string", "maxLength": 120 },
+        "totalCopies": { "type": "number" },
+        "availableCopies": { "type": "number" },
+        "accessType": { "type": "string", "enum": ["Physical", "E-Resource", "Clinical Database"] },
+        "databaseUrl": { "type": "string", "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "authors", "category", "isbn", "shelfLocation", "totalCopies", "availableCopies", "accessType", "updatedAt"]
+    },
+    "AlumniProfile": {
+      "title": "AlumniProfile",
+      "description": "Alumni spotlight and licensed graduate network record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "maxLength": 160 },
+        "graduationYear": { "type": "string", "maxLength": 20 },
+        "programmeGraduated": { "type": "string", "maxLength": 160 },
+        "currentRole": { "type": "string", "maxLength": 160 },
+        "employerHospital": { "type": "string", "maxLength": 200 },
+        "country": { "type": "string", "maxLength": 100 },
+        "licensingStatus": { "type": "string", "maxLength": 120 },
+        "verifiedTranscript": { "type": "boolean" },
+        "avatarUrl": { "type": "string", "maxLength": 300000 },
+        "quote": { "type": "string", "maxLength": 1000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "graduationYear", "programmeGraduated", "currentRole", "employerHospital", "country", "licensingStatus", "verifiedTranscript", "avatarUrl", "updatedAt"]
+    },
+    "ProgrammeInquiry": {
+      "title": "ProgrammeInquiry",
+      "description": "Prospective applicant programme enquiry lead.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "fullName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "email": { "type": "string", "minLength": 4, "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 60 },
+        "programmeId": { "type": "string", "maxLength": 80 },
+        "programmeName": { "type": "string", "maxLength": 200 },
+        "entryType": { "type": "string", "maxLength": 120 },
+        "academicSession": { "type": "string", "maxLength": 60 },
+        "message": { "type": "string", "maxLength": 2000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "status": { "type": "string", "enum": ["New", "Contacted", "Scheduled Interview", "Closed"] },
+        "notes": { "type": "string", "maxLength": 1000 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "fullName", "email", "phone", "programmeId", "programmeName", "entryType", "academicSession", "message", "status", "createdAt", "updatedAt"]
+    },
+    "ContactMessage": {
+      "title": "ContactMessage",
+      "description": "Public campus contact desk inquiry message.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "name": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "email": { "type": "string", "minLength": 4, "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 60 },
+        "subject": { "type": "string", "maxLength": 200 },
+        "department": { "type": "string", "maxLength": 120 },
+        "message": { "type": "string", "minLength": 2, "maxLength": 3000 },
+        "status": { "type": "string", "enum": ["New", "Replied"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "email", "subject", "department", "message", "status", "createdAt", "updatedAt"]
+    },
+    "NewsletterSubscriber": {
+      "title": "NewsletterSubscriber",
+      "description": "Campus newsletter email subscriber.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-@.+]+$" },
+        "email": { "type": "string", "minLength": 5, "maxLength": 200 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "email", "createdAt"]
+    },
+    "AdmissionApplication": {
+      "title": "AdmissionApplication",
+      "description": "Student admission application dossier.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "applicantId": { "type": "string", "maxLength": 64 },
+        "applicantName": { "type": "string", "minLength": 2, "maxLength": 160 },
+        "email": { "type": "string", "minLength": 4, "maxLength": 200 },
+        "phone": { "type": "string", "maxLength": 60 },
+        "programmeId": { "type": "string", "maxLength": 80 },
+        "programmeName": { "type": "string", "maxLength": 200 },
+        "entryType": { "type": "string", "maxLength": 120 },
+        "status": { "type": "string", "enum": ["Draft", "Submitted", "Under Screening", "Interview Scheduled", "Offered", "Accepted", "Enrolled"] },
+        "submissionDate": { "type": "string", "maxLength": 40 },
+        "educationHistory": { "type": "array", "maxLength": 10 },
+        "uploadedDocuments": { "type": "array", "maxLength": 10 },
+        "interviewDate": { "type": "string", "maxLength": 80 },
+        "admissionRemarks": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "applicantId", "applicantName", "email", "phone", "programmeId", "programmeName", "entryType", "status", "submissionDate", "educationHistory", "uploadedDocuments", "createdAt", "updatedAt"]
+    },
+    "ClinicalLogbookEntry": {
+      "title": "ClinicalLogbookEntry",
+      "description": "Student hospital rotation procedure logbook entry.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "maxLength": 128 },
+        "studentId": { "type": "string", "maxLength": 64 },
+        "studentName": { "type": "string", "maxLength": 160 },
+        "clinicalSite": { "type": "string", "maxLength": 200 },
+        "wardUnit": { "type": "string", "maxLength": 160 },
+        "date": { "type": "string", "maxLength": 40 },
+        "hoursSpent": { "type": "number" },
+        "procedurePerformed": { "type": "string", "maxLength": 300 },
+        "patientCategory": { "type": "string", "enum": ["Adult", "Pediatric", "Obstetric", "Geriatric", "Trauma"] },
+        "reflections": { "type": "string", "maxLength": 2000 },
+        "supervisorName": { "type": "string", "maxLength": 160 },
+        "verificationStatus": { "type": "string", "enum": ["Pending Review", "Verified", "Needs Revision"] },
+        "instructorFeedback": { "type": "string", "maxLength": 1000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "userId", "studentId", "studentName", "clinicalSite", "wardUnit", "date", "hoursSpent", "procedurePerformed", "patientCategory", "reflections", "supervisorName", "verificationStatus", "createdAt", "updatedAt"]
+    },
+    "ClinicalCompetency": {
+      "title": "ClinicalCompetency",
+      "description": "OSCE & bedside clinical skill sign-off record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "code": { "type": "string", "maxLength": 40 },
+        "title": { "type": "string", "maxLength": 200 },
+        "category": { "type": "string", "enum": ["Fundamentals", "Pharmacology", "Aseptic Technique", "Critical Care", "Maternal Health"] },
+        "requiredCount": { "type": "number" },
+        "completedCount": { "type": "number" },
+        "status": { "type": "string", "enum": ["Not Started", "In Progress", "Competent"] },
+        "verifiedDate": { "type": "string", "maxLength": 40 },
+        "verifiedBy": { "type": "string", "maxLength": 160 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "code", "title", "category", "requiredCount", "completedCount", "status", "updatedAt"]
+    },
+    "ExamRecord": {
+      "title": "ExamRecord",
+      "description": "Student semester examination score and grade record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUserId": { "type": "string", "maxLength": 128 },
+        "studentId": { "type": "string", "maxLength": 64 },
+        "studentName": { "type": "string", "maxLength": 160 },
+        "courseCode": { "type": "string", "maxLength": 40 },
+        "courseTitle": { "type": "string", "maxLength": 200 },
+        "continuousAssessment": { "type": "number" },
+        "examScore": { "type": "number" },
+        "totalScore": { "type": "number" },
+        "grade": { "type": "string", "enum": ["A", "B+", "B", "C", "D", "F"] },
+        "gradePoint": { "type": "number" },
+        "semester": { "type": "string", "maxLength": 80 },
+        "status": { "type": "string", "enum": ["Draft", "Moderated", "Senate Approved"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentId", "studentName", "courseCode", "courseTitle", "continuousAssessment", "examScore", "totalScore", "grade", "gradePoint", "semester", "status", "updatedAt"]
+    },
+    "FinanceInvoice": {
+      "title": "FinanceInvoice",
+      "description": "Student tuition or clinical levy invoice record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUserId": { "type": "string", "maxLength": 128 },
+        "studentId": { "type": "string", "maxLength": 64 },
+        "studentName": { "type": "string", "maxLength": 160 },
+        "session": { "type": "string", "maxLength": 40 },
+        "semester": { "type": "string", "maxLength": 80 },
+        "feeType": { "type": "string", "enum": ["Tuition", "Clinical Lab Levy", "Hostel Accommodation", "Council Exam Fee", "Matriculation"] },
+        "amountDue": { "type": "number" },
+        "amountPaid": { "type": "number" },
+        "dueDate": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["Paid", "Partial", "Overdue", "Pending"] },
+        "receiptNumber": { "type": "string", "maxLength": 80 },
+        "paidAt": { "type": "string", "maxLength": 40 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentId", "studentName", "session", "semester", "feeType", "amountDue", "amountPaid", "dueDate", "status", "updatedAt"]
+    },
+    "HostelAllocation": {
+      "title": "HostelAllocation",
+      "description": "Campus residential hall and bed allocation record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "studentUserId": { "type": "string", "maxLength": 128 },
+        "studentId": { "type": "string", "maxLength": 64 },
+        "studentName": { "type": "string", "maxLength": 160 },
+        "gender": { "type": "string", "enum": ["Female", "Male"] },
+        "hallName": { "type": "string", "maxLength": 120 },
+        "roomNumber": { "type": "string", "maxLength": 40 },
+        "bedSpace": { "type": "string", "maxLength": 40 },
+        "session": { "type": "string", "maxLength": 40 },
+        "status": { "type": "string", "enum": ["Allocated", "Checked In", "Vacated"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "studentId", "studentName", "gender", "hallName", "roomNumber", "bedSpace", "session", "status", "updatedAt"]
+    }
+  },
+  "firestore": {
+    "/user_profiles/{uid}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "User profiles and RBAC role assignments keyed by Firebase Auth UID."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminMarker" },
+      "description": "Administrator privilege marker documents."
+    },
+    "/institution_settings/{settingId}": {
+      "schema": { "$ref": "#/entities/InstitutionSettings" },
+      "description": "Global institutional settings, logo, favicon, and WhatsApp hotline."
+    },
+    "/hero_config/{configId}": {
+      "schema": { "$ref": "#/entities/HeroConfig" },
+      "description": "Homepage hero configuration."
+    },
+    "/site_assets/{assetKey}": {
+      "schema": { "$ref": "#/entities/SiteAsset" },
+      "description": "CMS-managed card and banner images."
+    },
+    "/quick_highlights/{highlightId}": {
+      "schema": { "$ref": "#/entities/QuickHighlight" },
+      "description": "Homepage highlight cards."
+    },
+    "/programmes/{programmeId}": {
+      "schema": { "$ref": "#/entities/Programme" },
+      "description": "Accredited academic programmes."
+    },
+    "/metrics/{metricId}": {
+      "schema": { "$ref": "#/entities/MetricStat" },
+      "description": "Homepage institutional stats."
+    },
+    "/testimonials/{testimonialId}": {
+      "schema": { "$ref": "#/entities/Testimonial" },
+      "description": "Alumni and student testimonials."
+    },
+    "/news_events/{itemId}": {
+      "schema": { "$ref": "#/entities/NewsEventItem" },
+      "description": "News articles, events, and announcements."
+    },
+    "/gallery_items/{itemId}": {
+      "schema": { "$ref": "#/entities/GalleryItem" },
+      "description": "Campus and laboratory photo gallery."
+    },
+    "/departments/{departmentId}": {
+      "schema": { "$ref": "#/entities/DepartmentInfo" },
+      "description": "Collegiate academic departments."
+    },
+    "/faculty_members/{facultyId}": {
+      "schema": { "$ref": "#/entities/FacultyMember" },
+      "description": "Faculty directory profiles."
+    },
+    "/library_resources/{resourceId}": {
+      "schema": { "$ref": "#/entities/LibraryResource" },
+      "description": "Medical library textbooks and clinical databases."
+    },
+    "/alumni_profiles/{alumniId}": {
+      "schema": { "$ref": "#/entities/AlumniProfile" },
+      "description": "Alumni directory and verified graduates."
+    },
+    "/programme_inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/ProgrammeInquiry" },
+      "description": "Public programme inquiry leads."
+    },
+    "/contact_messages/{messageId}": {
+      "schema": { "$ref": "#/entities/ContactMessage" },
+      "description": "Public campus contact messages."
+    },
+    "/newsletter_subscribers/{subscriberId}": {
+      "schema": { "$ref": "#/entities/NewsletterSubscriber" },
+      "description": "Newsletter subscription emails."
+    },
+    "/admission_applications/{applicationId}": {
+      "schema": { "$ref": "#/entities/AdmissionApplication" },
+      "description": "Admission applications and credential dossiers."
+    },
+    "/clinical_logbook_entries/{entryId}": {
+      "schema": { "$ref": "#/entities/ClinicalLogbookEntry" },
+      "description": "Student clinical rotation logbook records."
+    },
+    "/clinical_competencies/{competencyId}": {
+      "schema": { "$ref": "#/entities/ClinicalCompetency" },
+      "description": "Clinical competency verification items."
+    },
+    "/exam_records/{examId}": {
+      "schema": { "$ref": "#/entities/ExamRecord" },
+      "description": "Student examination scores and Senate grade status."
+    },
+    "/finance_invoices/{invoiceId}": {
+      "schema": { "$ref": "#/entities/FinanceInvoice" },
+      "description": "Student tuition and clinical levy invoices."
+    },
+    "/hostel_allocations/{allocationId}": {
+      "schema": { "$ref": "#/entities/HostelAllocation" },
+      "description": "Campus hostel bed-space allocations."
+    }
+  }
+}

@@ -11,7 +11,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { Programme, AdmissionApplication } from '../../types';
-import { InsForgeService } from '../../services/insforge';
+import { FirebaseService } from '../../services/firebaseService';
 
 interface ApplicationFlowModalProps {
   isOpen: boolean;
@@ -74,7 +74,7 @@ export const ApplicationFlowModal: React.FC<ApplicationFlowModalProps> = ({
     const prog = programmes.find((p) => p.id === academic.programmeId);
 
     setTimeout(() => {
-      const created = InsForgeService.createApplication({
+      const created = FirebaseService.createApplication({
         applicantName: personal.fullName || 'Prospective Nursing Applicant',
         email: personal.email,
         phone: personal.phone,
@@ -396,28 +396,26 @@ export const ApplicationFlowModal: React.FC<ApplicationFlowModalProps> = ({
                                   const file = e.target.files?.[0];
                                   e.target.value = '';
                                   if (!file) return;
-                                  if (InsForgeService.auth.isAuthenticated()) {
-                                    setUploadingDocIdx(idx);
-                                    const res = await InsForgeService.uploadApplicationDocument(
-                                      file,
-                                      doc.type.toLowerCase().replace(/\s+/g, '-')
+                                  setUploadingDocIdx(idx);
+                                  const res = await FirebaseService.uploadApplicationDocument(
+                                    file,
+                                    doc.type.toLowerCase().replace(/\s+/g, '-')
+                                  );
+                                  setUploadingDocIdx(null);
+                                  if (!res.error && res.name) {
+                                    setDocuments((prev) =>
+                                      prev.map((d, i) =>
+                                        i === idx
+                                          ? {
+                                              ...d,
+                                              name: res.name || file.name,
+                                              fileUrl: res.url,
+                                              fileKey: res.key || (res.url ? 'firestore-inline' : undefined),
+                                            }
+                                          : d
+                                      )
                                     );
-                                    setUploadingDocIdx(null);
-                                    if (!res.error && res.url && res.key) {
-                                      setDocuments((prev) =>
-                                        prev.map((d, i) =>
-                                          i === idx
-                                            ? {
-                                                ...d,
-                                                name: file.name,
-                                                fileUrl: res.url,
-                                                fileKey: res.key,
-                                              }
-                                            : d
-                                        )
-                                      );
-                                      return;
-                                    }
+                                    return;
                                   }
                                   setDocuments((prev) =>
                                     prev.map((d, i) => (i === idx ? { ...d, name: file.name } : d))
@@ -426,7 +424,7 @@ export const ApplicationFlowModal: React.FC<ApplicationFlowModalProps> = ({
                               />
                             </label>
                             <span className="text-[11px] text-teal-700 bg-teal-50 px-2 py-0.5 rounded border border-teal-200">
-                              {doc.fileKey ? 'Cloud Encrypted' : 'Attached'}
+                              {doc.fileUrl || doc.fileKey ? 'Cloud Encrypted' : 'Attached'}
                             </span>
                           </div>
                         </div>

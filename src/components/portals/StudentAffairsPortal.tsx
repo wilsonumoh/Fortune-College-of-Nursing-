@@ -12,7 +12,7 @@ import {
   Calendar,
 } from 'lucide-react';
 import { HostelAllocation } from '../../types';
-import { InsForgeService } from '../../services/insforge';
+import { FirebaseService } from '../../services/firebaseService';
 
 interface StudentAffairsPortalProps {
   onBackToSite: () => void;
@@ -20,7 +20,7 @@ interface StudentAffairsPortalProps {
 
 export const StudentAffairsPortal: React.FC<StudentAffairsPortalProps> = ({ onBackToSite }) => {
   const [activeTab, setActiveTab] = useState<'hostels' | 'health' | 'welfare'>('hostels');
-  const [hostels, setHostels] = useState<HostelAllocation[]>(InsForgeService.getHostels());
+  const [hostels, setHostels] = useState<HostelAllocation[]>(FirebaseService.getHostels());
   const [searchQuery, setSearchQuery] = useState('');
   const [showAddModal, setShowAddModal] = useState(false);
   const [newAllocation, setNewAllocation] = useState({
@@ -44,8 +44,8 @@ export const StudentAffairsPortal: React.FC<StudentAffairsPortalProps> = ({ onBa
     e.preventDefault();
     if (!newAllocation.studentName || !newAllocation.studentId) return;
 
-    InsForgeService.allocateHostel(newAllocation);
-    setHostels(InsForgeService.getHostels());
+    FirebaseService.allocateHostel(newAllocation);
+    setHostels(FirebaseService.getHostels());
     setShowAddModal(false);
     triggerToast(`Hostel room ${newAllocation.roomNumber} allocated to ${newAllocation.studentName}!`);
   };

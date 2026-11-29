@@ -48,7 +48,7 @@ import {
   NewsEventItem,
   GalleryItem,
 } from '../../types';
-import { InsForgeService } from '../../services/insforge';
+import { FirebaseService } from '../../services/firebaseService';
 
 interface AdminCMSDashboardProps {
   onBackToSite: () => void;
@@ -75,19 +75,19 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
   >('hero');
 
   // State
-  const [users, setUsers] = useState<User[]>(InsForgeService.getUsers());
-  const [settings, setSettings] = useState<InstitutionSettings>(InsForgeService.getSettings());
-  const [heroConfig, setHeroConfig] = useState<HeroConfig>(InsForgeService.getHeroConfig());
-  const [inquiries, setInquiries] = useState<ProgrammeInquiry[]>(InsForgeService.getInquiries());
+  const [users, setUsers] = useState<User[]>(FirebaseService.getUsers());
+  const [settings, setSettings] = useState<InstitutionSettings>(FirebaseService.getSettings());
+  const [heroConfig, setHeroConfig] = useState<HeroConfig>(FirebaseService.getHeroConfig());
+  const [inquiries, setInquiries] = useState<ProgrammeInquiry[]>(FirebaseService.getInquiries());
   const [applications, setApplications] = useState<AdmissionApplication[]>(
-    InsForgeService.getApplications()
+    FirebaseService.getApplications()
   );
-  const [programmes, setProgrammes] = useState<Programme[]>(InsForgeService.getProgrammes());
-  const [metrics, setMetrics] = useState<MetricStat[]>(InsForgeService.getMetrics());
-  const [newsEvents, setNewsEvents] = useState<NewsEventItem[]>(InsForgeService.getNewsAndEvents());
-  const [gallery, setGallery] = useState<GalleryItem[]>(InsForgeService.getGallery());
-  const [siteImages, setSiteImages] = useState<SiteCardImages>(InsForgeService.getSiteImages());
-  const [testimonials, setTestimonials] = useState<Testimonial[]>(InsForgeService.getTestimonials());
+  const [programmes, setProgrammes] = useState<Programme[]>(FirebaseService.getProgrammes());
+  const [metrics, setMetrics] = useState<MetricStat[]>(FirebaseService.getMetrics());
+  const [newsEvents, setNewsEvents] = useState<NewsEventItem[]>(FirebaseService.getNewsAndEvents());
+  const [gallery, setGallery] = useState<GalleryItem[]>(FirebaseService.getGallery());
+  const [siteImages, setSiteImages] = useState<SiteCardImages>(FirebaseService.getSiteImages());
+  const [testimonials, setTestimonials] = useState<Testimonial[]>(FirebaseService.getTestimonials());
 
   // Image CMS Filter & Search
   const [imageCategoryFilter, setImageCategoryFilter] = useState<string>('all');
@@ -148,18 +148,18 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
   };
 
   React.useEffect(() => {
-    return InsForgeService.onChange(() => {
-      setUsers(InsForgeService.getUsers());
-      setSettings(InsForgeService.getSettings());
-      setHeroConfig(InsForgeService.getHeroConfig());
-      setInquiries(InsForgeService.getInquiries());
-      setApplications(InsForgeService.getApplications());
-      setProgrammes(InsForgeService.getProgrammes());
-      setMetrics(InsForgeService.getMetrics());
-      setNewsEvents(InsForgeService.getNewsAndEvents());
-      setGallery(InsForgeService.getGallery());
-      setSiteImages(InsForgeService.getSiteImages());
-      setTestimonials(InsForgeService.getTestimonials());
+    return FirebaseService.onChange(() => {
+      setUsers(FirebaseService.getUsers());
+      setSettings(FirebaseService.getSettings());
+      setHeroConfig(FirebaseService.getHeroConfig());
+      setInquiries(FirebaseService.getInquiries());
+      setApplications(FirebaseService.getApplications());
+      setProgrammes(FirebaseService.getProgrammes());
+      setMetrics(FirebaseService.getMetrics());
+      setNewsEvents(FirebaseService.getNewsAndEvents());
+      setGallery(FirebaseService.getGallery());
+      setSiteImages(FirebaseService.getSiteImages());
+      setTestimonials(FirebaseService.getTestimonials());
     });
   }, []);
 
@@ -170,60 +170,50 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
     onUrlReady: (url: string, key?: string) => void
   ) => {
     if (!file) return;
-    if (!InsForgeService.auth.isAuthenticated()) {
-      showToast('Please sign in with your InsForge Admin account to upload files to Storage.');
-      if (onOpenAuth) onOpenAuth();
-      return;
-    }
     setUploadingAssetId(assetId);
-    const res = await InsForgeService.uploadMediaAsset(file, folder);
+    const res = await FirebaseService.uploadMediaAsset(file, folder);
     setUploadingAssetId(null);
     if (res.error || !res.url) {
       showToast(res.error || 'Upload failed.');
       return;
     }
     onUrlReady(res.url, res.key);
-    showToast('Uploaded file to InsForge Storage!');
+    showToast('Optimized image uploaded and synced across Cloud Firestore!');
   };
 
   const handlePublishToCloud = async () => {
-    if (!InsForgeService.auth.isAuthenticated()) {
-      showToast('Sign in with your InsForge Admin account to publish content to PostgreSQL.');
-      if (onOpenAuth) onOpenAuth();
-      return;
-    }
     setPublishingCloud(true);
-    const res = await InsForgeService.publishAllContentToCloud();
+    const res = await FirebaseService.publishAllContentToCloud();
     setPublishingCloud(false);
     if (!res.success) {
-      showToast(res.error || 'Failed to sync to cloud.');
+      showToast(res.error || 'Failed to sync to Firebase Cloud Firestore.');
     } else {
-      showToast('All settings, logo, WhatsApp number, cards & programmes synced to InsForge Cloud!');
+      showToast('All settings, logo, WhatsApp number, cards & programmes synced to Cloud Firestore!');
     }
   };
 
   // --- Handlers: Settings & Content ---
   const handleSaveSettings = (e: React.FormEvent) => {
     e.preventDefault();
-    InsForgeService.updateSettings(settings);
+    FirebaseService.updateSettings(settings);
     onRefreshGlobalData();
     showToast('Institution settings and contact info saved successfully!');
   };
 
   const handleSaveHero = (e: React.FormEvent) => {
     e.preventDefault();
-    InsForgeService.updateHeroConfig(heroConfig);
+    FirebaseService.updateHeroConfig(heroConfig);
     onRefreshGlobalData();
     showToast('Homepage hero content updated successfully!');
   };
 
   // --- Handlers: Site & Card Images CMS ---
   const handleSaveAllSiteImages = () => {
-    InsForgeService.saveSiteImages(siteImages);
+    FirebaseService.saveSiteImages(siteImages);
     if (siteImages.heroImage && heroConfig.heroImage !== siteImages.heroImage) {
       const updatedHero = { ...heroConfig, heroImage: siteImages.heroImage };
       setHeroConfig(updatedHero);
-      InsForgeService.updateHeroConfig(updatedHero);
+      FirebaseService.updateHeroConfig(updatedHero);
     }
     onRefreshGlobalData();
     showToast('All card and page images saved and synced across all pages!');
@@ -241,7 +231,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
     setProgrammes(updatedList);
     const prog = updatedList.find((p) => p.id === programmeId);
     if (prog) {
-      InsForgeService.saveProgramme(prog);
+      FirebaseService.saveProgramme(prog);
       onRefreshGlobalData();
       showToast(`Card image for "${prog.name}" saved!`);
     }
@@ -254,7 +244,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
     setGallery(updatedList);
     const gItem = updatedList.find((g) => g.id === galleryId);
     if (gItem) {
-      InsForgeService.saveGalleryItem(gItem);
+      FirebaseService.saveGalleryItem(gItem);
       onRefreshGlobalData();
       showToast(`Gallery card "${gItem.title}" image updated!`);
     }
@@ -267,22 +257,22 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
     setNewsEvents(updatedList);
     const nItem = updatedList.find((n) => n.id === newsId);
     if (nItem) {
-      InsForgeService.saveNewsEvent(nItem);
+      FirebaseService.saveNewsEvent(nItem);
       onRefreshGlobalData();
       showToast('News card cover image updated!');
     }
   };
 
   const handleResetSiteImages = () => {
-    const def = InsForgeService.resetSiteImages();
+    const def = FirebaseService.resetSiteImages();
     setSiteImages(def);
     onRefreshGlobalData();
     showToast('All card and page images reset to defaults.');
   };
 
   const handleUpdateInquiryStatus = (id: string, status: ProgrammeInquiry['status']) => {
-    InsForgeService.updateInquiryStatus(id, status);
-    setInquiries(InsForgeService.getInquiries());
+    FirebaseService.updateInquiryStatus(id, status);
+    setInquiries(FirebaseService.getInquiries());
     showToast(`Inquiry status updated to ${status}`);
   };
 
@@ -290,13 +280,13 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
     id: string,
     status: AdmissionApplication['status']
   ) => {
-    InsForgeService.updateApplication(id, { status });
-    setApplications(InsForgeService.getApplications());
+    FirebaseService.updateApplication(id, { status });
+    setApplications(FirebaseService.getApplications());
     showToast(`Application status updated to ${status}`);
   };
 
   const handleSaveMetrics = () => {
-    InsForgeService.updateMetrics(metrics);
+    FirebaseService.updateMetrics(metrics);
     onRefreshGlobalData();
     showToast('Campus statistics and metric badges updated!');
   };
@@ -344,28 +334,28 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
         'https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&q=80&w=200',
     };
 
-    InsForgeService.saveUser(userToSave);
-    setUsers(InsForgeService.getUsers());
+    FirebaseService.saveUser(userToSave);
+    setUsers(FirebaseService.getUsers());
     setUserModalOpen(false);
     showToast(editingUser ? 'User profile updated!' : 'New user created successfully!');
   };
 
   const handleDeleteUser = (userId: string, userName: string) => {
-    InsForgeService.deleteUser(userId);
-    setUsers(InsForgeService.getUsers());
+    FirebaseService.deleteUser(userId);
+    setUsers(FirebaseService.getUsers());
     showToast(`User ${userName} deleted.`);
   };
 
   const handleToggleUserStatus = (userId: string) => {
-    const updated = InsForgeService.toggleUserStatus(userId);
+    const updated = FirebaseService.toggleUserStatus(userId);
     if (updated) {
-      setUsers(InsForgeService.getUsers());
+      setUsers(FirebaseService.getUsers());
       showToast(`User status set to ${updated.status}`);
     }
   };
 
   const handleResetUsers = () => {
-    const reset = InsForgeService.resetUsers();
+    const reset = FirebaseService.resetUsers();
     setUsers(reset);
     showToast('User directory reset to default roster.');
   };
@@ -405,15 +395,15 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
       entryType: progFormData.entryType || 'UTME / Direct Entry',
     };
 
-    InsForgeService.saveProgramme(newProg);
-    setProgrammes(InsForgeService.getProgrammes());
+    FirebaseService.saveProgramme(newProg);
+    setProgrammes(FirebaseService.getProgrammes());
     setProgModalOpen(false);
     showToast('New academic programme added to public catalogue!');
   };
 
   const handleDeleteProgramme = (id: string, name: string) => {
-    InsForgeService.deleteProgramme(id);
-    setProgrammes(InsForgeService.getProgrammes());
+    FirebaseService.deleteProgramme(id);
+    setProgrammes(FirebaseService.getProgrammes());
     showToast(`Programme "${name}" deleted.`);
   };
 
@@ -436,15 +426,15 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
       featured: !!newsFormData.featured,
     };
 
-    InsForgeService.saveNewsEvent(item);
-    setNewsEvents(InsForgeService.getNewsAndEvents());
+    FirebaseService.saveNewsEvent(item);
+    setNewsEvents(FirebaseService.getNewsAndEvents());
     setNewsModalOpen(false);
     showToast('New announcement published to News & Events page!');
   };
 
   const handleDeleteNews = (id: string) => {
-    InsForgeService.deleteNewsEvent(id);
-    setNewsEvents(InsForgeService.getNewsAndEvents());
+    FirebaseService.deleteNewsEvent(id);
+    setNewsEvents(FirebaseService.getNewsAndEvents());
     showToast('Announcement removed.');
   };
 
@@ -498,13 +488,13 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5">
-            {!InsForgeService.auth.isAuthenticated() && onOpenAuth && (
+            {!FirebaseService.auth.isCloudAuthenticated() && onOpenAuth && (
               <button
                 type="button"
                 onClick={onOpenAuth}
                 className="bg-white/10 hover:bg-white/20 text-white text-xs font-semibold px-3.5 py-2 rounded-lg transition-colors cursor-pointer"
               >
-                Admin Cloud Sign In
+                Switch Account
               </button>
             )}
             <button
@@ -512,10 +502,10 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
               onClick={handlePublishToCloud}
               disabled={publishingCloud}
               className="bg-emerald-600 hover:bg-emerald-500 disabled:opacity-60 text-white text-xs font-bold px-3.5 py-2 rounded-lg flex items-center gap-1.5 transition-colors cursor-pointer"
-              title="Sync all CMS settings, logo, WhatsApp number, and page content to InsForge PostgreSQL"
+              title="Sync all CMS settings, logo, WhatsApp number, and page content to Firebase Cloud Firestore"
             >
               <CloudUpload className="w-3.5 h-3.5" />
-              <span>{publishingCloud ? 'Syncing...' : 'Publish to Cloud'}</span>
+              <span>{publishingCloud ? 'Syncing...' : 'Publish to Firestore'}</span>
             </button>
             <button
               onClick={onBackToSite}
@@ -557,7 +547,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
 
           <div className="text-[11px] text-[#00A8B5] font-medium flex items-center gap-1.5">
             <span className="w-2 h-2 rounded-full bg-[#00A8B5] animate-pulse"></span>
-            CMS Engine Active · Changes Save Directly to Local Persistence
+            Firebase CMS Engine Active · Real-Time Cloud Firestore Sync
           </div>
         </div>
       </div>
@@ -1316,7 +1306,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                   onUpdate: (url: string) => {
                     const updated = { ...settings, logoUrl: url };
                     setSettings(updated);
-                    InsForgeService.updateSettings(updated);
+                    FirebaseService.updateSettings(updated);
                     onRefreshGlobalData();
                     showToast('Official College Logo & Browser Favicon updated across all pages!');
                   },
@@ -1549,7 +1539,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                       item.id === t.id ? { ...item, avatarUrl: url } : item
                     );
                     setTestimonials(updated);
-                    InsForgeService.updateTestimonial(t.id, { avatarUrl: url });
+                    FirebaseService.updateTestimonial(t.id, { avatarUrl: url });
                     onRefreshGlobalData();
                     showToast(`Avatar for ${t.name} updated!`);
                   },
@@ -1611,7 +1601,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                           </p>
                         </div>
 
-                        {/* Direct URL input + InsForge Storage File Upload */}
+                        {/* Direct URL input + Firebase File Upload */}
                         <div>
                           <div className="flex items-center justify-between mb-1">
                             <label className="block text-[11px] font-semibold text-slate-700">
@@ -1893,7 +1883,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                     onClick={() => {
                       const next = { ...settings, logoUrl: '', logoKey: '' };
                       setSettings(next);
-                      InsForgeService.updateSettings(next);
+                      FirebaseService.updateSettings(next);
                       onRefreshGlobalData();
                       showToast('Logo cleared — restored default vector crest & favicon.');
                     }}
@@ -1969,7 +1959,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
               <div>
                 <div className="flex flex-wrap items-center justify-between gap-2 mb-1.5">
                   <label className="block font-semibold text-slate-700 text-xs">
-                    Logo Image URL (Direct PNG, SVG, or JPEG Link — or Upload File to InsForge Storage)
+                    Logo Image URL (Direct PNG, SVG, or JPEG Link — or Upload Image File)
                   </label>
                   <label className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#00A8B5] hover:bg-[#00929e] text-white font-bold text-xs cursor-pointer shadow-2xs transition-colors">
                     <UploadCloud className="w-3.5 h-3.5" />
@@ -1994,7 +1984,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                               logoKey: uploadedKey,
                             };
                             setSettings(next);
-                            InsForgeService.updateSettings(next);
+                            FirebaseService.updateSettings(next);
                             onRefreshGlobalData();
                             showToast('Uploaded logo synced to Header, Footer & Browser Favicon!');
                           }
@@ -2018,7 +2008,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                       onClick={() => {
                         const next = { ...settings, logoUrl: '', logoKey: '' };
                         setSettings(next);
-                        InsForgeService.updateSettings(next);
+                        FirebaseService.updateSettings(next);
                         onRefreshGlobalData();
                       }}
                       className="px-3 py-2 bg-slate-200 hover:bg-slate-300 rounded-xl text-xs font-semibold text-slate-700 cursor-pointer"
@@ -2063,7 +2053,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                       onClick={() => {
                         const next = { ...settings, logoUrl: preset.url };
                         setSettings(next);
-                        InsForgeService.updateSettings(next);
+                        FirebaseService.updateSettings(next);
                         onRefreshGlobalData();
                         showToast(`Applied "${preset.label}" as College Logo & Browser Favicon!`);
                       }}

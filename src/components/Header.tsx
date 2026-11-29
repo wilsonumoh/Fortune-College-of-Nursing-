@@ -91,7 +91,8 @@ export const Header: React.FC<HeaderProps> = ({
   const [portalDropdownOpen, setPortalDropdownOpen] = useState(false);
 
   const isAuthenticatedUser =
-    currentUser.role !== 'public' && Boolean(currentUser.isCloudAuthenticated);
+    currentUser.role !== 'public' &&
+    Boolean(currentUser.isCloudAuthenticated || currentUser.isLocalAuthenticated);
 
   const canDirectlyAccessPortal = (role: Exclude<UserRole, 'public'>) =>
     isAuthenticatedUser && (currentUser.role === role || currentUser.role === 'admin');

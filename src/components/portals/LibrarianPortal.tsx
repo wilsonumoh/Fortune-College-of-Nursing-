@@ -12,14 +12,14 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { LibraryResource } from '../../types';
-import { InsForgeService } from '../../services/insforge';
+import { FirebaseService } from '../../services/firebaseService';
 
 interface LibrarianPortalProps {
   onBackToSite: () => void;
 }
 
 export const LibrarianPortal: React.FC<LibrarianPortalProps> = ({ onBackToSite }) => {
-  const [resources, setResources] = useState<LibraryResource[]>(InsForgeService.getLibraryResources());
+  const [resources, setResources] = useState<LibraryResource[]>(FirebaseService.getLibraryResources());
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<'catalogue' | 'loans' | 'databases'>('catalogue');
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -30,15 +30,15 @@ export const LibrarianPortal: React.FC<LibrarianPortalProps> = ({ onBackToSite }
   };
 
   const handleReturnBook = (id: string, title: string) => {
-    InsForgeService.returnBook(id);
-    setResources(InsForgeService.getLibraryResources());
+    FirebaseService.returnBook(id);
+    setResources(FirebaseService.getLibraryResources());
     triggerToast(`Returned copy of "${title}" back into circulation inventory.`);
   };
 
   const handleBorrowBook = (id: string, title: string) => {
-    const success = InsForgeService.borrowBook(id);
+    const success = FirebaseService.borrowBook(id);
     if (success) {
-      setResources(InsForgeService.getLibraryResources());
+      setResources(FirebaseService.getLibraryResources());
       triggerToast(`Issued copy of "${title}" to student card.`);
     } else {
       triggerToast(`Error: No copies of "${title}" available.`);

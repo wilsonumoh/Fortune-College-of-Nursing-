@@ -16,7 +16,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { ExamRecord, CourseRecord } from '../../types';
-import { InsForgeService } from '../../services/insforge';
+import { FirebaseService } from '../../services/firebaseService';
 
 interface FacultyPortalProps {
   onBackToSite: () => void;
@@ -24,7 +24,7 @@ interface FacultyPortalProps {
 
 export const FacultyPortal: React.FC<FacultyPortalProps> = ({ onBackToSite }) => {
   const [activeTab, setActiveTab] = useState<'courses' | 'grading' | 'attendance' | 'advisory'>('grading');
-  const [examRecords, setExamRecords] = useState<ExamRecord[]>(InsForgeService.getExamRecords());
+  const [examRecords, setExamRecords] = useState<ExamRecord[]>(FirebaseService.getExamRecords());
   const [selectedCourse, setSelectedCourse] = useState<string>('NUR 301');
   const [searchQuery, setSearchQuery] = useState('');
   const [saveToast, setSaveToast] = useState<string | null>(null);
@@ -84,7 +84,7 @@ export const FacultyPortal: React.FC<FacultyPortalProps> = ({ onBackToSite }) =>
 
   const handleSaveGrades = () => {
     examRecords.forEach((r) => {
-      InsForgeService.updateExamRecord(r.id, {
+      FirebaseService.updateExamRecord(r.id, {
         continuousAssessment: r.continuousAssessment,
         examScore: r.examScore,
         totalScore: r.totalScore,

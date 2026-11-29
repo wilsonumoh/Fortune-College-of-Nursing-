@@ -10,7 +10,6 @@ import {
   ShieldCheck,
   Award,
 } from 'lucide-react';
-import { InsForgeService } from '../../services/insforge';
 
 interface ParentPortalProps {
   onBackToSite: () => void;

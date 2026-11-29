@@ -1,11 +1,11 @@
 import React, { useState } from 'react';
 import { MessageSquare, X, Send, Sparkles, ExternalLink, Clock, ShieldCheck, HeartPulse } from 'lucide-react';
-import { InsForgeService } from '../services/insforge';
+import { FirebaseService } from '../services/firebaseService';
 
 export const FloatingWhatsApp: React.FC = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [message, setMessage] = useState('');
-  const settings = InsForgeService.getSettings();
+  const settings = FirebaseService.getSettings();
 
   // Clean phone number for wa.me format (e.g. "+234 803 459 3220" -> "2348034593220")
   const rawPhone = settings.whatsappNumber || settings.phone || '+234 803 459 3220';

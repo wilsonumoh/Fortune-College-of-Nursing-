@@ -11,14 +11,14 @@ import {
   Building,
 } from 'lucide-react';
 import { LibraryResource } from '../../types';
-import { InsForgeService } from '../../services/insforge';
+import { FirebaseService } from '../../services/firebaseService';
 
 interface LibraryPageProps {
   onOpenPortal: (portalType: string) => void;
 }
 
 export const LibraryPage: React.FC<LibraryPageProps> = ({ onOpenPortal }) => {
-  const [resources, setResources] = useState<LibraryResource[]>(InsForgeService.getLibraryResources());
+  const [resources, setResources] = useState<LibraryResource[]>(FirebaseService.getLibraryResources());
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCat, setSelectedCat] = useState('All');
   const [borrowMessage, setBorrowMessage] = useState<string | null>(null);
@@ -35,9 +35,9 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onOpenPortal }) => {
   });
 
   const handleBorrow = (id: string, title: string) => {
-    const success = InsForgeService.borrowBook(id);
+    const success = FirebaseService.borrowBook(id);
     if (success) {
-      setResources(InsForgeService.getLibraryResources());
+      setResources(FirebaseService.getLibraryResources());
       setBorrowMessage(`Successfully checked out: "${title}". Pick up at circulation desk.`);
     } else {
       setBorrowMessage(`Sorry, all copies of "${title}" are currently on loan.`);

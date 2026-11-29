@@ -11,7 +11,7 @@ import {
   Compass,
 } from 'lucide-react';
 import { MetricStat } from '../types';
-import { InsForgeService } from '../services/insforge';
+import { FirebaseService } from '../services/firebaseService';
 
 interface WhyChooseFortuneProps {
   metrics: MetricStat[];
@@ -22,7 +22,7 @@ export const WhyChooseFortune: React.FC<WhyChooseFortuneProps> = ({
   metrics,
   onOpenCampusTour,
 }) => {
-  const siteImages = InsForgeService.getSiteImages();
+  const siteImages = FirebaseService.getSiteImages();
   const benefits = [
     'Distinguished doctoral & master-prepared nursing faculty',
     'Certified clinical preceptors with active hospital bedside practice',

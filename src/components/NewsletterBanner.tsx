@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { Mail, ArrowRight, CheckCircle2, ShieldCheck } from 'lucide-react';
-import { InsForgeService } from '../services/insforge';
+import { FirebaseService } from '../services/firebaseService';
 
 export const NewsletterBanner: React.FC = () => {
   const [email, setEmail] = useState('');
@@ -13,7 +13,7 @@ export const NewsletterBanner: React.FC = () => {
 
     setStatus('submitting');
     setTimeout(() => {
-      const res = InsForgeService.subscribeNewsletter(email);
+      const res = FirebaseService.subscribeNewsletter(email);
       setStatus('success');
       setMessage(res.message);
       setEmail('');

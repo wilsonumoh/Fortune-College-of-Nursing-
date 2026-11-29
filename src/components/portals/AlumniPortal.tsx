@@ -12,14 +12,14 @@ import {
   Sparkles,
 } from 'lucide-react';
 import { AlumniProfile } from '../../types';
-import { InsForgeService } from '../../services/insforge';
+import { FirebaseService } from '../../services/firebaseService';
 
 interface AlumniPortalProps {
   onBackToSite: () => void;
 }
 
 export const AlumniPortal: React.FC<AlumniPortalProps> = ({ onBackToSite }) => {
-  const [alumni, setAlumni] = useState<AlumniProfile[]>(InsForgeService.getAlumni());
+  const [alumni, setAlumni] = useState<AlumniProfile[]>(FirebaseService.getAlumni());
   const [searchQuery, setSearchQuery] = useState('');
   const [activeTab, setActiveTab] = useState<'directory' | 'transcripts' | 'mentorship'>('directory');
   const [toastMessage, setToastMessage] = useState<string | null>(null);

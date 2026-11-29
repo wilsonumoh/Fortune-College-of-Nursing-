@@ -28,6 +28,7 @@ export interface User {
   status?: 'Active' | 'Suspended' | 'Pending';
   joinedDate?: string;
   isCloudAuthenticated?: boolean;
+  isLocalAuthenticated?: boolean;
 }
 
 export interface InstitutionSettings {

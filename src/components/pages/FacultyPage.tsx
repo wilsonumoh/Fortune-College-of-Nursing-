@@ -10,11 +10,11 @@ import {
   Award,
 } from 'lucide-react';
 import { FacultyMember, DepartmentInfo } from '../../types';
-import { InsForgeService } from '../../services/insforge';
+import { FirebaseService } from '../../services/firebaseService';
 
 export const FacultyPage: React.FC = () => {
-  const [departments] = useState<DepartmentInfo[]>(InsForgeService.getDepartments());
-  const [faculty] = useState<FacultyMember[]>(InsForgeService.getFaculty());
+  const [departments] = useState<DepartmentInfo[]>(FirebaseService.getDepartments());
+  const [faculty] = useState<FacultyMember[]>(FirebaseService.getFaculty());
   const [selectedDept, setSelectedDept] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
 

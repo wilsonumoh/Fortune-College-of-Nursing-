@@ -13,7 +13,8 @@ import {
   Building2,
   UserPlus,
 } from 'lucide-react';
-import { InsForgeService } from '../services/insforge';
+import { FirebaseService } from '../services/firebaseService';
+import { BOOTSTRAP_ADMIN_EMAIL } from '../lib/firebase';
 import { User, UserRole } from '../types';
 
 interface AuthModalProps {
@@ -24,7 +25,7 @@ interface AuthModalProps {
   currentUser?: User;
 }
 
-type AuthTab = 'signin' | 'signup' | 'otp' | 'verify-email' | 'verify-otp';
+type AuthTab = 'signin' | 'signup' | 'reset-password' | 'verify-email';
 
 export const SELF_SIGNUP_ROLES: UserRole[] = ['applicant', 'student', 'parent', 'alumni'];
 
@@ -116,91 +117,78 @@ const TEST_ACCOUNTS: Array<{
   label: string;
   name: string;
   email: string;
-  password: string;
 }> = [
   {
     role: 'admin',
     label: 'Provost & Central CMS',
-    name: 'Prof. Arthur Vance',
-    email: 'admin@fortunecollege.edu.ng',
-    password: 'Fortune@2026',
+    name: 'Administrator (Google SSO)',
+    email: BOOTSTRAP_ADMIN_EMAIL,
   },
   {
     role: 'admissions_officer',
     label: 'Admissions Officer',
     name: 'Mrs. Beatrice Lawson',
     email: 'admissions@fortunecollege.edu.ng',
-    password: 'Fortune@2026',
   },
   {
     role: 'examination_officer',
     label: 'Examination Officer',
     name: 'Dr. Kingsley Obi',
     email: 'exams@fortunecollege.edu.ng',
-    password: 'Fortune@2026',
   },
   {
     role: 'finance_officer',
     label: 'Bursar / Finance',
     name: 'Mr. Rowland Mensah',
     email: 'bursar@fortunecollege.edu.ng',
-    password: 'Fortune@2026',
   },
   {
     role: 'librarian',
     label: 'Medical Librarian',
     name: 'Mrs. Deborah Adeyemi',
     email: 'librarian@fortunecollege.edu.ng',
-    password: 'Fortune@2026',
   },
   {
     role: 'student_affairs',
     label: 'Student Affairs',
     name: 'Dr. Tunde Bakare',
     email: 'affairs@fortunecollege.edu.ng',
-    password: 'Fortune@2026',
   },
   {
     role: 'lecturer',
     label: 'Faculty / Lecturer',
     name: 'Dr. Samuel Thorne',
     email: 'lecturer@fortunecollege.edu.ng',
-    password: 'Fortune@2026',
   },
   {
     role: 'clinical_instructor',
     label: 'Clinical Instructor',
     name: 'Dr. Linda Morris',
     email: 'clinical@fortunecollege.edu.ng',
-    password: 'Fortune@2026',
   },
   {
     role: 'student',
     label: 'Nursing Student',
     name: 'Sarah Jenkins',
     email: 'student@fortunecollege.edu.ng',
-    password: 'Fortune@2026',
   },
   {
     role: 'applicant',
     label: 'Admission Applicant',
     name: 'David Adebayo',
     email: 'applicant@fortunecollege.edu.ng',
-    password: 'Fortune@2026',
   },
   {
     role: 'parent',
     label: 'Parent / Guardian',
     name: 'Chief & Mrs. Jenkins',
     email: 'parent@fortunecollege.edu.ng',
-    password: 'Fortune@2026',
   },
   {
     role: 'alumni',
     label: 'Alumni Member',
     name: 'Nurse Chinelo Okafor',
     email: 'alumni@fortunecollege.edu.ng',
-    password: 'Fortune@2026',
   },
 ];
 
@@ -216,11 +204,10 @@ export const AuthModal: React.FC<AuthModalProps> = ({
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [role, setRole] = useState<UserRole>('applicant');
-  const [code, setCode] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [infoMessage, setInfoMessage] = useState<string | null>(null);
-  const [showAllTestAccounts, setShowAllTestAccounts] = useState(false);
+  const [showRoleDirectory, setShowRoleDirectory] = useState(false);
 
   const activePortalMeta =
     targetRole && targetRole !== 'public' ? PORTAL_ROLE_DETAILS[targetRole] : null;
@@ -231,7 +218,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setInfoMessage(null);
     setMode('signin');
     setPassword('');
-    setCode('');
 
     if (targetRole && SELF_SIGNUP_ROLES.includes(targetRole)) {
       setRole(targetRole);
@@ -239,7 +225,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       setRole('applicant');
     }
 
-    setShowAllTestAccounts(!targetRole || targetRole === 'public');
+    setShowRoleDirectory(false);
   }, [isOpen, targetRole]);
 
   if (!isOpen) return null;
@@ -249,18 +235,37 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     setInfoMessage(null);
   };
 
-  const signInCredentials = async (targetEmail: string, targetPassword: string) => {
+  const handleGoogleSignIn = async () => {
     resetFeedback();
     setLoading(true);
-    const res = await InsForgeService.auth.signInWithPassword({
-      email: targetEmail.trim(),
-      password: targetPassword,
+    const preferred = targetRole && SELF_SIGNUP_ROLES.includes(targetRole) ? targetRole : role;
+    const res = await FirebaseService.auth.signInWithGoogle(preferred);
+    setLoading(false);
+
+    if (res.error || !res.user) {
+      setError(res.error || 'Google Sign-In did not complete.');
+      return;
+    }
+
+    onAuthenticated(res.user);
+    onClose();
+  };
+
+  const handlePasswordSignIn = async (e: React.FormEvent) => {
+    e.preventDefault();
+    resetFeedback();
+    setLoading(true);
+    const res = await FirebaseService.auth.signInWithPassword({
+      email: email.trim(),
+      password,
     });
     setLoading(false);
 
     if (res.needsVerification) {
       setMode('verify-email');
-      setInfoMessage('Please enter the 6-digit verification code sent to your email address.');
+      setInfoMessage(
+        'Your Firebase account exists, but your email address is not verified yet. Check your inbox for the verification link and click Confirm below.'
+      );
       return;
     }
 
@@ -273,11 +278,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     onClose();
   };
 
-  const handlePasswordSignIn = async (e: React.FormEvent) => {
-    e.preventDefault();
-    await signInCredentials(email, password);
-  };
-
   const handleSignUp = async (e: React.FormEvent) => {
     e.preventDefault();
     resetFeedback();
@@ -287,7 +287,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
 
     setLoading(true);
-    const res = await InsForgeService.auth.signUp({
+    const res = await FirebaseService.auth.signUp({
       name: name.trim() || email.split('@')[0],
       email: email.trim(),
       password,
@@ -302,7 +302,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
 
     if (res.requireEmailVerification) {
       setMode('verify-email');
-      setInfoMessage('We sent a 6-digit verification code to your email. Enter it below to activate your account.');
+      setInfoMessage(
+        'Verification email sent via Firebase Authentication. Open the verification link in your inbox, then click "Confirm Verification & Continue".'
+      );
       return;
     }
 
@@ -312,20 +314,17 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     }
   };
 
-  const handleVerifyEmailCode = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const handleConfirmVerification = async () => {
     resetFeedback();
     setLoading(true);
-    const res = await InsForgeService.auth.verifyEmail({
-      email: email.trim(),
-      otp: code.trim(),
+    const res = await FirebaseService.auth.verifyEmail({
       name: name.trim() || undefined,
       role,
     });
     setLoading(false);
 
     if (res.error || !res.user) {
-      setError(res.error || 'Verification failed. Please check the 6-digit code.');
+      setError(res.error || 'Email is not verified yet.');
       return;
     }
 
@@ -333,60 +332,29 @@ export const AuthModal: React.FC<AuthModalProps> = ({
     onClose();
   };
 
-  const handleResendCode = async () => {
+  const handleResendVerification = async () => {
     resetFeedback();
     setLoading(true);
-    const res = await InsForgeService.auth.resendVerificationEmail(email.trim());
+    const res = await FirebaseService.auth.resendVerificationEmail();
     setLoading(false);
     if (res.error) {
       setError(res.error);
     } else {
-      setInfoMessage('A fresh 6-digit verification code has been sent to your inbox.');
+      setInfoMessage('A fresh verification link has been dispatched to your inbox.');
     }
   };
 
-  const handleRequestOtp = async (e: React.FormEvent) => {
+  const handleResetPassword = async (e: React.FormEvent) => {
     e.preventDefault();
     resetFeedback();
     setLoading(true);
-    const res = await InsForgeService.auth.signInWithOtp(email.trim());
+    const res = await FirebaseService.auth.sendPasswordReset(email);
     setLoading(false);
     if (res.error) {
       setError(res.error);
       return;
     }
-    setMode('verify-otp');
-    setInfoMessage('Check your email for a 6-digit one-time sign-in code (valid for 5 minutes).');
-  };
-
-  const handleVerifyOtp = async (e: React.FormEvent) => {
-    e.preventDefault();
-    resetFeedback();
-    setLoading(true);
-    const res = await InsForgeService.auth.verifyOtp({
-      email: email.trim(),
-      otp: code.trim(),
-      name: name.trim() || undefined,
-    });
-    setLoading(false);
-
-    if (res.error || !res.user) {
-      setError(res.error || 'Invalid or expired one-time code.');
-      return;
-    }
-
-    onAuthenticated(res.user);
-    onClose();
-  };
-
-  const handleOAuth = async (provider: 'google' | 'github') => {
-    resetFeedback();
-    setLoading(true);
-    const res = await InsForgeService.auth.signInWithOAuth(provider);
-    if (res.error) {
-      setLoading(false);
-      setError(res.error);
-    }
+    setInfoMessage('Password reset instructions have been sent to your email address.');
   };
 
   const targetedTestAccount =
@@ -394,15 +362,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
       ? TEST_ACCOUNTS.find((acct) => acct.role === targetRole) || null
       : null;
 
-  const isSwitchingFromDifferentRole =
-    Boolean(
-      currentUser &&
-        currentUser.role !== 'public' &&
-        currentUser.isCloudAuthenticated &&
-        targetRole &&
-        targetRole !== 'public' &&
-        currentUser.role !== targetRole
-    );
+  const isSwitchingFromDifferentRole = Boolean(
+    currentUser &&
+      currentUser.role !== 'public' &&
+      currentUser.isCloudAuthenticated &&
+      targetRole &&
+      targetRole !== 'public' &&
+      currentUser.role !== targetRole
+  );
 
   return (
     <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
@@ -415,7 +382,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <span>
                 {activePortalMeta
                   ? `${activePortalMeta.roleLabel} Access`
-                  : 'Fortune College Identity Portal'}
+                  : 'Fortune College Firebase Identity'}
               </span>
             </div>
             <h3 className="font-bold text-lg mt-0.5 leading-snug">
@@ -425,9 +392,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 <>
                   {mode === 'signin' && 'Sign In to Institutional Account'}
                   {mode === 'signup' && 'Create Institutional Account'}
-                  {mode === 'otp' && 'Passwordless Email Code'}
+                  {mode === 'reset-password' && 'Reset Account Password'}
                   {mode === 'verify-email' && 'Verify Your Email Address'}
-                  {mode === 'verify-otp' && 'Enter One-Time Sign-In Code'}
                 </>
               )}
             </h3>
@@ -447,7 +413,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
         </div>
 
         {/* Mode Switch Tabs */}
-        {(mode === 'signin' || mode === 'signup' || mode === 'otp') && (
+        {(mode === 'signin' || mode === 'signup' || mode === 'reset-password') && (
           <div className="grid grid-cols-3 bg-slate-50 border-b border-[#E5EAF0] text-xs font-bold shrink-0">
             <button
               type="button"
@@ -481,15 +447,15 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               type="button"
               onClick={() => {
                 resetFeedback();
-                setMode('otp');
+                setMode('reset-password');
               }}
               className={`py-3 border-b-2 transition-colors cursor-pointer ${
-                mode === 'otp'
+                mode === 'reset-password'
                   ? 'border-[#00A8B5] text-[#0A2540] bg-white'
                   : 'border-transparent text-slate-500 hover:text-slate-800'
               }`}
             >
-              Email Code
+              Reset Password
             </button>
           </div>
         )}
@@ -512,15 +478,16 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               <div className="leading-relaxed">
                 {activePortalMeta.allowsSelfSignup ? (
                   <span>
-                    <strong>{activePortalMeta.roleLabel} Access:</strong> Sign in with your existing
-                    credentials or switch to <strong>Sign Up</strong> to create a new{' '}
-                    {activePortalMeta.roleLabel.toLowerCase()} account.
+                    <strong>{activePortalMeta.roleLabel} Access:</strong> Continue with Google or
+                    sign in / sign up with your email credentials.
                   </span>
                 ) : (
                   <span>
-                    <strong>Official Staff &amp; Governance Portal:</strong> {activePortalMeta.roleLabel}{' '}
-                    accounts are issued by the Office of the Provost. Sign in with your assigned{' '}
-                    <code className="font-mono text-[#0A2540]">@fortunecollege.edu.ng</code> credentials.
+                    <strong>Staff &amp; Executive Governance Portal:</strong> Sign in with Google as{' '}
+                    <code className="font-mono font-bold text-[#0A2540]">
+                      {BOOTSTRAP_ADMIN_EMAIL}
+                    </code>{' '}
+                    to unlock all 12 portals &amp; Central CMS, or sign in with your provisioned staff email.
                   </span>
                 )}
                 {isSwitchingFromDifferentRole && currentUser && (
@@ -544,6 +511,43 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             <div className="p-3 rounded-xl bg-teal-50 border border-teal-200 text-teal-800 flex items-start gap-2">
               <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5 text-[#00A8B5]" />
               <span>{infoMessage}</span>
+            </div>
+          )}
+
+          {/* Primary Google SSO Button */}
+          {(mode === 'signin' || mode === 'signup') && (
+            <div className="space-y-2">
+              <button
+                type="button"
+                disabled={loading}
+                onClick={() => void handleGoogleSignIn()}
+                className="w-full px-4 py-2.5 rounded-xl bg-[#0A2540] hover:bg-[#13365c] disabled:opacity-60 text-white font-bold flex items-center justify-center gap-2.5 shadow-xs transition-all cursor-pointer"
+              >
+                <svg className="w-4 h-4 shrink-0" viewBox="0 0 24 24" aria-hidden="true">
+                  <path
+                    fill="#EA4335"
+                    d="M12 5.04c1.64 0 3.12.56 4.28 1.66l3.2-3.2C17.52 1.68 14.96.6 12 .6 7.36.6 3.36 3.28 1.44 7.16l3.72 2.88C6.04 7.16 8.76 5.04 12 5.04z"
+                  />
+                  <path
+                    fill="#4285F4"
+                    d="M23.4 12.28c0-.84-.08-1.64-.2-2.4H12v4.56h6.44c-.28 1.48-1.12 2.72-2.4 3.56l3.72 2.88c2.16-2 3.64-4.96 3.64-8.6z"
+                  />
+                  <path
+                    fill="#FBBC05"
+                    d="M5.16 14.04A6.9 6.9 0 0 1 4.8 12c0-.72.12-1.4.36-2.04L1.44 7.08A11.35 11.35 0 0 0 .6 12c0 1.84.44 3.56 1.24 5.08l3.32-3.04z"
+                  />
+                  <path
+                    fill="#34A853"
+                    d="M12 23.4c3.24 0 5.96-1.08 7.96-2.92l-3.72-2.88c-1.08.72-2.44 1.16-4.24 1.16-3.24 0-5.96-2.16-6.92-5.08l-3.72 2.88C3.28 20.68 7.32 23.4 12 23.4z"
+                  />
+                </svg>
+                <span>{loading ? 'Connecting to Google...' : 'Continue with Google'}</span>
+              </button>
+              <div className="flex items-center gap-3 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+                <span className="flex-1 h-px bg-slate-200" />
+                <span>or with email &amp; password</span>
+                <span className="flex-1 h-px bg-slate-200" />
+              </div>
             </div>
           )}
 
@@ -588,7 +592,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 >
                   <span>
                     {loading
-                      ? 'Authenticating...'
+                      ? 'Signing In...'
                       : activePortalMeta
                       ? `Sign In to ${activePortalMeta.portalTitle}`
                       : 'Sign In to Dashboard'}
@@ -621,134 +625,49 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </div>
               )}
 
-              {/* Quick-Select Test Accounts Directory */}
+              {/* Firebase Role & Email Directory Helper */}
               <div className="rounded-xl border border-slate-200 bg-slate-50/80 overflow-hidden">
                 <div className="px-3.5 py-2.5 flex items-center justify-between gap-2">
                   <div>
                     <span className="font-bold text-[#0A2540] block">
-                      {targetedTestAccount
-                        ? `Test Credentials for ${targetedTestAccount.label}`
-                        : 'Test Accounts Directory (All 12 Roles)'}
+                      Firebase Roles &amp; Institutional Directory
                     </span>
                     <span className="text-[11px] text-slate-500">
-                      Password: <code className="font-mono font-semibold text-[#0A2540]">Fortune@2026</code>
+                      Google Admin:{' '}
+                      <code className="font-mono font-semibold text-[#0A2540]">
+                        {BOOTSTRAP_ADMIN_EMAIL}
+                      </code>
                     </span>
                   </div>
                   <button
                     type="button"
-                    onClick={() => setShowAllTestAccounts(!showAllTestAccounts)}
+                    onClick={() => setShowRoleDirectory(!showRoleDirectory)}
                     className="text-[11px] font-semibold text-[#00A8B5] hover:underline cursor-pointer shrink-0"
                   >
-                    {showAllTestAccounts
-                      ? targetedTestAccount
-                        ? 'Show Only Selected'
-                        : 'Hide List'
-                      : 'All 12 Roles'}
+                    {showRoleDirectory ? 'Hide Roles' : 'View All 12 Roles'}
                   </button>
                 </div>
 
-                {/* Targeted Portal Test Account Highlight */}
-                {targetedTestAccount && !showAllTestAccounts && (
-                  <div className="px-3 pb-3 pt-1 border-t border-slate-200/70">
-                    <div className="bg-white border border-[#00A8B5]/50 rounded-lg p-2.5 flex items-center justify-between gap-2 shadow-2xs">
+                {showRoleDirectory && (
+                  <div className="px-3 pb-3 pt-1.5 grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-48 overflow-y-auto border-t border-slate-200/70">
+                    {TEST_ACCOUNTS.map((acct) => (
                       <button
+                        key={acct.role}
                         type="button"
-                        disabled={loading}
                         onClick={() => {
                           resetFeedback();
-                          setEmail(targetedTestAccount.email);
-                          setPassword(targetedTestAccount.password);
+                          setEmail(acct.email);
                         }}
-                        className="text-left min-w-0 flex-1 cursor-pointer"
-                        title={`Autofill ${targetedTestAccount.email}`}
+                        className="bg-white border border-slate-200 hover:border-[#00A8B5] rounded-lg p-2 text-left transition-colors cursor-pointer"
                       >
-                        <span className="block font-bold text-[#0A2540] text-xs">
-                          {targetedTestAccount.name} · {targetedTestAccount.label}
+                        <span className="block font-bold text-[#0A2540] truncate text-[11px]">
+                          {acct.label}
                         </span>
-                        <span className="block text-[11px] font-mono text-slate-600 truncate">
-                          {targetedTestAccount.email}
+                        <span className="block text-[10px] font-mono text-slate-500 truncate">
+                          {acct.email}
                         </span>
                       </button>
-                      <div className="flex items-center gap-1.5 shrink-0">
-                        <button
-                          type="button"
-                          disabled={loading}
-                          onClick={() => {
-                            resetFeedback();
-                            setEmail(targetedTestAccount.email);
-                            setPassword(targetedTestAccount.password);
-                          }}
-                          className="px-2 py-1 rounded border border-slate-200 hover:border-[#00A8B5] text-slate-700 text-[10px] font-semibold transition-colors cursor-pointer"
-                        >
-                          Fill
-                        </button>
-                        <button
-                          type="button"
-                          disabled={loading}
-                          onClick={() => {
-                            setEmail(targetedTestAccount.email);
-                            setPassword(targetedTestAccount.password);
-                            void signInCredentials(
-                              targetedTestAccount.email,
-                              targetedTestAccount.password
-                            );
-                          }}
-                          className="px-2.5 py-1 rounded bg-[#0A2540] hover:bg-[#00A8B5] text-white text-[10px] font-bold transition-colors cursor-pointer"
-                        >
-                          Login
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                )}
-
-                {showAllTestAccounts && (
-                  <div className="px-3 pb-3 pt-1 grid grid-cols-1 sm:grid-cols-2 gap-1.5 max-h-52 overflow-y-auto border-t border-slate-200/70">
-                    {TEST_ACCOUNTS.map((acct) => {
-                      const isTarget = targetedTestAccount?.role === acct.role;
-                      return (
-                        <div
-                          key={acct.role}
-                          className={`bg-white border rounded-lg p-2 flex items-center justify-between gap-2 transition-colors ${
-                            isTarget
-                              ? 'border-[#00A8B5] ring-1 ring-[#00A8B5]/30'
-                              : 'border-slate-200 hover:border-[#00A8B5]'
-                          }`}
-                        >
-                          <button
-                            type="button"
-                            disabled={loading}
-                            onClick={() => {
-                              resetFeedback();
-                              setEmail(acct.email);
-                              setPassword(acct.password);
-                            }}
-                            className="text-left min-w-0 flex-1 cursor-pointer"
-                            title={`Autofill ${acct.email}`}
-                          >
-                            <span className="block font-bold text-[#0A2540] truncate text-[11px]">
-                              {acct.label}
-                            </span>
-                            <span className="block text-[10px] font-mono text-slate-500 truncate">
-                              {acct.email}
-                            </span>
-                          </button>
-                          <button
-                            type="button"
-                            disabled={loading}
-                            onClick={() => {
-                              setEmail(acct.email);
-                              setPassword(acct.password);
-                              void signInCredentials(acct.email, acct.password);
-                            }}
-                            className="shrink-0 px-2 py-1 rounded bg-[#0A2540] hover:bg-[#00A8B5] text-white text-[10px] font-bold transition-colors cursor-pointer"
-                            title={`Sign in directly as ${acct.label}`}
-                          >
-                            Login
-                          </button>
-                        </div>
-                      );
-                    })}
+                    ))}
                   </div>
                 )}
               </div>
@@ -765,9 +684,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   </div>
                   <p className="text-[11px] leading-relaxed">
                     Faculty, clinical preceptor, bursary, library, and governance roles cannot be
-                    self-assigned during public registration. If you already hold institutional
-                    credentials, switch to <strong>Login</strong>; otherwise you may register below
-                    as an Applicant, Nursing Student, Parent/Guardian, or Alumni member.
+                    self-assigned during public registration. Sign in with Google as{' '}
+                    <code className="font-mono font-semibold">{BOOTSTRAP_ADMIN_EMAIL}</code> for full
+                    access, or register below as an Applicant, Student, Parent, or Alumni member.
                   </p>
                 </div>
               )}
@@ -842,7 +761,8 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                     {loading
                       ? 'Creating Account...'
                       : `Sign Up & Open ${
-                          PORTAL_ROLE_DETAILS[role as Exclude<UserRole, 'public'>]?.roleLabel || 'Portal'
+                          PORTAL_ROLE_DETAILS[role as Exclude<UserRole, 'public'>]?.roleLabel ||
+                          'Portal'
                         } Dashboard`}
                   </span>
                   <ArrowRight className="w-4 h-4" />
@@ -851,9 +771,9 @@ export const AuthModal: React.FC<AuthModalProps> = ({
             </>
           )}
 
-          {/* PASSWORDLESS OTP REQUEST */}
-          {mode === 'otp' && (
-            <form onSubmit={handleRequestOtp} className="space-y-3.5">
+          {/* PASSWORD RESET REQUEST */}
+          {mode === 'reset-password' && (
+            <form onSubmit={handleResetPassword} className="space-y-3.5">
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">Email Address</label>
                 <div className="relative">
@@ -875,46 +795,37 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 className="w-full bg-[#0A2540] hover:bg-[#13365c] disabled:opacity-60 text-white font-bold py-2.5 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer"
               >
                 <KeyRound className="w-4 h-4 text-[#00A8B5]" />
-                <span>{loading ? 'Sending Code...' : 'Send 6-Digit Sign-In Code'}</span>
+                <span>{loading ? 'Sending Reset Link...' : 'Send Password Reset Email'}</span>
               </button>
             </form>
           )}
 
-          {/* VERIFY EMAIL (6-digit code) */}
+          {/* VERIFY EMAIL LINK */}
           {mode === 'verify-email' && (
-            <form onSubmit={handleVerifyEmailCode} className="space-y-3.5">
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">
-                  6-Digit Verification Code for {email}
-                </label>
-                <input
-                  type="text"
-                  required
-                  maxLength={6}
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  placeholder="123456"
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-center font-mono text-base tracking-widest font-bold focus:outline-hidden focus:border-[#00A8B5]"
-                />
+            <div className="space-y-3.5">
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 leading-relaxed">
+                A verification email was sent to <strong>{email}</strong>. Open the link in your
+                email inbox to activate your account, then confirm below.
               </div>
 
               <button
-                type="submit"
+                type="button"
+                onClick={() => void handleConfirmVerification()}
                 disabled={loading}
                 className="w-full bg-[#00A8B5] hover:bg-[#00929e] disabled:opacity-60 text-white font-bold py-2.5 rounded-xl cursor-pointer"
               >
-                {loading ? 'Verifying...' : 'Verify Email & Open Dashboard'}
+                {loading ? 'Checking Verification...' : 'Confirm Verification & Continue'}
               </button>
 
               <div className="flex items-center justify-between pt-1">
                 <button
                   type="button"
-                  onClick={handleResendCode}
+                  onClick={() => void handleResendVerification()}
                   disabled={loading}
                   className="text-[#00A8B5] hover:underline font-semibold flex items-center gap-1 cursor-pointer"
                 >
                   <RefreshCw className="w-3 h-3" />
-                  <span>Resend Code</span>
+                  <span>Resend Verification Email</span>
                 </button>
                 <button
                   type="button"
@@ -925,72 +836,6 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   className="text-slate-500 hover:text-slate-800 cursor-pointer"
                 >
                   Back to Login
-                </button>
-              </div>
-            </form>
-          )}
-
-          {/* VERIFY PASSWORDLESS OTP */}
-          {mode === 'verify-otp' && (
-            <form onSubmit={handleVerifyOtp} className="space-y-3.5">
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">
-                  One-Time Code sent to {email}
-                </label>
-                <input
-                  type="text"
-                  required
-                  maxLength={6}
-                  value={code}
-                  onChange={(e) => setCode(e.target.value)}
-                  placeholder="123456"
-                  className="w-full px-3 py-2.5 rounded-xl border border-slate-200 text-center font-mono text-base tracking-widest font-bold focus:outline-hidden focus:border-[#00A8B5]"
-                />
-              </div>
-
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full bg-[#00A8B5] hover:bg-[#00929e] disabled:opacity-60 text-white font-bold py-2.5 rounded-xl cursor-pointer"
-              >
-                {loading ? 'Signing In...' : 'Verify Code & Open Dashboard'}
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  resetFeedback();
-                  setMode('otp');
-                }}
-                className="w-full text-center text-slate-500 hover:text-slate-800 cursor-pointer"
-              >
-                Use a different email
-              </button>
-            </form>
-          )}
-
-          {/* OAuth Providers (Google & GitHub) */}
-          {(mode === 'signin' || mode === 'signup') && (
-            <div className="pt-3 border-t border-slate-100 space-y-2.5">
-              <div className="text-[10px] font-bold uppercase tracking-wider text-slate-400 text-center">
-                Or continue with Single Sign-On
-              </div>
-              <div className="grid grid-cols-2 gap-2.5">
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={() => handleOAuth('google')}
-                  className="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 font-semibold text-slate-700 flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                >
-                  <span>Google</span>
-                </button>
-                <button
-                  type="button"
-                  disabled={loading}
-                  onClick={() => handleOAuth('github')}
-                  className="px-3 py-2 rounded-xl border border-slate-200 hover:bg-slate-50 font-semibold text-slate-700 flex items-center justify-center gap-2 transition-colors cursor-pointer"
-                >
-                  <span>GitHub</span>
                 </button>
               </div>
             </div>

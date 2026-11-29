@@ -14,7 +14,7 @@ import {
   User,
 } from 'lucide-react';
 import { ClinicalLogbookEntry, ClinicalCompetency, CourseRecord } from '../../types';
-import { InsForgeService } from '../../services/insforge';
+import { FirebaseService } from '../../services/firebaseService';
 
 interface StudentPortalProps {
   onBackToSite: () => void;
@@ -24,12 +24,12 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({ onBackToSite }) =>
   const [activeTab, setActiveTab] = useState<'overview' | 'logbook' | 'competencies' | 'courses'>('overview');
   
   const [logbookEntries, setLogbookEntries] = useState<ClinicalLogbookEntry[]>(
-    InsForgeService.getLogbookEntries()
+    FirebaseService.getLogbookEntries()
   );
   const [competencies, setCompetencies] = useState<ClinicalCompetency[]>(
-    InsForgeService.getCompetencies()
+    FirebaseService.getCompetencies()
   );
-  const courses: CourseRecord[] = InsForgeService.getStudentCourses();
+  const courses: CourseRecord[] = FirebaseService.getStudentCourses();
 
   // New Log Entry Modal
   const [showLogModal, setShowLogModal] = useState(false);
@@ -48,7 +48,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({ onBackToSite }) =>
     e.preventDefault();
     if (!newLog.procedurePerformed || !newLog.reflections) return;
 
-    const added = InsForgeService.addLogbookEntry({
+    const added = FirebaseService.addLogbookEntry({
       studentId: 'STU-2024-001',
       studentName: 'Sarah Jenkins',
       clinicalSite: newLog.clinicalSite,
@@ -61,7 +61,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({ onBackToSite }) =>
       supervisorName: newLog.supervisorName,
     });
 
-    setLogbookEntries(InsForgeService.getLogbookEntries());
+    setLogbookEntries(FirebaseService.getLogbookEntries());
     setShowLogModal(false);
     setNewLog({
       clinicalSite: 'Metropolitan General Hospital',

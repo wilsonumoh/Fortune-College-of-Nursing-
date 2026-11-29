@@ -14,7 +14,7 @@ import {
   Sparkles,
 } from 'lucide-react';
 
-import { InsForgeService } from '../../services/insforge';
+import { FirebaseService } from '../../services/firebaseService';
 
 interface ClinicalTrainingPageProps {
   onOpenApply: () => void;
@@ -25,7 +25,7 @@ export const ClinicalTrainingPage: React.FC<ClinicalTrainingPageProps> = ({
   onOpenApply,
   onOpenInstructorPortal,
 }) => {
-  const siteImages = InsForgeService.getSiteImages();
+  const siteImages = FirebaseService.getSiteImages();
 
   const simulationLabs = [
     {

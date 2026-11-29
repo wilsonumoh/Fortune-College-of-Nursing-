@@ -1,22 +1,9 @@
 # AGENTS.md
 
-<!-- INSFORGE:START -->
-## InsForge backend
+## Firebase Backend
 
-This project uses [InsForge](https://insforge.dev): an all-in-one, open-source Postgres-based backend (BaaS) that gives this app a database, authentication, file storage, edge functions, realtime, an AI model gateway, and payments through one platform.
+This project uses **Firebase** (Cloud Firestore & Firebase Authentication) configured via `/firebase-applet-config.json` and secured by `/firestore.rules` and `/firebase-blueprint.json`.
 
-- **Project:** **FCON** (API base `https://s44ej9e6.us-east.insforge.app`)
-- **Skills:** these InsForge skills are installed for supported coding agents. Reach for them before implementing any InsForge feature instead of guessing the API:
-  - `insforge`: app code with the `@insforge/sdk` client (database CRUD, auth, storage, edge functions, realtime, AI, email, and Stripe payments).
-  - `insforge-cli`: backend and infrastructure via the `insforge` CLI (projects, SQL, migrations, RLS policies, storage buckets, functions, secrets, payment setup, schedules, deploys).
-  - `insforge-debug`: diagnosing failures (SDK/HTTP errors, RLS denials, auth and OAuth issues) and running security or performance audits.
-  - `insforge-integrations`: wiring external auth providers (Clerk, Auth0, WorkOS, Better Auth, etc.) for JWT-based RLS, or the OKX x402 payment facilitator.
-  - `find-skills`: discovering additional skills on demand.
-- **Credentials:** app code reads keys from `.env.local`; the CLI reads `.insforge/project.json`. Never hardcode or commit keys.
-
-Key patterns:
-
-- Database inserts take an array: `insert([{ ... }])`.
-- Reference users with `auth.users(id)`; use `auth.uid()` in RLS policies.
-- For storage uploads, persist both the returned `url` and `key`.
-<!-- INSFORGE:END -->
+- **Client Initialization:** `/src/lib/firebase.ts` initializes `app`, `db = getFirestore(app, firebaseConfig.firestoreDatabaseId)`, and `auth = getAuth(app)`.
+- **Service Layer:** `/src/services/firebaseService.ts` handles Firestore persistence, real-time synchronization, role-based access control, and authentication.
+- **Security Rules:** `/firestore.rules` enforces strict schema, ownership, and RBAC constraints, validated with `@firebase/eslint-plugin-security-rules`.

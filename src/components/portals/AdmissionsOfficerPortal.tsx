@@ -17,7 +17,7 @@ import {
   Award,
 } from 'lucide-react';
 import { AdmissionApplication, ProgrammeInquiry } from '../../types';
-import { InsForgeService } from '../../services/insforge';
+import { FirebaseService } from '../../services/firebaseService';
 
 interface AdmissionsOfficerPortalProps {
   onBackToSite: () => void;
@@ -25,8 +25,8 @@ interface AdmissionsOfficerPortalProps {
 
 export const AdmissionsOfficerPortal: React.FC<AdmissionsOfficerPortalProps> = ({ onBackToSite }) => {
   const [activeTab, setActiveTab] = useState<'applications' | 'inquiries' | 'interviews' | 'letters'>('applications');
-  const [applications, setApplications] = useState<AdmissionApplication[]>(InsForgeService.getApplications());
-  const [inquiries, setInquiries] = useState<ProgrammeInquiry[]>(InsForgeService.getInquiries());
+  const [applications, setApplications] = useState<AdmissionApplication[]>(FirebaseService.getApplications());
+  const [inquiries, setInquiries] = useState<ProgrammeInquiry[]>(FirebaseService.getInquiries());
   const [selectedApp, setSelectedApp] = useState<AdmissionApplication | null>(null);
   const [searchQuery, setSearchQuery] = useState('');
   const [statusFilter, setStatusFilter] = useState('All');
@@ -38,24 +38,24 @@ export const AdmissionsOfficerPortal: React.FC<AdmissionsOfficerPortalProps> = (
   };
 
   const handleUpdateStatus = (appId: string, newStatus: AdmissionApplication['status']) => {
-    InsForgeService.updateApplication(appId, { status: newStatus });
-    setApplications(InsForgeService.getApplications());
+    FirebaseService.updateApplication(appId, { status: newStatus });
+    setApplications(FirebaseService.getApplications());
     triggerToast(`Application ${appId} status updated to ${newStatus}`);
   };
 
   const handleScheduleInterview = (appId: string, date: string) => {
-    InsForgeService.updateApplication(appId, {
+    FirebaseService.updateApplication(appId, {
       status: 'Interview Scheduled',
       interviewDate: date,
       admissionRemarks: `Formal interview scheduled on ${date}. Panel assigned.`,
     });
-    setApplications(InsForgeService.getApplications());
+    setApplications(FirebaseService.getApplications());
     triggerToast(`Interview scheduled for candidate on ${date}`);
   };
 
   const handleInquiryStatus = (id: string, status: ProgrammeInquiry['status']) => {
-    InsForgeService.updateInquiry(id, { status });
-    setInquiries(InsForgeService.getInquiries());
+    FirebaseService.updateInquiry(id, { status });
+    setInquiries(FirebaseService.getInquiries());
     triggerToast(`Inquiry marked as ${status}`);
   };
 

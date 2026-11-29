@@ -12,14 +12,14 @@ import {
   ArrowRight,
 } from 'lucide-react';
 
-import { InsForgeService } from '../../services/insforge';
+import { FirebaseService } from '../../services/firebaseService';
 
 interface CampusLifePageProps {
   onOpenPortal: (portalType: string) => void;
 }
 
 export const CampusLifePage: React.FC<CampusLifePageProps> = ({ onOpenPortal }) => {
-  const siteImages = InsForgeService.getSiteImages();
+  const siteImages = FirebaseService.getSiteImages();
 
   const halls = [
     {

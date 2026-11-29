@@ -13,7 +13,7 @@ import {
   ShieldCheck,
 } from 'lucide-react';
 import { FinanceInvoice } from '../../types';
-import { InsForgeService } from '../../services/insforge';
+import { FirebaseService } from '../../services/firebaseService';
 
 interface FinancePortalProps {
   onBackToSite: () => void;
@@ -21,7 +21,7 @@ interface FinancePortalProps {
 
 export const FinancePortal: React.FC<FinancePortalProps> = ({ onBackToSite }) => {
   const [activeTab, setActiveTab] = useState<'invoices' | 'receipts' | 'reports'>('invoices');
-  const [invoices, setInvoices] = useState<FinanceInvoice[]>(InsForgeService.getInvoices());
+  const [invoices, setInvoices] = useState<FinanceInvoice[]>(FirebaseService.getInvoices());
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedInvoice, setSelectedInvoice] = useState<FinanceInvoice | null>(null);
   const [paymentAmount, setPaymentAmount] = useState<number>(0);
@@ -34,9 +34,9 @@ export const FinancePortal: React.FC<FinancePortalProps> = ({ onBackToSite }) =>
 
   const handlePay = (invoiceId: string, amount: number) => {
     if (amount <= 0) return;
-    const updated = InsForgeService.payInvoice(invoiceId, amount);
+    const updated = FirebaseService.payInvoice(invoiceId, amount);
     if (updated) {
-      setInvoices(InsForgeService.getInvoices());
+      setInvoices(FirebaseService.getInvoices());
       setSelectedInvoice(updated);
       triggerToast(`Payment of $${amount} recorded! Official receipt issued.`);
     }

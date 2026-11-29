@@ -14,7 +14,7 @@ import {
   ArrowRight,
 } from 'lucide-react';
 import { InstitutionSettings } from '../../types';
-import { InsForgeService } from '../../services/insforge';
+import { FirebaseService } from '../../services/firebaseService';
 
 interface AboutPageProps {
   settings: InstitutionSettings;
@@ -27,7 +27,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
   onOpenApply,
   onNavigatePage,
 }) => {
-  const siteImages = InsForgeService.getSiteImages();
+  const siteImages = FirebaseService.getSiteImages();
 
   const leadership = [
     {

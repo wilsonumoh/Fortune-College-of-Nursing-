@@ -11,7 +11,7 @@ import {
   HeartPulse,
 } from 'lucide-react';
 import { HeroConfig, Programme, ProgrammeInquiry } from '../types';
-import { InsForgeService } from '../services/insforge';
+import { FirebaseService } from '../services/firebaseService';
 
 interface HeroProps {
   heroConfig: HeroConfig;
@@ -54,7 +54,7 @@ export const Hero: React.FC<HeroProps> = ({
     setErrorMsg('');
 
     const prog = programmes.find((p) => p.id === formData.programmeId);
-    const newInquiry = InsForgeService.createInquiry({
+    const newInquiry = FirebaseService.createInquiry({
       fullName: formData.fullName,
       email: formData.email,
       phone: formData.phone,
