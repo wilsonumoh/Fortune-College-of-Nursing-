@@ -17,6 +17,7 @@ import {
 } from 'lucide-react';
 import { User, UserRole } from '../types';
 import { SELF_SIGNUP_ROLES } from './AuthModal';
+import { useSiteCards, findSiteCard } from '../lib/useSiteCards';
 
 interface PortalAccessProps {
   onSelectPortal: (portalType: string) => void;
@@ -156,7 +157,35 @@ export const PortalAccess: React.FC<PortalAccessProps> = ({ onSelectPortal, curr
     },
   ];
 
-  const filteredPortals = allPortals.filter(
+  const homeCards = useSiteCards('home');
+  const sectionHeader = findSiteCard(homeCards, 'home-portals-header', {
+    page: 'home',
+    section: 'section-header',
+    badge: 'Integrated Digital Campus Ecosystem',
+    title: 'Role-Based Institutional Portals',
+    content:
+      'Authenticate with your institutional credentials or register an account for your role to access dedicated campus dashboards.',
+  });
+
+  const allPortalsWithCms = allPortals.map((portal) => {
+    const cmsCard = findSiteCard(homeCards, `home-portal-${portal.id}`, {
+      page: 'home',
+      section: 'portal-cards',
+      badge: portal.badge,
+      title: portal.title,
+      subtitle: portal.authPolicy,
+      content: portal.desc,
+    });
+    return {
+      ...portal,
+      title: cmsCard.title || portal.title,
+      desc: cmsCard.content || portal.desc,
+      badge: cmsCard.badge || portal.badge,
+      authPolicy: cmsCard.subtitle || portal.authPolicy,
+    };
+  });
+
+  const filteredPortals = allPortalsWithCms.filter(
     (p) => activeCategory === 'all' || p.category === activeCategory
   );
 
@@ -166,13 +195,13 @@ export const PortalAccess: React.FC<PortalAccessProps> = ({ onSelectPortal, curr
         {/* Header */}
         <div className="text-center max-w-3xl mx-auto mb-10">
           <div className="text-xs font-bold text-[#00A8B5] uppercase tracking-wider mb-2">
-            Integrated Digital Campus Ecosystem
+            {sectionHeader.badge || 'Integrated Digital Campus Ecosystem'}
           </div>
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0A2540] tracking-tight">
-            Role-Based Institutional Portals
+            {sectionHeader.title}
           </h2>
           <p className="text-sm sm:text-base text-[#667085] mt-2">
-            Authenticate with your institutional credentials or register an account for your role to access dedicated campus dashboards.
+            {sectionHeader.content}
           </p>
 
           {/* Filter Tabs */}

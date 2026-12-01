@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { X, Play, MapPin, Eye, CheckCircle2 } from 'lucide-react';
 import { FirebaseService } from '../services/firebaseService';
+import { useSiteCards, getSectionSiteCards } from '../lib/useSiteCards';
+import { SiteCardImages } from '../types';
 
 interface CampusTourModalProps {
   isOpen: boolean;
@@ -15,41 +17,39 @@ export const CampusTourModal: React.FC<CampusTourModalProps> = ({
 }) => {
   const [selectedSpot, setSelectedSpot] = useState(0);
   const siteImages = FirebaseService.getSiteImages();
+  const tourCards = useSiteCards('tour');
+  const tourSpotCards = getSectionSiteCards(tourCards, 'tour-spots');
 
   if (!isOpen) return null;
 
-  const tourSpots = [
-    {
-      title: 'High-Fidelity Clinical Simulation Suite',
-      description:
-        'State-of-the-art emergency bay featuring computerized adult, maternal, and pediatric wireless simulation manikins with programmable arterial pulses and real-time hemodynamic monitors.',
-      image: siteImages.tourStop1 || 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&q=80&w=1000',
-      specs: ['6 Emergency Sim Bays', 'Debriefing Video Sync', 'Full Anesthesia Workstation'],
-    },
-    {
-      title: 'Nursing Skills & Anatomy Practicum Lab',
-      description:
-        'Foundational clinical care station equipped with hospital ward beds, anatomical models, intravenous therapy arms, and sterile catheterization simulators.',
-      image: siteImages.tourStop2 || 'https://images.unsplash.com/photo-1581056771107-24ca5f033842?auto=format&fit=crop&q=80&w=1000',
-      specs: ['32 Hospital Hospital Beds', '24/7 Supervised Access', 'Full Aseptic Station'],
-    },
-    {
-      title: 'Main Academic Quadrangle & Campus Hall',
-      description:
-        'Our peaceful academic grounds designed to promote focused learning, peer collaboration, and student wellness amidst landscaped courtyards.',
-      image: siteImages.tourStop3 || 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&q=80&w=1000',
-      specs: ['Wi-Fi Campus Quad', 'Student Wellness Pavilion', 'Auditorium Complex'],
-    },
-    {
-      title: 'Digital Health Sciences Library & Research Hub',
-      description:
-        'Comprehensive clinical database access including PubMed, CINAHL, UpToDate, and private quiet study pods for NCLEX revision.',
-      image: siteImages.tourStop4 || 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&q=80&w=1000',
-      specs: ['Over 12,000 Nursing Texts', 'High-Speed Terminals', '24/7 Digital Portal'],
-    },
+  const fallbackImgs = [
+    siteImages.tourStop1 || 'https://images.unsplash.com/photo-1516549655169-df83a0774514?auto=format&fit=crop&q=80&w=1000',
+    siteImages.tourStop2 || 'https://images.unsplash.com/photo-1581056771107-24ca5f033842?auto=format&fit=crop&q=80&w=1000',
+    siteImages.tourStop3 || 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&q=80&w=1000',
+    siteImages.tourStop4 || 'https://images.unsplash.com/photo-1523240795612-9a054b0db644?auto=format&fit=crop&q=80&w=1000',
   ];
 
-  const current = tourSpots[selectedSpot];
+  const tourSpots = tourSpotCards.map((card, idx) => {
+    const keyOrUrl = card.linkUrl || '';
+    const resolvedImg =
+      keyOrUrl in siteImages
+        ? siteImages[keyOrUrl as keyof SiteCardImages] || fallbackImgs[idx % fallbackImgs.length]
+        : keyOrUrl.startsWith('http') || keyOrUrl.startsWith('data:')
+        ? keyOrUrl
+        : fallbackImgs[idx % fallbackImgs.length];
+    return {
+      id: card.id,
+      badge: card.badge || 'Facility Tour Spotlight',
+      title: card.title,
+      description: card.content,
+      image: resolvedImg,
+      specs: card.bullets || [],
+    };
+  });
+
+  const safeIndex = selectedSpot < tourSpots.length ? selectedSpot : 0;
+  const current = tourSpots[safeIndex] || tourSpots[0];
+  if (!current) return null;
 
   return (
     <div className="fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 animate-in fade-in">
@@ -80,7 +80,7 @@ export const CampusTourModal: React.FC<CampusTourModalProps> = ({
           
           <div className="absolute bottom-6 left-6 right-6 text-white space-y-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#00A8B5] bg-black/50 px-2.5 py-1 rounded backdrop-blur-xs">
-              Facility Tour Spotlight
+              {current.badge}
             </span>
             <h2 className="text-xl sm:text-2xl font-extrabold">{current.title}</h2>
             <p className="text-xs sm:text-sm text-slate-200 max-w-2xl leading-relaxed">

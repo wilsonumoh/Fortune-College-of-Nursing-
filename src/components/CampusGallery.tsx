@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { Image as ImageIcon, X, ZoomIn, Eye } from 'lucide-react';
 import { GalleryItem } from '../types';
+import { useSiteCards, findSiteCard } from '../lib/useSiteCards';
 
 interface CampusGalleryProps {
   items: GalleryItem[];
@@ -9,6 +10,15 @@ interface CampusGalleryProps {
 export const CampusGallery: React.FC<CampusGalleryProps> = ({ items }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [activeImage, setActiveImage] = useState<GalleryItem | null>(null);
+  const homeCards = useSiteCards('home');
+  const sectionHeader = findSiteCard(homeCards, 'home-gallery-header', {
+    page: 'home',
+    section: 'section-header',
+    badge: 'Visual Environment',
+    title: 'Explore Fortune College',
+    content:
+      'Inspect our high-fidelity simulation labs, collegiate classrooms, clinical rotation sites, and student study centers.',
+  });
 
   const categories = [
     'All',
@@ -32,13 +42,13 @@ export const CampusGallery: React.FC<CampusGalleryProps> = ({ items }) => {
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 pb-6 border-b border-[#E5EAF0] gap-4">
           <div>
             <div className="text-xs font-bold text-[#00A8B5] uppercase tracking-wider mb-1">
-              Visual Environment
+              {sectionHeader.badge || 'Visual Environment'}
             </div>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0A2540] tracking-tight">
-              Explore Fortune College
+              {sectionHeader.title}
             </h2>
             <p className="text-sm sm:text-base text-[#667085] mt-2">
-              Inspect our high-fidelity simulation labs, collegiate classrooms, clinical rotation sites, and student study centers.
+              {sectionHeader.content}
             </p>
           </div>
 

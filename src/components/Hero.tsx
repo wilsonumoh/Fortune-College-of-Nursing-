@@ -12,6 +12,7 @@ import {
 } from 'lucide-react';
 import { HeroConfig, Programme, ProgrammeInquiry } from '../types';
 import { FirebaseService } from '../services/firebaseService';
+import { useSiteCards, findSiteCard } from '../lib/useSiteCards';
 
 interface HeroProps {
   heroConfig: HeroConfig;
@@ -28,6 +29,24 @@ export const Hero: React.FC<HeroProps> = ({
   onExploreProgrammes,
   onInquirySubmitted,
 }) => {
+  const homeCards = useSiteCards('home');
+  const showcaseCard = findSiteCard(homeCards, 'home-hero-showcase', {
+    page: 'home',
+    section: 'hero-showcase',
+    badge: 'Active Clinical Posting',
+    title: 'Advanced Simulation Center',
+    subtitle: 'Live Clinical Practicum & Patient Telemetry',
+    content: 'Live clinical simulation preview',
+  });
+  const leadCard = findSiteCard(homeCards, 'home-hero-lead-card', {
+    page: 'home',
+    section: 'hero-lead-card',
+    badge: 'Admissions Office',
+    subtitle: 'Response within 24h',
+    title: 'Request Programme Information',
+    content: 'Receive our clinical prospectus, tuition fee schedule, and screening requirements.',
+  });
+
   // Lead Inquiry Form state
   const [formData, setFormData] = useState({
     fullName: '',
@@ -131,13 +150,15 @@ export const Hero: React.FC<HeroProps> = ({
                       <Stethoscope className="w-5 h-5" />
                     </div>
                     <div>
-                      <div className="font-semibold text-sm">Advanced Simulation Center</div>
-                      <div className="text-xs text-slate-300">Live Clinical Practicum & Patient Telemetry</div>
+                      <div className="font-semibold text-sm">{showcaseCard.title}</div>
+                      <div className="text-xs text-slate-300">
+                        {showcaseCard.subtitle || 'Live Clinical Practicum & Patient Telemetry'}
+                      </div>
                     </div>
                   </div>
                   <div className="hidden sm:flex items-center gap-1.5 text-xs bg-white/10 backdrop-blur-md px-3 py-1.5 rounded-lg border border-white/20">
                     <HeartPulse className="w-3.5 h-3.5 text-rose-400 animate-pulse" />
-                    <span>Active Clinical Posting</span>
+                    <span>{showcaseCard.badge || 'Active Clinical Posting'}</span>
                   </div>
                 </div>
               </div>
@@ -179,14 +200,18 @@ export const Hero: React.FC<HeroProps> = ({
               {/* Card Header */}
               <div className="mb-5 pb-4 border-b border-[#E5EAF0]">
                 <div className="flex items-center justify-between">
-                  <span className="text-[11px] font-bold text-[#00A8B5] uppercase tracking-wider">Admissions Office</span>
-                  <span className="text-xs text-slate-400">Response within 24h</span>
+                  <span className="text-[11px] font-bold text-[#00A8B5] uppercase tracking-wider">
+                    {leadCard.badge || 'Admissions Office'}
+                  </span>
+                  <span className="text-xs text-slate-400">
+                    {leadCard.subtitle || 'Response within 24h'}
+                  </span>
                 </div>
                 <h2 className="text-xl sm:text-2xl font-bold text-[#0A2540] mt-1">
-                  Request Programme Information
+                  {leadCard.title}
                 </h2>
                 <p className="text-xs text-[#667085] mt-1">
-                  Receive our clinical prospectus, tuition fee schedule, and screening requirements.
+                  {leadCard.content}
                 </p>
               </div>
 

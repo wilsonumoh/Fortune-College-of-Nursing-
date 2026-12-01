@@ -12,28 +12,48 @@ import {
 } from 'lucide-react';
 import { MetricStat } from '../types';
 import { FirebaseService } from '../services/firebaseService';
+import { useSiteCards, findSiteCard } from '../lib/useSiteCards';
 
 interface WhyChooseFortuneProps {
   metrics: MetricStat[];
   onOpenCampusTour: () => void;
 }
 
+const DEFAULT_BENEFITS = [
+  'Distinguished doctoral & master-prepared nursing faculty',
+  'Certified clinical preceptors with active hospital bedside practice',
+  'High-fidelity simulation suites with advanced telemetry manikins',
+  '1-on-1 personalized academic advisory and mentorship',
+  'Guaranteed hospital rotations across 18 regional medical centers',
+  'Comprehensive digital clinical logbook and learning portal',
+  '24/7 dedicated nursing skills lab open-access practice',
+  'Dedicated NCLEX & Council professional board examination coaching',
+  '98% graduate employment within 6 months of licensing',
+];
+
 export const WhyChooseFortune: React.FC<WhyChooseFortuneProps> = ({
   metrics,
   onOpenCampusTour,
 }) => {
   const siteImages = FirebaseService.getSiteImages();
-  const benefits = [
-    'Distinguished doctoral & master-prepared nursing faculty',
-    'Certified clinical preceptors with active hospital bedside practice',
-    'High-fidelity simulation suites with advanced telemetry manikins',
-    '1-on-1 personalized academic advisory and mentorship',
-    'Guaranteed hospital rotations across 18 regional medical centers',
-    'Comprehensive digital clinical logbook and learning portal',
-    '24/7 dedicated nursing skills lab open-access practice',
-    'Dedicated NCLEX & Council professional board examination coaching',
-    '98% graduate employment within 6 months of licensing',
-  ];
+  const homeCards = useSiteCards('home');
+  const campusCard = findSiteCard(homeCards, 'home-why-campus-card', {
+    page: 'home',
+    section: 'why-choose',
+    badge: 'Explore Our Campus',
+    title: 'Main Collegiate Quadrangle, Simulation Wing & Medical Library',
+    content: 'Explore our campus virtual tour featuring clinical simulation labs and medical library.',
+  });
+  const whyHeader = findSiteCard(homeCards, 'home-why-header', {
+    page: 'home',
+    section: 'why-choose',
+    badge: 'Institutional Distinction',
+    title: 'Why Choose Fortune College of Nursing?',
+    content:
+      'We cultivate compassionate, clinically acute healthcare leaders through proven pedagogical standards and direct clinical accountability.',
+    bullets: DEFAULT_BENEFITS,
+  });
+  const benefits = whyHeader.bullets && whyHeader.bullets.length > 0 ? whyHeader.bullets : DEFAULT_BENEFITS;
 
   return (
     <section id="why-choose" className="py-16 sm:py-24 bg-[#F5F8FA] border-b border-[#E5EAF0]">
@@ -61,13 +81,13 @@ export const WhyChooseFortune: React.FC<WhyChooseFortuneProps> = ({
                   <Play className="w-7 h-7 fill-white ml-1" />
                 </button>
                 <div className="mt-4 bg-[#0A2540]/90 backdrop-blur-md px-4 py-1.5 rounded-full border border-white/20 text-white font-semibold text-xs tracking-wide">
-                  Explore Our Campus
+                  {campusCard.badge || 'Explore Our Campus'}
                 </div>
               </div>
 
               {/* Bottom Caption */}
               <div className="absolute bottom-4 left-4 right-4 text-xs text-slate-200">
-                Main Collegiate Quadrangle, Simulation Wing &amp; Medical Library
+                {campusCard.title}
               </div>
             </div>
           </div>
@@ -76,15 +96,15 @@ export const WhyChooseFortune: React.FC<WhyChooseFortuneProps> = ({
           <div className="lg:col-span-4 flex flex-col justify-center space-y-5 bg-white p-6 sm:p-8 rounded-2xl border border-[#E5EAF0] shadow-xs">
             <div>
               <span className="text-xs font-bold text-[#00A8B5] uppercase tracking-wider">
-                Institutional Distinction
+                {whyHeader.badge || 'Institutional Distinction'}
               </span>
               <h2 className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#0A2540] tracking-tight mt-1 leading-snug">
-                Why Choose Fortune College of Nursing?
+                {whyHeader.title}
               </h2>
             </div>
 
             <p className="text-xs sm:text-sm text-[#667085] leading-relaxed">
-              We cultivate compassionate, clinically acute healthcare leaders through proven pedagogical standards and direct clinical accountability.
+              {whyHeader.content}
             </p>
 
             <ul className="space-y-2.5 pt-1">

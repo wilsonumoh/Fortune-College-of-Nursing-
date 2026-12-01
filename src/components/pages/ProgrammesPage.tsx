@@ -14,6 +14,7 @@ import {
 } from 'lucide-react';
 import { Programme } from '../../types';
 import { ProgrammeDetailModal } from '../ProgrammeDetailModal';
+import { useSiteCards, findSiteCard } from '../../lib/useSiteCards';
 
 interface ProgrammesPageProps {
   programmes: Programme[];
@@ -24,6 +25,16 @@ export const ProgrammesPage: React.FC<ProgrammesPageProps> = ({ programmes, onOp
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedProgramme, setSelectedProgramme] = useState<Programme | null>(null);
+  const cards = useSiteCards('programmes');
+
+  const heroCard = findSiteCard(cards, 'programmes-hero', {
+    page: 'programmes',
+    section: 'page-hero',
+    badge: 'Academic Catalogue',
+    title: 'Accredited Nursing & Healthcare Programmes',
+    content:
+      'Explore our comprehensive undergraduate, post-basic, and specialized nursing degrees designed to meet national licensure requirements and international clinical competencies.',
+  });
 
   const categories = ['All', 'Undergraduate', 'Post-Basic', 'Midwifery', 'Advanced Practice'];
 
@@ -44,14 +55,13 @@ export const ProgrammesPage: React.FC<ProgrammesPageProps> = ({ programmes, onOp
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#00A8B5]/20 text-[#00A8B5] border border-[#00A8B5]/30 mb-3">
               <Sparkles className="w-3.5 h-3.5" />
-              Academic Catalogue
+              {heroCard.badge || 'Academic Catalogue'}
             </span>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
-              Accredited Nursing &amp; Healthcare Programmes
+              {heroCard.title}
             </h1>
             <p className="mt-3 text-sm sm:text-base text-slate-300 leading-relaxed">
-              Explore our comprehensive undergraduate, post-basic, and specialized nursing degrees designed
-              to meet national licensure requirements and international clinical competencies.
+              {heroCard.content}
             </p>
           </div>
         </div>

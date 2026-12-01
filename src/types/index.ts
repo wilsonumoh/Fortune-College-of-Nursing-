@@ -101,6 +101,32 @@ export interface QuickHighlight {
   iconName: string;
 }
 
+export type SiteCardPage =
+  | 'home'
+  | 'about'
+  | 'programmes'
+  | 'clinical-training'
+  | 'admissions'
+  | 'faculty'
+  | 'news-events'
+  | 'campus-life'
+  | 'library'
+  | 'contact'
+  | 'tour';
+
+export interface SiteCard {
+  id: string;
+  page: SiteCardPage;
+  section: string;
+  title: string;
+  subtitle?: string;
+  badge?: string;
+  content: string;
+  bullets?: string[];
+  linkUrl?: string;
+  sortOrder: number;
+}
+
 export interface Programme {
   id: string;
   slug: string;

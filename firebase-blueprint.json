@@ -105,6 +105,40 @@
       },
       "required": ["assetKey", "imageUrl", "category", "updatedAt"]
     },
+    "SiteCard": {
+      "title": "SiteCard",
+      "description": "CMS-managed card title, badge, subtitle, body content, and optional bullet list for any website page.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "maxLength": 80, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "page": {
+          "type": "string",
+          "enum": [
+            "home",
+            "about",
+            "programmes",
+            "clinical-training",
+            "admissions",
+            "faculty",
+            "news-events",
+            "campus-life",
+            "library",
+            "contact",
+            "tour"
+          ]
+        },
+        "section": { "type": "string", "maxLength": 80 },
+        "title": { "type": "string", "maxLength": 300 },
+        "subtitle": { "type": "string", "maxLength": 300 },
+        "badge": { "type": "string", "maxLength": 160 },
+        "content": { "type": "string", "maxLength": 4000 },
+        "bullets": { "type": "array", "maxLength": 20 },
+        "linkUrl": { "type": "string", "maxLength": 500 },
+        "sortOrder": { "type": "number" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "page", "section", "title", "content", "sortOrder", "updatedAt"]
+    },
     "QuickHighlight": {
       "title": "QuickHighlight",
       "description": "Homepage quick highlight card item.",
@@ -513,6 +547,10 @@
     "/site_assets/{assetKey}": {
       "schema": { "$ref": "#/entities/SiteAsset" },
       "description": "CMS-managed card and banner images."
+    },
+    "/site_cards/{cardId}": {
+      "schema": { "$ref": "#/entities/SiteCard" },
+      "description": "CMS-managed card titles, section headers, and content text across all pages."
     },
     "/quick_highlights/{highlightId}": {
       "schema": { "$ref": "#/entities/QuickHighlight" },

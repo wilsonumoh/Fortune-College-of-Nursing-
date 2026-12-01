@@ -1,27 +1,59 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  BookOpen,
   Search,
   ExternalLink,
-  BookMarked,
-  Clock,
   Sparkles,
-  CheckCircle2,
-  Bookmark,
-  Building,
 } from 'lucide-react';
 import { LibraryResource } from '../../types';
 import { FirebaseService } from '../../services/firebaseService';
+import { useSiteCards, findSiteCard, getSectionSiteCards } from '../../lib/useSiteCards';
 
 interface LibraryPageProps {
   onOpenPortal: (portalType: string) => void;
 }
 
 export const LibraryPage: React.FC<LibraryPageProps> = ({ onOpenPortal }) => {
-  const [resources, setResources] = useState<LibraryResource[]>(FirebaseService.getLibraryResources());
+  const [resources, setResources] = useState<LibraryResource[]>(() =>
+    FirebaseService.getLibraryResources()
+  );
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCat, setSelectedCat] = useState('All');
   const [borrowMessage, setBorrowMessage] = useState<string | null>(null);
+  const cards = useSiteCards('library');
+
+  useEffect(() => {
+    setResources(FirebaseService.getLibraryResources());
+    return FirebaseService.onChange(() => {
+      setResources(FirebaseService.getLibraryResources());
+    });
+  }, []);
+
+  const heroCard = findSiteCard(cards, 'library-hero', {
+    page: 'library',
+    section: 'page-hero',
+    badge: 'Health Sciences Digital Library',
+    title: 'Florence Nightingale Medical & Nursing Library',
+    content:
+      'Access over 14,000 clinical monographs, subscribed international nursing journals, electronic textbooks, and evidence-based medicine databases.',
+  });
+
+  const databases = getSectionSiteCards(cards, 'e-databases').map((card) => ({
+    id: card.id,
+    name: card.title,
+    desc: card.content,
+    badge: card.badge || 'Institutional Access',
+    link: card.linkUrl || '#',
+  }));
+
+  const holdingsCard = findSiteCard(cards, 'library-holdings-card', {
+    page: 'library',
+    section: 'library-holdings',
+    title: 'Clinical Catalogue Holdings',
+    subtitle: 'Library Administrative Management',
+    badge: 'Open Librarian Portal',
+    content:
+      'Authorized librarians can manage circulation loans, reserve collections, and e-catalogue indices.',
+  });
 
   const categories = ['All', 'Nursing Sciences', 'Pharmacology', 'Obstetrics', 'Anatomy & Physiology', 'Critical Care', 'E-Journal'];
 
@@ -45,13 +77,6 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onOpenPortal }) => {
     setTimeout(() => setBorrowMessage(null), 4000);
   };
 
-  const databases = [
-    { name: 'PubMed / MEDLINE', desc: 'Millions of citations and abstracts in biomedical literature and clinical trials.', link: 'https://pubmed.ncbi.nlm.nih.gov/' },
-    { name: 'CINAHL Complete', desc: 'The authoritative nursing and allied health research and journal database.', link: 'https://www.ebsco.com/products/research-databases/cinahl-complete' },
-    { name: 'Cochrane Systematic Reviews', desc: 'Gold standard evidence-based medical and nursing clinical intervention studies.', link: 'https://www.cochranelibrary.com/' },
-    { name: 'UpToDate Clinical Decision', desc: 'Point-of-care clinical guidelines for bedside nurse practitioners and physicians.', link: 'https://www.uptodate.com/' },
-  ];
-
   return (
     <div className="min-h-screen bg-[#F5F8FA] pb-20">
       {/* Header */}
@@ -60,14 +85,13 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onOpenPortal }) => {
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#00A8B5]/20 text-[#00A8B5] border border-[#00A8B5]/30 mb-4">
               <Sparkles className="w-3.5 h-3.5" />
-              Health Sciences Digital Library
+              {heroCard.badge || 'Health Sciences Digital Library'}
             </span>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
-              Florence Nightingale Medical &amp; Nursing Library
+              {heroCard.title}
             </h1>
             <p className="mt-4 text-base sm:text-lg text-slate-300 leading-relaxed">
-              Access over 14,000 clinical monographs, subscribed international nursing journals,
-              electronic textbooks, and evidence-based medicine databases.
+              {heroCard.content}
             </p>
           </div>
         </div>
@@ -85,9 +109,9 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onOpenPortal }) => {
       {/* E-Databases Grid */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-6">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-          {databases.map((db, idx) => (
+          {databases.map((db) => (
             <a
-              key={idx}
+              key={db.id}
               href={db.link}
               target="_blank"
               rel="noopener noreferrer"
@@ -102,7 +126,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onOpenPortal }) => {
                 </div>
                 <p className="text-xs text-[#667085] mt-1.5 leading-relaxed">{db.desc}</p>
               </div>
-              <div className="mt-3 text-[11px] text-[#00A8B5] font-semibold">Institutional Access &rarr;</div>
+              <div className="mt-3 text-[11px] text-[#00A8B5] font-semibold">{db.badge} &rarr;</div>
             </a>
           ))}
         </div>
@@ -142,7 +166,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onOpenPortal }) => {
         {/* Resources Table */}
         <div className="bg-white rounded-2xl border border-[#E5EAF0] shadow-sm mt-6 overflow-hidden">
           <div className="p-5 border-b border-[#E5EAF0] flex items-center justify-between">
-            <h3 className="text-base font-bold text-[#0A2540]">Clinical Catalogue Holdings</h3>
+            <h3 className="text-base font-bold text-[#0A2540]">{holdingsCard.title}</h3>
             <span className="text-xs text-slate-500">Showing {filtered.length} titles</span>
           </div>
 
@@ -214,14 +238,16 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onOpenPortal }) => {
         {/* Librarian Access Footer */}
         <div className="mt-8 p-6 bg-white rounded-2xl border border-[#E5EAF0] flex flex-wrap items-center justify-between gap-4">
           <div>
-            <div className="font-bold text-sm text-[#0A2540]">Library Administrative Management</div>
-            <div className="text-xs text-slate-500">Authorized librarians can manage circulation loans, reserve collections, and e-catalogue indices.</div>
+            <div className="font-bold text-sm text-[#0A2540]">
+              {holdingsCard.subtitle || 'Library Administrative Management'}
+            </div>
+            <div className="text-xs text-slate-500">{holdingsCard.content}</div>
           </div>
           <button
             onClick={() => onOpenPortal('librarian')}
             className="bg-[#0A2540] hover:bg-[#00A8B5] text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all cursor-pointer"
           >
-            Open Librarian Portal
+            {holdingsCard.badge || 'Open Librarian Portal'}
           </button>
         </div>
       </section>

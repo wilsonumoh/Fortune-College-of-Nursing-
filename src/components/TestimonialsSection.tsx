@@ -1,12 +1,24 @@
 import React from 'react';
 import { Quote, Star, Award, Building2 } from 'lucide-react';
 import { Testimonial } from '../types';
+import { useSiteCards, findSiteCard } from '../lib/useSiteCards';
 
 interface TestimonialsSectionProps {
   testimonials: Testimonial[];
 }
 
 export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({ testimonials }) => {
+  const homeCards = useSiteCards('home');
+  const sectionHeader = findSiteCard(homeCards, 'home-testimonials-header', {
+    page: 'home',
+    section: 'section-header',
+    badge: 'Graduate Outcomes & Impact',
+    title: 'What Our Students & Alumni Say',
+    subtitle: 'Verified Alumni Cohorts · Live CMS Managed',
+    content:
+      'Read authentic stories from Fortune nurses saving lives and advancing clinical standards across leading healthcare systems.',
+  });
+
   return (
     <section className="py-16 sm:py-24 bg-[#F5F8FA] border-b border-[#E5EAF0]">
       <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
@@ -14,16 +26,16 @@ export const TestimonialsSection: React.FC<TestimonialsSectionProps> = ({ testim
         {/* Header */}
         <div className="text-center max-w-2xl mx-auto mb-14">
           <div className="text-xs font-bold text-[#00A8B5] uppercase tracking-wider mb-2">
-            Graduate Outcomes &amp; Impact
+            {sectionHeader.badge || 'Graduate Outcomes & Impact'}
           </div>
           <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0A2540] tracking-tight">
-            What Our Students &amp; Alumni Say
+            {sectionHeader.title}
           </h2>
           <p className="text-sm sm:text-base text-[#667085] mt-2">
-            Read authentic stories from Fortune nurses saving lives and advancing clinical standards across leading healthcare systems.
+            {sectionHeader.content}
           </p>
           <div className="text-[11px] text-slate-400 mt-1 italic">
-            (Verified Alumni Cohorts · Editable in College CMS)
+            ({sectionHeader.subtitle || 'Verified Alumni Cohorts · Live CMS Managed'})
           </div>
         </div>
 

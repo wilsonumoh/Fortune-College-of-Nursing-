@@ -182,7 +182,7 @@ export const FloatingWhatsApp: React.FC = () => {
           <div className="absolute right-full mr-3 top-1/2 -translate-y-1/2 hidden sm:flex items-center pointer-events-none transition-all">
             <div className="bg-[#0A2540] text-white px-3 py-1.5 rounded-xl text-xs font-semibold whitespace-nowrap shadow-xl flex items-center gap-2 border border-slate-700">
               <span className="w-2 h-2 rounded-full bg-[#25D366] animate-pulse"></span>
-              Chat with Admissions
+              CHAT WITH US
             </div>
             <div className="w-2 h-2 bg-[#0A2540] rotate-45 -ml-1 border-r border-t border-slate-700"></div>
           </div>

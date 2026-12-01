@@ -2,6 +2,7 @@ import React, { useState } from 'react';
 import { Clock, Stethoscope, ArrowRight, BookOpen, GraduationCap, CheckCircle } from 'lucide-react';
 import { Programme } from '../types';
 import { ProgrammeDetailModal } from './ProgrammeDetailModal';
+import { useSiteCards, findSiteCard } from '../lib/useSiteCards';
 
 interface ProgrammesSectionProps {
   programmes: Programme[];
@@ -11,6 +12,15 @@ interface ProgrammesSectionProps {
 export const ProgrammesSection: React.FC<ProgrammesSectionProps> = ({ programmes, onOpenApply }) => {
   const [selectedCategory, setSelectedCategory] = useState<string>('All');
   const [activeProgramme, setActiveProgramme] = useState<Programme | null>(null);
+  const homeCards = useSiteCards('home');
+  const sectionHeader = findSiteCard(homeCards, 'home-programmes-header', {
+    page: 'home',
+    section: 'section-header',
+    badge: 'Curriculum & Qualifications',
+    title: 'Our Academic Programmes',
+    content:
+      'Accredited pathways in professional nursing, maternal health, surgical theaters, and critical care designed to meet global healthcare demands.',
+  });
 
   const categories = ['All', 'Undergraduate', 'Post-Basic', 'Midwifery', 'Advanced Practice'];
 
@@ -27,13 +37,13 @@ export const ProgrammesSection: React.FC<ProgrammesSectionProps> = ({ programmes
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-10 pb-6 border-b border-[#E5EAF0] gap-4">
           <div>
             <div className="text-xs font-bold text-[#00A8B5] uppercase tracking-wider mb-1">
-              Curriculum &amp; Qualifications
+              {sectionHeader.badge || 'Curriculum & Qualifications'}
             </div>
             <h2 className="text-2xl sm:text-3xl lg:text-4xl font-extrabold text-[#0A2540] tracking-tight">
-              Our Academic Programmes
+              {sectionHeader.title}
             </h2>
             <p className="text-sm sm:text-base text-[#667085] mt-2 max-w-2xl">
-              Accredited pathways in professional nursing, maternal health, surgical theaters, and critical care designed to meet global healthcare demands.
+              {sectionHeader.content}
             </p>
           </div>
 

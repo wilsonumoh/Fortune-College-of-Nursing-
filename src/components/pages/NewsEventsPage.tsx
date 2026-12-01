@@ -1,23 +1,39 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
   Calendar,
   Clock,
   MapPin,
-  Tag,
   ArrowRight,
   Sparkles,
   Search,
   X,
-  Share2,
 } from 'lucide-react';
 import { NewsEventItem } from '../../types';
 import { FirebaseService } from '../../services/firebaseService';
+import { useSiteCards, findSiteCard } from '../../lib/useSiteCards';
 
 export const NewsEventsPage: React.FC = () => {
-  const [items] = useState<NewsEventItem[]>(FirebaseService.getNewsAndEvents());
+  const [items, setItems] = useState<NewsEventItem[]>(() => FirebaseService.getNewsAndEvents());
   const [selectedType, setSelectedType] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState('');
   const [activeArticle, setActiveArticle] = useState<NewsEventItem | null>(null);
+  const cards = useSiteCards('news-events');
+
+  useEffect(() => {
+    setItems(FirebaseService.getNewsAndEvents());
+    return FirebaseService.onChange(() => {
+      setItems(FirebaseService.getNewsAndEvents());
+    });
+  }, []);
+
+  const heroCard = findSiteCard(cards, 'news-hero', {
+    page: 'news-events',
+    section: 'page-hero',
+    badge: 'Campus News & Events',
+    title: 'Latest College Updates, Research & Events',
+    content:
+      'Stay informed with academic schedules, research seminars, matriculation dates, student achievements, and clinical symposiums.',
+  });
 
   const filteredItems = items.filter((item) => {
     const matchesType = selectedType === 'all' || item.type === selectedType;
@@ -36,14 +52,13 @@ export const NewsEventsPage: React.FC = () => {
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#00A8B5]/20 text-[#00A8B5] border border-[#00A8B5]/30 mb-4">
               <Sparkles className="w-3.5 h-3.5" />
-              Campus News &amp; Events
+              {heroCard.badge || 'Campus News & Events'}
             </span>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
-              Latest College Updates, Research &amp; Events
+              {heroCard.title}
             </h1>
             <p className="mt-4 text-base sm:text-lg text-slate-300 leading-relaxed">
-              Stay informed with academic schedules, research seminars, matriculation dates,
-              student achievements, and clinical symposiums.
+              {heroCard.content}
             </p>
           </div>
         </div>

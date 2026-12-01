@@ -5,14 +5,13 @@ import {
   Mail,
   Clock,
   Send,
-  Building,
-  AlertCircle,
   CheckCircle2,
   Sparkles,
   ExternalLink,
 } from 'lucide-react';
 import { InstitutionSettings } from '../../types';
 import { FirebaseService } from '../../services/firebaseService';
+import { useSiteCards, findSiteCard, getSectionSiteCards } from '../../lib/useSiteCards';
 
 interface ContactPageProps {
   settings: InstitutionSettings;
@@ -29,6 +28,40 @@ export const ContactPage: React.FC<ContactPageProps> = ({ settings }) => {
   });
 
   const [submitted, setSubmitted] = useState(false);
+  const cards = useSiteCards('contact');
+
+  const heroCard = findSiteCard(cards, 'contact-hero', {
+    page: 'contact',
+    section: 'page-hero',
+    badge: 'Contact & Campus Directory',
+    title: 'Get in Touch With Fortune College',
+    content:
+      'We welcome prospective nursing candidates, healthcare partners, and clinical educators. Reach out to our academic departments or visit our medical campus.',
+  });
+
+  const formCard = findSiteCard(cards, 'contact-form-card', {
+    page: 'contact',
+    section: 'contact-form',
+    badge: 'Campus Headquarters',
+    title: 'Send an Official Message',
+    content: 'Our admissions and administrative officers respond within one business day.',
+  });
+
+  const officesHeader = findSiteCard(cards, 'contact-offices-header', {
+    page: 'contact',
+    section: 'section-header',
+    badge: 'Directory',
+    title: 'Departmental Offices Directory',
+    content: 'Direct extensions and physical campus office locations.',
+  });
+
+  const offices = getSectionSiteCards(cards, 'campus-offices').map((card) => ({
+    id: card.id,
+    name: card.title,
+    email: card.subtitle || settings.admissionsEmail,
+    phone: card.badge || settings.phone,
+    location: card.content,
+  }));
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -54,15 +87,6 @@ export const ContactPage: React.FC<ContactPageProps> = ({ settings }) => {
     });
   };
 
-  const offices = [
-    { name: 'Admissions & Student Recruitment', email: settings.admissionsEmail, phone: settings.phone, location: 'Administrative Complex, Ground Floor, Room 102' },
-    { name: 'Registrar & Academic Affairs', email: settings.supportEmail, phone: '+234 803 459 3221', location: 'Administrative Complex, 2nd Floor, Room 215' },
-    { name: 'Bursary & Student Accounts', email: 'bursar@fortunecollege.edu.ng', phone: '+234 803 459 3225', location: 'Finance Wing, Suite 104' },
-    { name: 'Clinical Placements & Preceptorship', email: 'clinical@fortunecollege.edu.ng', phone: '+234 803 459 3230', location: 'Advanced Simulation Hospital, 3rd Floor' },
-    { name: 'Student Affairs & Housing Office', email: 'housing@fortunecollege.edu.ng', phone: '+234 803 459 3240', location: 'Florence Nightingale Hall, Wing A' },
-    { name: 'Emergency Campus Clinic', email: 'clinic@fortunecollege.edu.ng', phone: settings.emergencyContact, location: 'Health Sciences Complex, 24/7 Gate 2' },
-  ];
-
   return (
     <div className="min-h-screen bg-[#F5F8FA] pb-20">
       {/* Header */}
@@ -71,14 +95,13 @@ export const ContactPage: React.FC<ContactPageProps> = ({ settings }) => {
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#00A8B5]/20 text-[#00A8B5] border border-[#00A8B5]/30 mb-4">
               <Sparkles className="w-3.5 h-3.5" />
-              Contact &amp; Campus Directory
+              {heroCard.badge || 'Contact & Campus Directory'}
             </span>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
-              Get in Touch With Fortune College
+              {heroCard.title}
             </h1>
             <p className="mt-4 text-base sm:text-lg text-slate-300 leading-relaxed">
-              We welcome prospective nursing candidates, healthcare partners, and clinical educators.
-              Reach out to our academic departments or visit our medical campus.
+              {heroCard.content}
             </p>
           </div>
         </div>
@@ -91,10 +114,10 @@ export const ContactPage: React.FC<ContactPageProps> = ({ settings }) => {
           {/* Left Form (7 cols) */}
           <div className="lg:col-span-7 bg-white rounded-2xl p-8 sm:p-10 border border-[#E5EAF0] shadow-md">
             <h2 className="text-xl sm:text-2xl font-extrabold text-[#0A2540]">
-              Send an Official Message
+              {formCard.title}
             </h2>
             <p className="text-xs sm:text-sm text-[#667085] mt-1 mb-6">
-              Our admissions and administrative officers respond within one business day.
+              {formCard.content}
             </p>
 
             {submitted && (
@@ -196,7 +219,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ settings }) => {
           {/* Right Info Box (5 cols) */}
           <div className="lg:col-span-5 space-y-6">
             <div className="bg-[#0A2540] text-white rounded-2xl p-8 border border-slate-800 shadow-md">
-              <h3 className="text-lg font-bold mb-4">Campus Headquarters</h3>
+              <h3 className="text-lg font-bold mb-4">{formCard.badge || 'Campus Headquarters'}</h3>
               
               <div className="space-y-4 text-xs sm:text-sm text-slate-300">
                 <div className="flex items-start gap-3">
@@ -243,7 +266,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ settings }) => {
                       rel="noopener noreferrer"
                       className="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-xs transition-colors shadow-xs"
                     >
-                      <span>Chat on WhatsApp: {settings.whatsappNumber || settings.phone}</span>
+                      <span>CHAT WITH US: {settings.whatsappNumber || settings.phone}</span>
                       <ExternalLink className="w-3 h-3" />
                     </a>
                   </div>
@@ -264,15 +287,20 @@ export const ContactPage: React.FC<ContactPageProps> = ({ settings }) => {
       {/* Campus Offices Directory */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
         <div className="text-center max-w-2xl mx-auto mb-10">
-          <span className="text-xs font-bold text-[#00A8B5] uppercase tracking-wider">Directory</span>
+          <span className="text-xs font-bold text-[#00A8B5] uppercase tracking-wider">
+            {officesHeader.badge || 'Directory'}
+          </span>
           <h2 className="text-2xl sm:text-3xl font-extrabold text-[#0A2540] mt-1">
-            Departmental Offices Directory
+            {officesHeader.title}
           </h2>
+          {officesHeader.content && (
+            <p className="text-sm text-[#667085] mt-2">{officesHeader.content}</p>
+          )}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          {offices.map((off, idx) => (
-            <div key={idx} className="bg-white p-5 rounded-2xl border border-[#E5EAF0] shadow-2xs">
+          {offices.map((off) => (
+            <div key={off.id} className="bg-white p-5 rounded-2xl border border-[#E5EAF0] shadow-2xs">
               <h4 className="font-bold text-sm text-[#0A2540]">{off.name}</h4>
               <div className="mt-3 space-y-1 text-xs text-slate-600">
                 <div><strong>Email:</strong> {off.email}</div>

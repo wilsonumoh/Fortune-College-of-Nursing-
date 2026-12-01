@@ -24,12 +24,14 @@ import {
   doc,
   getDoc,
   getDocs,
+  limit,
   onSnapshot,
   query,
   serverTimestamp,
   setDoc,
   updateDoc,
   where,
+  writeBatch,
 } from 'firebase/firestore';
 import firebaseConfig from '../../firebase-applet-config.json';
 import {
@@ -63,7 +65,9 @@ import {
   Programme,
   ProgrammeInquiry,
   QuickHighlight,
+  SiteCard,
   SiteCardImages,
+  SiteCardPage,
   Testimonial,
   User,
   UserRole,
@@ -95,6 +99,7 @@ const STORAGE_KEYS = {
   ALUMNI: 'fcn_alumni',
   CONTACT_MESSAGES: 'fcn_contact_messages',
   PASSWORD_RESET_REQUESTS: 'fcn_password_reset_requests',
+  SITE_CARDS: 'fcn_site_cards',
 };
 
 const PUBLIC_VISITOR: User = {
@@ -1284,6 +1289,1352 @@ const STAFF_AND_GOVERNANCE_ROLES: UserRole[] = [
   'admin',
 ];
 
+const DEFAULT_SITE_CARDS: SiteCard[] = [
+  // --- HOME PAGE CARDS & HEADERS ---
+  {
+    id: 'home-hero-showcase',
+    page: 'home',
+    section: 'hero-showcase',
+    badge: 'Active Clinical Posting',
+    title: 'Advanced Simulation Center',
+    subtitle: 'Live Clinical Practicum & Patient Telemetry',
+    content: 'Live clinical simulation preview',
+    sortOrder: 1,
+  },
+  {
+    id: 'home-hero-lead-card',
+    page: 'home',
+    section: 'hero-lead-card',
+    badge: 'Admissions Office',
+    subtitle: 'Response within 24h',
+    title: 'Request Programme Information',
+    content: 'Receive our clinical prospectus, tuition fee schedule, and screening requirements.',
+    sortOrder: 2,
+  },
+  {
+    id: 'home-programmes-header',
+    page: 'home',
+    section: 'section-header',
+    badge: 'Curriculum & Qualifications',
+    title: 'Our Academic Programmes',
+    content:
+      'Accredited pathways in professional nursing, maternal health, surgical theaters, and critical care designed to meet global healthcare demands.',
+    sortOrder: 3,
+  },
+  {
+    id: 'home-why-campus-card',
+    page: 'home',
+    section: 'why-choose',
+    badge: 'Explore Our Campus',
+    title: 'Main Collegiate Quadrangle, Simulation Wing & Medical Library',
+    content: 'Explore our campus virtual tour featuring clinical simulation labs and medical library.',
+    sortOrder: 4,
+  },
+  {
+    id: 'home-why-header',
+    page: 'home',
+    section: 'why-choose',
+    badge: 'Institutional Distinction',
+    title: 'Why Choose Fortune College of Nursing?',
+    content:
+      'We cultivate compassionate, clinically acute healthcare leaders through proven pedagogical standards and direct clinical accountability.',
+    bullets: [
+      'Distinguished doctoral & master-prepared nursing faculty',
+      'Certified clinical preceptors with active hospital bedside practice',
+      'High-fidelity simulation suites with advanced telemetry manikins',
+      '1-on-1 personalized academic advisory and mentorship',
+      'Guaranteed hospital rotations across 18 regional medical centers',
+      'Comprehensive digital clinical logbook and learning portal',
+      '24/7 dedicated nursing skills lab open-access practice',
+      'Dedicated NCLEX & Council professional board examination coaching',
+      '98% graduate employment within 6 months of licensing',
+    ],
+    sortOrder: 5,
+  },
+  {
+    id: 'home-clinical-header',
+    page: 'home',
+    section: 'section-header',
+    badge: 'Dedicated Clinical Training Engine',
+    title: 'Learn. Practice. Demonstrate. Become Competent.',
+    content:
+      'Nursing is fundamentally an applied clinical science. We combine classroom academic theory with supervised bedside rotations to transform aspiring learners into fearless, patient-centered practitioners.',
+    sortOrder: 6,
+  },
+  {
+    id: 'home-clinical-card-1',
+    page: 'home',
+    section: 'clinical-cards',
+    badge: '18 Partner Hospitals',
+    title: 'Clinical Rotations',
+    subtitle: 'View Training Standard',
+    content:
+      'Structured hospital placements across intensive care, maternal units, pediatrics, and surgical theaters.',
+    sortOrder: 7,
+  },
+  {
+    id: 'home-clinical-card-2',
+    page: 'home',
+    section: 'clinical-cards',
+    badge: '24/7 Practice Suites',
+    title: 'Skills Laboratory',
+    subtitle: 'View Training Standard',
+    content:
+      'Master foundational nursing procedures, IV access, catheterization, and sterile dressing in safe environments.',
+    sortOrder: 8,
+  },
+  {
+    id: 'home-clinical-card-3',
+    page: 'home',
+    section: 'clinical-cards',
+    badge: 'Telemetry & Audio Sync',
+    title: 'Simulation Training',
+    subtitle: 'View Training Standard',
+    content:
+      'Computerized high-fidelity manikins providing real-time vitals and simulating acute cardiac and obstetric crises.',
+    sortOrder: 9,
+  },
+  {
+    id: 'home-clinical-card-4',
+    page: 'home',
+    section: 'clinical-cards',
+    badge: 'Real-Time Tracking',
+    title: 'Digital Clinical Logbook',
+    subtitle: 'View Training Standard',
+    content:
+      'Students log bedside procedures, case reflections, and hours for direct electronic preceptor verification.',
+    sortOrder: 10,
+  },
+  {
+    id: 'home-clinical-card-5',
+    page: 'home',
+    section: 'clinical-cards',
+    badge: 'OSCE Standardized',
+    title: 'Competency Assessment',
+    subtitle: 'View Training Standard',
+    content:
+      'Objective Structured Clinical Examinations (OSCE) and milestone competency sign-offs before licensing.',
+    sortOrder: 11,
+  },
+  {
+    id: 'home-clinical-card-6',
+    page: 'home',
+    section: 'clinical-cards',
+    badge: '1:6 Preceptor Ratio',
+    title: 'Clinical Instructors',
+    subtitle: 'View Training Standard',
+    content:
+      'Dedicated preceptors bridging theoretical classroom concepts with acute clinical reality and bedside empathy.',
+    sortOrder: 12,
+  },
+  {
+    id: 'home-clinical-cta',
+    page: 'home',
+    section: 'cta-banner',
+    badge: 'Explore Clinical Training',
+    title: 'Ready to explore our Clinical Training Management System?',
+    content:
+      'Inspect clinical logbook tracking, hospital preceptor allocations, and automated skills competency assessment rubrics.',
+    sortOrder: 13,
+  },
+  {
+    id: 'home-admissions-header',
+    page: 'home',
+    section: 'section-header',
+    badge: 'Clear, Transparent Admissions',
+    title: 'Your Journey to Nursing Education Starts Here',
+    subtitle: 'Priority admissions review currently active for 2026/2027 academic session.',
+    content:
+      'Follow our 8-step guided pathway from application submission to matriculation into the nursing profession.',
+    sortOrder: 14,
+  },
+  {
+    id: 'home-admission-step-1',
+    page: 'home',
+    section: 'admission-steps',
+    badge: '01',
+    title: 'Explore Programmes',
+    subtitle: 'Phase 1 Milestone',
+    content: 'Browse our accredited B.N.Sc., RN Diploma, and Specialized Post-Basic tracks.',
+    sortOrder: 15,
+  },
+  {
+    id: 'home-admission-step-2',
+    page: 'home',
+    section: 'admission-steps',
+    badge: '02',
+    title: 'Check Requirements',
+    subtitle: 'Phase 1 Milestone',
+    content: 'Verify high school credits in biological sciences or active RN licensure.',
+    sortOrder: 16,
+  },
+  {
+    id: 'home-admission-step-3',
+    page: 'home',
+    section: 'admission-steps',
+    badge: '03',
+    title: 'Apply Online',
+    subtitle: 'Phase 2 Milestone',
+    content: 'Complete the standardized digital application form in under 15 minutes.',
+    sortOrder: 17,
+  },
+  {
+    id: 'home-admission-step-4',
+    page: 'home',
+    section: 'admission-steps',
+    badge: '04',
+    title: 'Upload Documents',
+    subtitle: 'Phase 2 Milestone',
+    content: 'Submit official transcripts, identification, and medical clearance certificates.',
+    sortOrder: 18,
+  },
+  {
+    id: 'home-admission-step-5',
+    page: 'home',
+    section: 'admission-steps',
+    badge: '05',
+    title: 'Screening & Interview',
+    subtitle: 'Phase 3 Milestone',
+    content: 'Attend the collegiate oral aptitude evaluation and vocation assessment.',
+    sortOrder: 19,
+  },
+  {
+    id: 'home-admission-step-6',
+    page: 'home',
+    section: 'admission-steps',
+    badge: '06',
+    title: 'Admission Decision',
+    subtitle: 'Phase 3 Milestone',
+    content: 'Receive your formal electronic letter of provisional admission.',
+    sortOrder: 20,
+  },
+  {
+    id: 'home-admission-step-7',
+    page: 'home',
+    section: 'admission-steps',
+    badge: '07',
+    title: 'Accept Admission',
+    subtitle: 'Phase 4 Milestone',
+    content: 'Accept your provisional admission through the applicant portal securely.',
+    sortOrder: 21,
+  },
+  {
+    id: 'home-admission-step-8',
+    page: 'home',
+    section: 'admission-steps',
+    badge: '08',
+    title: 'Complete Registration',
+    subtitle: 'Phase 4 Milestone',
+    content: 'Register semester courses, access clinical uniforms, and receive student ID.',
+    sortOrder: 22,
+  },
+  {
+    id: 'home-portals-header',
+    page: 'home',
+    section: 'section-header',
+    badge: 'Integrated Digital Campus Ecosystem',
+    title: 'Role-Based Institutional Portals',
+    content:
+      'Authenticate with your institutional credentials or register an account for your role to access dedicated campus dashboards.',
+    sortOrder: 23,
+  },
+  {
+    id: 'home-portal-applicant',
+    page: 'home',
+    section: 'portal-cards',
+    badge: 'Prospective Students',
+    title: 'Applicant Portal',
+    subtitle: 'Login or Self-Sign Up',
+    content:
+      'Track admission status, upload WAEC/high school transcripts, view screening dates, and accept offers.',
+    linkUrl: 'applicant',
+    sortOrder: 24,
+  },
+  {
+    id: 'home-portal-student',
+    page: 'home',
+    section: 'portal-cards',
+    badge: 'Enrolled Undergraduates',
+    title: 'Student Academic Portal',
+    subtitle: 'Student Login or Sign Up',
+    content:
+      'Semester course registration, lecture timetables, exam results, clinical logbook entries, and tuition ledger.',
+    linkUrl: 'student',
+    sortOrder: 25,
+  },
+  {
+    id: 'home-portal-parent',
+    page: 'home',
+    section: 'portal-cards',
+    badge: 'Family & Guardians',
+    title: 'Parent & Guardian Portal',
+    subtitle: 'Guardian Login or Sign Up',
+    content:
+      'Monitor ward academic examination performance, hospital clinical attendance compliance, and tuition balances.',
+    linkUrl: 'parent',
+    sortOrder: 26,
+  },
+  {
+    id: 'home-portal-clinical_instructor',
+    page: 'home',
+    section: 'portal-cards',
+    badge: 'Clinical Educators',
+    title: 'Clinical Instructor Portal',
+    subtitle: 'Institutional Staff Login',
+    content:
+      'Hospital ward rotation rosters, verify student bedside clinical procedure logs, and evaluate 10 OSCE competencies.',
+    linkUrl: 'clinical_instructor',
+    sortOrder: 27,
+  },
+  {
+    id: 'home-portal-lecturer',
+    page: 'home',
+    section: 'portal-cards',
+    badge: 'Academic Lecturers',
+    title: 'Faculty & Lecturer Portal',
+    subtitle: 'Institutional Faculty Login',
+    content:
+      'Assigned collegiate courses, Continuous Assessment score entry, lecture syllabi, and student mentorship.',
+    linkUrl: 'lecturer',
+    sortOrder: 28,
+  },
+  {
+    id: 'home-portal-examination_officer',
+    page: 'home',
+    section: 'portal-cards',
+    badge: 'Registrar & Senate',
+    title: 'Examination Board Portal',
+    subtitle: 'Senate & Exam Officer Login',
+    content:
+      'Grade moderation sheets, CGPA audits, Senate sign-offs, official academic transcripts, and licensing clearance.',
+    linkUrl: 'examination_officer',
+    sortOrder: 29,
+  },
+  {
+    id: 'home-portal-admissions_officer',
+    page: 'home',
+    section: 'portal-cards',
+    badge: 'Admissions Directorate',
+    title: 'Admissions Officer Portal',
+    subtitle: 'Directorate Staff Login',
+    content:
+      'Screen candidate credentials, manage lead inquiries pipeline, schedule oral interviews, and issue offer letters.',
+    linkUrl: 'admissions_officer',
+    sortOrder: 30,
+  },
+  {
+    id: 'home-portal-finance_officer',
+    page: 'home',
+    section: 'portal-cards',
+    badge: 'Bursary Department',
+    title: 'Bursary & Finance Portal',
+    subtitle: 'Bursary Officer Login',
+    content:
+      'Tuition and clinical levy invoices, record bank wire payments, issue official receipts, and financial clearances.',
+    linkUrl: 'finance_officer',
+    sortOrder: 31,
+  },
+  {
+    id: 'home-portal-librarian',
+    page: 'home',
+    section: 'portal-cards',
+    badge: 'Health Sciences Library',
+    title: 'Medical Librarian Portal',
+    subtitle: 'Library Staff Login',
+    content:
+      'Catalogue holdings management, physical book check-in/out, PubMed and clinical journal database subscriptions.',
+    linkUrl: 'librarian',
+    sortOrder: 32,
+  },
+  {
+    id: 'home-portal-student_affairs',
+    page: 'home',
+    section: 'portal-cards',
+    badge: 'Student Services',
+    title: 'Student Affairs & Housing',
+    subtitle: 'Student Affairs Login',
+    content:
+      'Hostel room bed allocations across residential halls, clinical immunization tracking, and student welfare.',
+    linkUrl: 'student_affairs',
+    sortOrder: 33,
+  },
+  {
+    id: 'home-portal-admin',
+    page: 'home',
+    section: 'portal-cards',
+    badge: 'Executive Provost',
+    title: 'Admin & CMS Dashboard',
+    subtitle: 'Executive Admin Login',
+    content:
+      'Centralized institution controls, manage website CMS, hero configuration, stats, and collegiate audit logs.',
+    linkUrl: 'admin',
+    sortOrder: 34,
+  },
+  {
+    id: 'home-portal-alumni',
+    page: 'home',
+    section: 'portal-cards',
+    badge: 'Global Graduates',
+    title: 'Alumni Global Network',
+    subtitle: 'Alumni Login or Sign Up',
+    content:
+      'Directory of 3,400+ practicing nurses worldwide, international board transcript verification, and student mentorship.',
+    linkUrl: 'alumni',
+    sortOrder: 35,
+  },
+  {
+    id: 'home-testimonials-header',
+    page: 'home',
+    section: 'section-header',
+    badge: 'Graduate Outcomes & Impact',
+    title: 'What Our Students & Alumni Say',
+    subtitle: 'Verified Alumni Cohorts · Live CMS Managed',
+    content:
+      'Read authentic stories from Fortune nurses saving lives and advancing clinical standards across leading healthcare systems.',
+    sortOrder: 36,
+  },
+  {
+    id: 'home-news-header',
+    page: 'home',
+    section: 'section-header',
+    badge: 'Collegiate Bulletin',
+    title: 'Latest News & Events',
+    content: 'Stay informed with academic schedules, simulation lab updates, and clinical colloquiums.',
+    sortOrder: 37,
+  },
+  {
+    id: 'home-gallery-header',
+    page: 'home',
+    section: 'section-header',
+    badge: 'Visual Environment',
+    title: 'Explore Fortune College',
+    content:
+      'Inspect our high-fidelity simulation labs, collegiate classrooms, clinical rotation sites, and student study centers.',
+    sortOrder: 38,
+  },
+  {
+    id: 'home-newsletter-card',
+    page: 'home',
+    section: 'newsletter',
+    badge: 'Collegiate Newsletter & Admission Advisories',
+    title: 'Stay Updated With Campus News',
+    subtitle: 'Zero spam. Unsubscribe at any time.',
+    content:
+      'Subscribe to receive academic deadline alerts, clinical symposium invitations, and licensing examination schedules.',
+    sortOrder: 39,
+  },
+
+  // --- ABOUT US PAGE ---
+  {
+    id: 'about-hero',
+    page: 'about',
+    section: 'page-hero',
+    badge: 'About Our Institution',
+    title: 'Shaping the Future of Compassionate, Evidence-Based Healthcare',
+    content:
+      'Founded on principles of clinical excellence, ethical integrity, and technological innovation, Fortune College of Nursing has prepared over 3,400 practicing nurses serving across premier hospitals worldwide.',
+    sortOrder: 40,
+  },
+  {
+    id: 'about-pillar-mission',
+    page: 'about',
+    section: 'mission-pillars',
+    badge: 'Mission',
+    title: 'Our Mission',
+    content:
+      'To educate and empower visionary nursing leaders through rigorous biomedical scholarship, intensive clinical immersion, and a relentless dedication to compassionate patient care.',
+    sortOrder: 41,
+  },
+  {
+    id: 'about-pillar-vision',
+    page: 'about',
+    section: 'mission-pillars',
+    badge: 'Vision',
+    title: 'Our Vision',
+    content:
+      'To be the premier collegiate institution for nursing education recognized globally for clinical competence, cutting-edge simulation pedagogy, and research-driven healthcare outcomes.',
+    sortOrder: 42,
+  },
+  {
+    id: 'about-pillar-values',
+    page: 'about',
+    section: 'mission-pillars',
+    badge: 'Values',
+    title: 'Core Values',
+    content: 'Foundational pillars guiding every student nurse and faculty preceptor.',
+    bullets: [
+      'Clinical Competence & Precision',
+      'Patient-Centered Compassion & Empathy',
+      'Bioethical Integrity & Professionalism',
+      'Innovation in Simulation & Technology',
+    ],
+    sortOrder: 43,
+  },
+  {
+    id: 'about-provost-message',
+    page: 'about',
+    section: 'provost-message',
+    badge: 'Welcome Message',
+    title: '"Nursing is Not Just a Profession — It is a Sacred Clinical Commitment"',
+    subtitle: 'Prof. Arthur Vance, Ph.D., RN | Provost & CEO, Fortune College',
+    content:
+      'At Fortune College of Nursing, our philosophy is anchored in one truth: the hospital bed is where theory meets human dignity. Every lecture, every anatomy dissection, and every simulation session is engineered to build nurses who can respond with absolute confidence and heartfelt empathy in moments of acute medical crisis.\n\nOur graduates are celebrated across intensive care units, emergency departments, surgical theatres, and community health centers worldwide because they train with high-fidelity technologies and complete over 1,400 hours of direct supervised hospital rotations.\n\nI invite you to explore our campus, tour our state-of-the-art simulation hospital, and take the first step toward a distinguished nursing calling.',
+    sortOrder: 44,
+  },
+  {
+    id: 'about-leadership-header',
+    page: 'about',
+    section: 'section-header',
+    badge: 'Academic Governance',
+    title: 'Collegiate Leadership & Deans',
+    content:
+      'Distinguished clinical scholars and nurse leaders steering our academic mission and accreditation standards.',
+    sortOrder: 45,
+  },
+  {
+    id: 'about-leader-1',
+    page: 'about',
+    section: 'leadership',
+    badge: 'Provost & Chief Executive Officer',
+    title: 'Prof. Arthur Vance, Ph.D., RN, FAAN',
+    subtitle: 'Ph.D. Nursing Sciences (Edinburgh), M.Sc. Nursing Education, RN, RM',
+    content:
+      'Over 28 years in academic nursing leadership, clinical research in maternal-child health, and curriculum reform across international healthcare institutions.',
+    linkUrl: 'aboutProvostPhoto',
+    sortOrder: 46,
+  },
+  {
+    id: 'about-leader-2',
+    page: 'about',
+    section: 'leadership',
+    badge: 'Dean of Nursing & Clinical Sciences',
+    title: 'Dr. Evelyn Montgomery, DNP, APRN, FNP-BC',
+    subtitle: 'Doctor of Nursing Practice (Johns Hopkins), Family Nurse Practitioner',
+    content:
+      'Pioneered advanced patient simulation protocols, active member of the National Nursing Accreditation Council, and published author in critical care nursing ethics.',
+    linkUrl: 'aboutDeanPhoto',
+    sortOrder: 47,
+  },
+  {
+    id: 'about-leader-3',
+    page: 'about',
+    section: 'leadership',
+    badge: 'Director of Clinical Affiliations & Preceptorship',
+    title: 'Dr. Linda Morris, RN, MSN, CCRN',
+    subtitle: "MSN Nursing Education (King’s College), Certified Critical Care Registered Nurse",
+    content:
+      'Manages hospital rotation placements across 18 regional tertiary hospital centers with over 15 years as an intensive care head preceptor.',
+    linkUrl: 'aboutAffiliationsDirectorPhoto',
+    sortOrder: 48,
+  },
+  {
+    id: 'about-leader-4',
+    page: 'about',
+    section: 'leadership',
+    badge: 'Director of Academic Research & Community Health',
+    title: 'Dr. Raymond Chen, Ph.D., MPH',
+    subtitle: 'Ph.D. Epidemiology & Community Health, MPH (Harvard T.H. Chan)',
+    content:
+      'Directs community nursing outreach programs, epidemiologic surveillance studies, and interprofessional healthcare collaborative initiatives.',
+    linkUrl: 'aboutResearchDirectorPhoto',
+    sortOrder: 49,
+  },
+  {
+    id: 'about-timeline-header',
+    page: 'about',
+    section: 'section-header',
+    badge: 'Our Heritage',
+    title: 'A Quarter Century of Clinical Distinction',
+    content:
+      'Key milestones marking our journey from foundation to national leadership in healthcare education.',
+    sortOrder: 50,
+  },
+  {
+    id: 'about-milestone-1',
+    page: 'about',
+    section: 'milestones',
+    badge: '1999',
+    title: 'Founding of the College',
+    content: 'Established with an initial cohort of 40 diploma nursing students and 4 clinical faculty.',
+    sortOrder: 51,
+  },
+  {
+    id: 'about-milestone-2',
+    page: 'about',
+    section: 'milestones',
+    badge: '2006',
+    title: 'National Accreditation',
+    content: 'Earned maximum 5-year full accreditation status from the National Nursing & Midwifery Council.',
+    sortOrder: 52,
+  },
+  {
+    id: 'about-milestone-3',
+    page: 'about',
+    section: 'milestones',
+    badge: '2014',
+    title: 'Advanced Simulation Center Opening',
+    content: 'Unveiled the 12-bed High-Fidelity ICU, Maternal, and Trauma Simulation Suites.',
+    sortOrder: 53,
+  },
+  {
+    id: 'about-milestone-4',
+    page: 'about',
+    section: 'milestones',
+    badge: '2020',
+    title: 'Collegiate Degree Transition',
+    content: 'Introduced the comprehensive 4-Year Bachelor of Nursing Science (B.N.Sc.) degree.',
+    sortOrder: 54,
+  },
+  {
+    id: 'about-milestone-5',
+    page: 'about',
+    section: 'milestones',
+    badge: '2025',
+    title: 'Global Nursing Partnership',
+    content: 'Established exchange affiliations with NHS Trust hospitals and international nursing boards.',
+    sortOrder: 55,
+  },
+
+  // --- PROGRAMMES PAGE ---
+  {
+    id: 'programmes-hero',
+    page: 'programmes',
+    section: 'page-hero',
+    badge: 'Academic Catalogue',
+    title: 'Accredited Nursing & Healthcare Programmes',
+    content:
+      'Explore our comprehensive undergraduate, post-basic, and specialized nursing degrees designed to meet national licensure requirements and international clinical competencies.',
+    sortOrder: 56,
+  },
+
+  // --- CLINICAL TRAINING PAGE ---
+  {
+    id: 'clinical-hero',
+    page: 'clinical-training',
+    section: 'page-hero',
+    badge: 'Clinical Education & Practice',
+    title: 'Where Rigorous Science Meets Hands-On Healing',
+    content:
+      'Every student nurse completes over 1,400 hours of direct hospital rotations and immersive simulation training under the mentorship of licensed clinical preceptors.',
+    sortOrder: 57,
+  },
+  {
+    id: 'clinical-stat-1',
+    page: 'clinical-training',
+    section: 'clinical-stats',
+    badge: '1,400+',
+    title: 'Supervised Clinical Hours',
+    content: 'Exceeding national board minimums across acute, specialty, and community care.',
+    sortOrder: 58,
+  },
+  {
+    id: 'clinical-stat-2',
+    page: 'clinical-training',
+    section: 'clinical-stats',
+    badge: '12 Suites',
+    title: 'Advanced Simulation Labs',
+    content: 'High-fidelity programmable manikins with debriefing video feedback rooms.',
+    sortOrder: 59,
+  },
+  {
+    id: 'clinical-stat-3',
+    page: 'clinical-training',
+    section: 'clinical-stats',
+    badge: '18 Hospitals',
+    title: 'Accredited Clinical Sites',
+    content: 'Tertiary teaching facilities and community healthcare networks.',
+    sortOrder: 60,
+  },
+  {
+    id: 'clinical-stat-4',
+    page: 'clinical-training',
+    section: 'clinical-stats',
+    badge: '1 : 6',
+    title: 'Preceptor-to-Student Ratio',
+    content: 'Personalized supervision ensuring safety, procedural feedback, and competence.',
+    sortOrder: 61,
+  },
+  {
+    id: 'clinical-labs-header',
+    page: 'clinical-training',
+    section: 'section-header',
+    badge: 'Simulation Hospital',
+    title: 'State-of-the-Art Clinical Skills Suites',
+    content:
+      'Practice high-stakes interventions safely in an environment identical to modern hospital intensive care and surgical units.',
+    sortOrder: 62,
+  },
+  {
+    id: 'clinical-lab-1',
+    page: 'clinical-training',
+    section: 'simulation-labs',
+    title: 'High-Acuity ICU & Critical Care Suite',
+    subtitle: '6 ICU Bay Beds • Philips Telemetry • Hamilton Ventilators • Crash Carts',
+    content:
+      'Simulates intensive care monitoring, invasive mechanical ventilation, arterial line care, and cardiac telemetry on computerized manikins with programmable vital deterioration.',
+    linkUrl: 'clinicalIcuLab',
+    sortOrder: 63,
+  },
+  {
+    id: 'clinical-lab-2',
+    page: 'clinical-training',
+    section: 'simulation-labs',
+    title: 'Obstetrics & Neonatal Resuscitation Unit',
+    subtitle: 'Noelle Maternal Simulator • Panda Infant Warmers • Fetal Heart Monitors',
+    content:
+      'Hands-on practice in normal vaginal delivery, vacuum extraction, shoulder dystocia management, postpartum hemorrhage control, and neonatal APGAR stabilization.',
+    linkUrl: 'clinicalObstetricsLab',
+    sortOrder: 64,
+  },
+  {
+    id: 'clinical-lab-3',
+    page: 'clinical-training',
+    section: 'simulation-labs',
+    title: 'Trauma & Emergency Simulation Room',
+    subtitle: 'SimMan 3G Manikins • Defibrillators • Central Venous Catheter Stations',
+    content:
+      'High-stress trauma resuscitation simulations featuring triage prioritization, chest tube insertion assistance, rapid blood transfusion, and ACLS cardiac protocols.',
+    linkUrl: 'clinicalTraumaLab',
+    sortOrder: 65,
+  },
+  {
+    id: 'clinical-lab-4',
+    page: 'clinical-training',
+    section: 'simulation-labs',
+    title: 'Foundational Bedside Skills Ward',
+    subtitle: '16 Hospital Beds • Infusion Pumps • Virtual Medication Pyxis Dispenser',
+    content:
+      'Dedicated to perfect mastery of aseptic technique, sterile surgical dressing, urinary catheterization, intramuscular injections, and patient mobility ergonomics.',
+    linkUrl: 'clinicalFoundationalLab',
+    sortOrder: 66,
+  },
+  {
+    id: 'clinical-hospitals-header',
+    page: 'clinical-training',
+    section: 'section-header',
+    badge: 'Hospital Placements',
+    title: 'Regional Teaching Hospital Network',
+    content:
+      'Fortune College has formal clinical training affiliations with premier tertiary and regional healthcare systems.',
+    sortOrder: 67,
+  },
+  {
+    id: 'clinical-hospital-1',
+    page: 'clinical-training',
+    section: 'hospital-partners',
+    badge: '850 Beds',
+    title: 'Metropolitan General Hospital',
+    subtitle: 'Level 1 Trauma & Tertiary Referral Center',
+    content: 'Critical Care, Trauma, General Surgery',
+    sortOrder: 68,
+  },
+  {
+    id: 'clinical-hospital-2',
+    page: 'clinical-training',
+    section: 'hospital-partners',
+    badge: '420 Beds',
+    title: "St. Jude Women & Children’s Hospital",
+    subtitle: 'Specialist Maternal & Pediatric Center',
+    content: 'Obstetrics, NICU, Pediatric Oncology',
+    sortOrder: 69,
+  },
+  {
+    id: 'clinical-hospital-3',
+    page: 'clinical-training',
+    section: 'hospital-partners',
+    badge: '12 Centers',
+    title: 'Grace Community Healthcare Network',
+    subtitle: 'Comprehensive Primary & Preventive Care',
+    content: 'Public Health, Immunization, Family Nursing',
+    sortOrder: 70,
+  },
+  {
+    id: 'clinical-hospital-4',
+    page: 'clinical-training',
+    section: 'hospital-partners',
+    badge: '300 Beds',
+    title: 'Mercy Heart & Vascular Institute',
+    subtitle: 'Cardiothoracic Specialized Hospital',
+    content: 'Cardiac ICU, Catheterization Lab, Telemetry',
+    sortOrder: 71,
+  },
+  {
+    id: 'clinical-hospital-5',
+    page: 'clinical-training',
+    section: 'hospital-partners',
+    badge: '220 Beds',
+    title: 'Valley Mental Health & Psychiatric Center',
+    subtitle: 'Inpatient & Outpatient Behavioral Facility',
+    content: 'Acute Psychiatry, Substance Rehabilitation',
+    sortOrder: 72,
+  },
+  {
+    id: 'clinical-hospital-6',
+    page: 'clinical-training',
+    section: 'hospital-partners',
+    badge: '600 Beds',
+    title: 'St. Mary Regional Medical Center',
+    subtitle: 'Acute Medical-Surgical Teaching Hospital',
+    content: 'Orthopedics, Neurology, Renal Dialysis',
+    sortOrder: 73,
+  },
+  {
+    id: 'clinical-preceptor-cta',
+    page: 'clinical-training',
+    section: 'cta-banner',
+    title: 'Are you a Clinical Supervisor or Preceptor?',
+    content: 'Access the Clinical Instructor Portal to review student logbooks & sign off OSCEs.',
+    sortOrder: 74,
+  },
+
+  // --- ADMISSIONS PAGE ---
+  {
+    id: 'admissions-hero',
+    page: 'admissions',
+    section: 'page-hero',
+    badge: 'Admissions 2026/2027 Academic Session',
+    title: 'Begin Your Journey to Nursing Distinction',
+    content:
+      'Applications are now open for the upcoming academic session. Review entry guidelines, application schedules, and tuition structures below.',
+    sortOrder: 75,
+  },
+  {
+    id: 'admissions-steps-header',
+    page: 'admissions',
+    section: 'section-header',
+    badge: 'Step-by-Step',
+    title: 'Admission Process & Milestones',
+    content: 'Follow our structured review stages to complete matriculation.',
+    sortOrder: 76,
+  },
+  {
+    id: 'admissions-step-1',
+    page: 'admissions',
+    section: 'admission-steps',
+    badge: '01',
+    title: 'Submit Online Application',
+    content:
+      'Complete the student profile, select your target nursing programme, and pay the registration application fee.',
+    sortOrder: 77,
+  },
+  {
+    id: 'admissions-step-2',
+    page: 'admissions',
+    section: 'admission-steps',
+    badge: '02',
+    title: 'Credential & Transcript Upload',
+    content:
+      'Upload certified secondary school results (O/L, High School Diploma), WAEC/NECO/SAT transcripts, and personal statement.',
+    sortOrder: 78,
+  },
+  {
+    id: 'admissions-step-3',
+    page: 'admissions',
+    section: 'admission-steps',
+    badge: '03',
+    title: 'College Entrance Screening',
+    content:
+      'Participate in the computer-based entrance examination covering Biology, Chemistry, Physics, and English Language.',
+    sortOrder: 79,
+  },
+  {
+    id: 'admissions-step-4',
+    page: 'admissions',
+    section: 'admission-steps',
+    badge: '04',
+    title: 'Oral Interview & Panel Review',
+    content:
+      'Shortlisted candidates meet with the Admissions Committee and Clinical Nursing Faculty for holistic suitability evaluation.',
+    sortOrder: 80,
+  },
+  {
+    id: 'admissions-step-5',
+    page: 'admissions',
+    section: 'admission-steps',
+    badge: '05',
+    title: 'Provisional Admission Offer',
+    content:
+      'Successful candidates receive digital admission notification and provisional acceptance documentation via the portal.',
+    sortOrder: 81,
+  },
+  {
+    id: 'admissions-step-6',
+    page: 'admissions',
+    section: 'admission-steps',
+    badge: '06',
+    title: 'Offer Acceptance & Medical Clearance',
+    content:
+      'Confirm your admission acceptance, submit clinical immunization records (Hep B, TB, Tetanus), and pay tuition deposit.',
+    sortOrder: 82,
+  },
+  {
+    id: 'admissions-tuition-header',
+    page: 'admissions',
+    section: 'section-header',
+    badge: 'Transparency',
+    title: 'Tuition & Clinical Training Schedule',
+    content:
+      'Approved standard fees for the 2026/2027 academic session. All clinical consumables and simulation lab access included.',
+    sortOrder: 83,
+  },
+  {
+    id: 'admissions-tuition-1',
+    page: 'admissions',
+    section: 'tuition-schedule',
+    badge: '4 Years',
+    title: 'Bachelor of Nursing Science (B.N.Sc.)',
+    subtitle: '$4,200 / ₦3,800,000',
+    content: '$650 / ₦600,000',
+    linkUrl: 'Optional',
+    sortOrder: 84,
+  },
+  {
+    id: 'admissions-tuition-2',
+    page: 'admissions',
+    section: 'tuition-schedule',
+    badge: '18 Months',
+    title: 'Post-Basic Perioperative Nursing',
+    subtitle: '$3,100 / ₦2,700,000',
+    content: '$550 / ₦500,000',
+    linkUrl: 'Optional',
+    sortOrder: 85,
+  },
+  {
+    id: 'admissions-tuition-3',
+    page: 'admissions',
+    section: 'tuition-schedule',
+    badge: '3 Years',
+    title: 'Basic Midwifery (RM)',
+    subtitle: '$3,600 / ₦3,200,000',
+    content: '$600 / ₦550,000',
+    linkUrl: 'Optional',
+    sortOrder: 86,
+  },
+  {
+    id: 'admissions-tuition-4',
+    page: 'admissions',
+    section: 'tuition-schedule',
+    badge: '1 Year',
+    title: 'Emergency & Critical Care Diploma',
+    subtitle: '$2,800 / ₦2,400,000',
+    content: '$500 / ₦450,000',
+    linkUrl: 'Optional',
+    sortOrder: 87,
+  },
+  {
+    id: 'admissions-faqs-header',
+    page: 'admissions',
+    section: 'section-header',
+    badge: 'Help & Answers',
+    title: 'Frequently Asked Questions',
+    content: 'Have questions about applying or requirements? Find clear answers below.',
+    sortOrder: 88,
+  },
+  {
+    id: 'admissions-faq-1',
+    page: 'admissions',
+    section: 'faqs',
+    title: 'What are the minimum academic requirements for undergraduate admission?',
+    content:
+      'Applicants must possess a minimum of five (5) credit passes in English Language, Mathematics, Biology, Chemistry, and Physics in GCE/WAEC/NECO/SSCE or equivalent foreign high school diploma obtained in not more than two sittings.',
+    sortOrder: 89,
+  },
+  {
+    id: 'admissions-faq-2',
+    page: 'admissions',
+    section: 'faqs',
+    title: 'Is Fortune College of Nursing accredited by the national nursing council?',
+    content:
+      'Yes. Fortune College holds full institutional and collegiate accreditation from the Nursing and Midwifery Council, as well as the National Universities Commission for collegiate nursing science awards.',
+    sortOrder: 90,
+  },
+  {
+    id: 'admissions-faq-3',
+    page: 'admissions',
+    section: 'faqs',
+    title: 'Are clinical rotations guaranteed for all admitted students?',
+    content:
+      'Yes. Every student is formally allocated clinical rotations across our 18 accredited tertiary hospital partners, with supervised shifts starting from the second year of study.',
+    sortOrder: 91,
+  },
+  {
+    id: 'admissions-faq-4',
+    page: 'admissions',
+    section: 'faqs',
+    title: 'Can I transfer credits from another collegiate nursing school?',
+    content:
+      'Transfer applications are reviewed on a case-by-case basis. Candidates must present official academic transcripts directly from their previous accredited institution with a minimum CGPA of 3.0.',
+    sortOrder: 92,
+  },
+  {
+    id: 'admissions-faq-5',
+    page: 'admissions',
+    section: 'faqs',
+    title: 'Are installment payment plans available for tuition?',
+    content:
+      'Yes. The Bursary Department offers a flexible three-installment payment arrangement per academic session for qualified candidates.',
+    sortOrder: 93,
+  },
+
+  // --- FACULTY PAGE ---
+  {
+    id: 'faculty-hero',
+    page: 'faculty',
+    section: 'page-hero',
+    badge: 'Academic Departments & Faculty',
+    title: 'World-Class Educators & Clinical Preceptors',
+    content:
+      'Meet our distinguished faculty members, clinical nurse specialists, and academic researchers committed to mentoring future healthcare leaders.',
+    sortOrder: 94,
+  },
+  {
+    id: 'faculty-directory-header',
+    page: 'faculty',
+    section: 'section-header',
+    title: 'Faculty Directory',
+    content: 'Browse our academic professors, lecturers, and clinical instructors.',
+    sortOrder: 95,
+  },
+
+  // --- NEWS & EVENTS PAGE ---
+  {
+    id: 'news-hero',
+    page: 'news-events',
+    section: 'page-hero',
+    badge: 'Campus News & Events',
+    title: 'Latest College Updates, Research & Events',
+    content:
+      'Stay informed with academic schedules, research seminars, matriculation dates, student achievements, and clinical symposiums.',
+    sortOrder: 96,
+  },
+
+  // --- CAMPUS LIFE PAGE ---
+  {
+    id: 'campus-hero',
+    page: 'campus-life',
+    section: 'page-hero',
+    badge: 'Student Life & Residence',
+    title: 'A Supportive, Thriving Campus Community',
+    content:
+      'Experience comfortable on-campus residences, health services, sports, student leadership, and a close-knit cohort of future nursing colleagues.',
+    sortOrder: 97,
+  },
+  {
+    id: 'campus-halls-header',
+    page: 'campus-life',
+    section: 'section-header',
+    badge: 'Accommodation',
+    title: 'On-Campus Student Halls of Residence',
+    subtitle: 'Hostel allocations are managed transparently through the Student Affairs Division.',
+    content:
+      'Safe, serene, and fully-equipped residential housing within walking distance of lecture theatres and simulation suites.',
+    sortOrder: 98,
+  },
+  {
+    id: 'campus-hall-1',
+    page: 'campus-life',
+    section: 'residential-halls',
+    badge: '240 Students',
+    title: 'Florence Nightingale Hall',
+    subtitle: 'Female Residential Hall',
+    content:
+      'En-suite bathrooms, study reading lounge, 24/7 solar backup power, laundry suites, biometric security.',
+    linkUrl: 'campusLifeNightingale',
+    sortOrder: 99,
+  },
+  {
+    id: 'campus-hall-2',
+    page: 'campus-life',
+    section: 'residential-halls',
+    badge: '180 Students',
+    title: 'Mary Seacole Hall',
+    subtitle: 'Female & Post-Basic Residential Wing',
+    content:
+      'Quiet study carrels, high-speed fiber Wi-Fi, air-conditioned rooms, kitchenettes on every floor.',
+    linkUrl: 'campusLifeMarySeacole',
+    sortOrder: 100,
+  },
+  {
+    id: 'campus-hall-3',
+    page: 'campus-life',
+    section: 'residential-halls',
+    badge: '120 Students',
+    title: 'Clara Barton Hall',
+    subtitle: 'Male Nursing Residential Hall',
+    content:
+      'Spacious double-occupancy rooms, recreational common room, campus security patrol, dedicated study hall.',
+    linkUrl: 'campusLifeClaraBarton',
+    sortOrder: 101,
+  },
+  {
+    id: 'campus-amenities-header',
+    page: 'campus-life',
+    section: 'section-header',
+    badge: 'Holistic Well-being',
+    title: 'Student Services & Campus Facilities',
+    content:
+      'Every resource you need to maintain balance, health, and academic excellence during nursing school.',
+    sortOrder: 102,
+  },
+  {
+    id: 'campus-amenity-1',
+    page: 'campus-life',
+    section: 'campus-amenities',
+    title: 'Campus Health & Wellness Center',
+    content:
+      'Full-time nursing staff and attending physician providing triage, routine checkups, immunization, and emergency response.',
+    sortOrder: 103,
+  },
+  {
+    id: 'campus-amenity-2',
+    page: 'campus-life',
+    section: 'campus-amenities',
+    title: 'Nursing Student Association (NUNSA)',
+    content:
+      'Vibrant student government organizing clinical outreach health fairs, academic study circles, mentorship, and social galas.',
+    sortOrder: 104,
+  },
+  {
+    id: 'campus-amenity-3',
+    page: 'campus-life',
+    section: 'campus-amenities',
+    title: 'Healthy Dining & College Cafeteria',
+    content:
+      'Nutritious balanced meals tailored for students on busy lecture schedules and clinical ward shifts.',
+    sortOrder: 105,
+  },
+  {
+    id: 'campus-amenity-4',
+    page: 'campus-life',
+    section: 'campus-amenities',
+    title: 'Sports & Recreational Complex',
+    content:
+      'Badminton and tennis courts, indoor gymnasium, jogging tracks, and wellness yoga sessions to promote mental health.',
+    sortOrder: 106,
+  },
+  {
+    id: 'campus-amenity-5',
+    page: 'campus-life',
+    section: 'campus-amenities',
+    title: 'Counseling & Mental Well-being Unit',
+    content:
+      'Confidential clinical psychologist and academic advising support for handling clinical stress and exam preparation.',
+    sortOrder: 107,
+  },
+  {
+    id: 'campus-amenity-6',
+    page: 'campus-life',
+    section: 'campus-amenities',
+    title: '24/7 Security & Campus Shuttle',
+    content:
+      'Secure gated perimeter, electronic access cards, and dedicated hospital clinical rotation shuttle buses.',
+    sortOrder: 108,
+  },
+
+  // --- LIBRARY PAGE ---
+  {
+    id: 'library-hero',
+    page: 'library',
+    section: 'page-hero',
+    badge: 'Health Sciences Digital Library',
+    title: 'Florence Nightingale Medical & Nursing Library',
+    content:
+      'Access over 14,000 clinical monographs, subscribed international nursing journals, electronic textbooks, and evidence-based medicine databases.',
+    sortOrder: 109,
+  },
+  {
+    id: 'library-db-1',
+    page: 'library',
+    section: 'e-databases',
+    badge: 'Institutional Access',
+    title: 'PubMed / MEDLINE',
+    content: 'Millions of citations and abstracts in biomedical literature and clinical trials.',
+    linkUrl: 'https://pubmed.ncbi.nlm.nih.gov/',
+    sortOrder: 110,
+  },
+  {
+    id: 'library-db-2',
+    page: 'library',
+    section: 'e-databases',
+    badge: 'Institutional Access',
+    title: 'CINAHL Complete',
+    content: 'The authoritative nursing and allied health research and journal database.',
+    linkUrl: 'https://www.ebsco.com/products/research-databases/cinahl-complete',
+    sortOrder: 111,
+  },
+  {
+    id: 'library-db-3',
+    page: 'library',
+    section: 'e-databases',
+    badge: 'Institutional Access',
+    title: 'Cochrane Systematic Reviews',
+    content: 'Gold standard evidence-based medical and nursing clinical intervention studies.',
+    linkUrl: 'https://www.cochranelibrary.com/',
+    sortOrder: 112,
+  },
+  {
+    id: 'library-db-4',
+    page: 'library',
+    section: 'e-databases',
+    badge: 'Institutional Access',
+    title: 'UpToDate Clinical Decision',
+    content: 'Point-of-care clinical guidelines for bedside nurse practitioners and physicians.',
+    linkUrl: 'https://www.uptodate.com/',
+    sortOrder: 113,
+  },
+  {
+    id: 'library-holdings-card',
+    page: 'library',
+    section: 'library-holdings',
+    title: 'Clinical Catalogue Holdings',
+    subtitle: 'Library Administrative Management',
+    badge: 'Open Librarian Portal',
+    content:
+      'Authorized librarians can manage circulation loans, reserve collections, and e-catalogue indices.',
+    sortOrder: 114,
+  },
+
+  // --- CONTACT PAGE ---
+  {
+    id: 'contact-hero',
+    page: 'contact',
+    section: 'page-hero',
+    badge: 'Contact & Campus Directory',
+    title: 'Get in Touch With Fortune College',
+    content:
+      'We welcome prospective nursing candidates, healthcare partners, and clinical educators. Reach out to our academic departments or visit our medical campus.',
+    sortOrder: 115,
+  },
+  {
+    id: 'contact-form-card',
+    page: 'contact',
+    section: 'contact-form',
+    badge: 'Campus Headquarters',
+    title: 'Send an Official Message',
+    content: 'Our admissions and administrative officers respond within one business day.',
+    sortOrder: 116,
+  },
+  {
+    id: 'contact-offices-header',
+    page: 'contact',
+    section: 'section-header',
+    badge: 'Directory',
+    title: 'Departmental Offices Directory',
+    content: 'Direct extensions and physical campus office locations.',
+    sortOrder: 117,
+  },
+  {
+    id: 'contact-office-1',
+    page: 'contact',
+    section: 'campus-offices',
+    badge: '+234 803 459 3220',
+    title: 'Admissions & Student Recruitment',
+    subtitle: 'admissions@fortunecollege.edu.ng',
+    content: 'Administrative Complex, Ground Floor, Room 102',
+    sortOrder: 118,
+  },
+  {
+    id: 'contact-office-2',
+    page: 'contact',
+    section: 'campus-offices',
+    badge: '+234 803 459 3221',
+    title: 'Registrar & Academic Affairs',
+    subtitle: 'registrar@fortunecollege.edu.ng',
+    content: 'Administrative Complex, 2nd Floor, Room 215',
+    sortOrder: 119,
+  },
+  {
+    id: 'contact-office-3',
+    page: 'contact',
+    section: 'campus-offices',
+    badge: '+234 803 459 3225',
+    title: 'Bursary & Student Accounts',
+    subtitle: 'bursar@fortunecollege.edu.ng',
+    content: 'Finance Wing, Suite 104',
+    sortOrder: 120,
+  },
+  {
+    id: 'contact-office-4',
+    page: 'contact',
+    section: 'campus-offices',
+    badge: '+234 803 459 3230',
+    title: 'Clinical Placements & Preceptorship',
+    subtitle: 'clinical@fortunecollege.edu.ng',
+    content: 'Advanced Simulation Hospital, 3rd Floor',
+    sortOrder: 121,
+  },
+  {
+    id: 'contact-office-5',
+    page: 'contact',
+    section: 'campus-offices',
+    badge: '+234 803 459 3240',
+    title: 'Student Affairs & Housing Office',
+    subtitle: 'housing@fortunecollege.edu.ng',
+    content: 'Florence Nightingale Hall, Wing A',
+    sortOrder: 122,
+  },
+  {
+    id: 'contact-office-6',
+    page: 'contact',
+    section: 'campus-offices',
+    badge: '+234 802 399 1012',
+    title: 'Emergency Campus Clinic',
+    subtitle: 'clinic@fortunecollege.edu.ng',
+    content: 'Health Sciences Complex, 24/7 Gate 2',
+    sortOrder: 123,
+  },
+
+  // --- VIRTUAL CAMPUS TOUR SPOTS ---
+  {
+    id: 'tour-spot-1',
+    page: 'tour',
+    section: 'tour-spots',
+    badge: 'Facility Tour Spotlight',
+    title: 'High-Fidelity Clinical Simulation Suite',
+    content:
+      'State-of-the-art emergency bay featuring computerized adult, maternal, and pediatric wireless simulation manikins with programmable arterial pulses and real-time hemodynamic monitors.',
+    bullets: ['6 Emergency Sim Bays', 'Debriefing Video Sync', 'Full Anesthesia Workstation'],
+    linkUrl: 'tourStop1',
+    sortOrder: 124,
+  },
+  {
+    id: 'tour-spot-2',
+    page: 'tour',
+    section: 'tour-spots',
+    badge: 'Facility Tour Spotlight',
+    title: 'Nursing Skills & Anatomy Practicum Lab',
+    content:
+      'Foundational clinical care station equipped with hospital ward beds, anatomical models, intravenous therapy arms, and sterile catheterization simulators.',
+    bullets: ['32 Hospital Beds', '24/7 Supervised Access', 'Full Aseptic Station'],
+    linkUrl: 'tourStop2',
+    sortOrder: 125,
+  },
+  {
+    id: 'tour-spot-3',
+    page: 'tour',
+    section: 'tour-spots',
+    badge: 'Facility Tour Spotlight',
+    title: 'Main Academic Quadrangle & Campus Hall',
+    content:
+      'Our peaceful academic grounds designed to promote focused learning, peer collaboration, and student wellness amidst landscaped courtyards.',
+    bullets: ['Wi-Fi Campus Quad', 'Student Wellness Pavilion', 'Auditorium Complex'],
+    linkUrl: 'tourStop3',
+    sortOrder: 126,
+  },
+  {
+    id: 'tour-spot-4',
+    page: 'tour',
+    section: 'tour-spots',
+    badge: 'Facility Tour Spotlight',
+    title: 'Digital Health Sciences Library & Research Hub',
+    content:
+      'Comprehensive clinical database access including PubMed, CINAHL, UpToDate, and private quiet study pods for NCLEX revision.',
+    bullets: ['Over 12,000 Nursing Texts', 'High-Speed Terminals', '24/7 Digital Portal'],
+    linkUrl: 'tourStop4',
+    sortOrder: 127,
+  },
+];
+
 // --- Subscribers & Realtime Cloud Session State ---
 type ChangeListener = () => void;
 const listeners = new Set<ChangeListener>();
@@ -1293,6 +2644,7 @@ let isCurrentUserAdminMarker = false;
 let isCurrentUserProvisionedActive = false;
 const activeSnapshots: Unsubscribe[] = [];
 const privateSnapshots: Unsubscribe[] = [];
+const seededCollections = new Set<string>();
 
 function notifyListeners(): void {
   listeners.forEach((fn) => {
@@ -1514,6 +2866,47 @@ function buildProgrammePayload(p: Programme): Record<string, unknown> {
     imageUrl: p.imageUrl ? clipStr(p.imageUrl, 300000) : undefined,
     updatedAt: serverTimestamp(),
   });
+}
+
+function buildSiteCardPayload(c: SiteCard): Record<string, unknown> {
+  const safeId = sanitizeId(c.id);
+  const cleanedBullets = (c.bullets || [])
+    .map((b) => clipStr(b, 300))
+    .filter(Boolean)
+    .slice(0, 20);
+  return stripEmptyKeys({
+    id: safeId,
+    page: c.page,
+    section: clipStr(c.section, 80, 'general'),
+    title: clipStr(c.title, 300, 'Card Title'),
+    subtitle: c.subtitle?.trim() ? clipStr(c.subtitle, 300) : undefined,
+    badge: c.badge?.trim() ? clipStr(c.badge, 160) : undefined,
+    content: clipStr(c.content, 4000, c.title || 'Card Content'),
+    bullets: cleanedBullets.length > 0 ? cleanedBullets : undefined,
+    linkUrl: c.linkUrl?.trim() ? clipStr(c.linkUrl, 500) : undefined,
+    sortOrder: Number.isFinite(Number(c.sortOrder)) ? Number(c.sortOrder) : 0,
+    updatedAt: serverTimestamp(),
+  });
+}
+
+async function seedCollectionIfEmpty(
+  collectionName: string,
+  items: Array<{ id: string; payload: Record<string, unknown> }>
+): Promise<void> {
+  if (seededCollections.has(collectionName)) return;
+  try {
+    const checkSnap = await getDocs(query(collection(db, collectionName), limit(1)));
+    if (checkSnap.empty && items.length > 0) {
+      const batch = writeBatch(db);
+      items.slice(0, 450).forEach((entry) => {
+        batch.set(doc(db, collectionName, sanitizeId(entry.id)), entry.payload);
+      });
+      await batch.commit();
+    }
+    seededCollections.add(collectionName);
+  } catch {
+    // Fallback to single write; writeDocument surfaces permission diagnostics if needed
+  }
 }
 
 function mapFirebaseAuthError(error: unknown, fallbackMessage: string): string {
@@ -1948,6 +3341,230 @@ export const FirebaseService = {
         (error) => {
           handleFirestoreError(error, OperationType.LIST, 'gallery_items');
         }
+      ),
+
+      onSnapshot(
+        collection(db, 'site_cards'),
+        (snap) => {
+          if (!snap.empty) {
+            seededCollections.add('site_cards');
+            const mapped: SiteCard[] = snap.docs
+              .map((d) => {
+                const c = d.data() as Record<string, unknown>;
+                return {
+                  id: String(c.id || d.id),
+                  page: (c.page as SiteCardPage) || 'home',
+                  section: String(c.section || 'general'),
+                  title: String(c.title || ''),
+                  subtitle: typeof c.subtitle === 'string' ? c.subtitle : undefined,
+                  badge: typeof c.badge === 'string' ? c.badge : undefined,
+                  content: String(c.content || ''),
+                  bullets: Array.isArray(c.bullets) ? (c.bullets as string[]) : undefined,
+                  linkUrl: typeof c.linkUrl === 'string' ? c.linkUrl : undefined,
+                  sortOrder: Number(c.sortOrder) || 0,
+                };
+              })
+              .sort((a, b) => a.sortOrder - b.sortOrder);
+            localStorage.setItem(STORAGE_KEYS.SITE_CARDS, JSON.stringify(mapped));
+            notifyListeners();
+          }
+        },
+        (error) => {
+          handleFirestoreError(error, OperationType.LIST, 'site_cards');
+        }
+      ),
+
+      onSnapshot(
+        collection(db, 'site_assets'),
+        (snap) => {
+          if (!snap.empty) {
+            const currentImages = { ...DEFAULT_SITE_IMAGES };
+            snap.docs.forEach((d) => {
+              const data = d.data() as Record<string, unknown>;
+              const assetKey = String(data.assetKey || d.id);
+              if (assetKey in currentImages && typeof data.imageUrl === 'string') {
+                (currentImages as Record<string, string>)[assetKey] = data.imageUrl;
+              }
+            });
+            localStorage.setItem(STORAGE_KEYS.SITE_IMAGES, JSON.stringify(currentImages));
+            notifyListeners();
+          }
+        },
+        (error) => {
+          handleFirestoreError(error, OperationType.LIST, 'site_assets');
+        }
+      ),
+
+      onSnapshot(
+        collection(db, 'quick_highlights'),
+        (snap) => {
+          if (!snap.empty) {
+            seededCollections.add('quick_highlights');
+            const mapped = snap.docs
+              .map((d) => {
+                const r = d.data() as Record<string, unknown>;
+                return {
+                  id: String(r.id || d.id),
+                  title: String(r.title || ''),
+                  description: String(r.description || ''),
+                  iconName: String(r.iconName || 'Activity'),
+                  sortOrder: Number(r.sortOrder) || 0,
+                };
+              })
+              .sort((a, b) => a.sortOrder - b.sortOrder)
+              .map(({ sortOrder: _s, ...rest }) => rest);
+            localStorage.setItem(STORAGE_KEYS.HIGHLIGHTS, JSON.stringify(mapped));
+            notifyListeners();
+          }
+        },
+        (error) => {
+          handleFirestoreError(error, OperationType.LIST, 'quick_highlights');
+        }
+      ),
+
+      onSnapshot(
+        collection(db, 'metrics'),
+        (snap) => {
+          if (!snap.empty) {
+            seededCollections.add('metrics');
+            const mapped = snap.docs
+              .map((d) => {
+                const m = d.data() as Record<string, unknown>;
+                return {
+                  id: String(m.id || d.id),
+                  value: String(m.value || ''),
+                  label: String(m.label || ''),
+                  sublabel: String(m.sublabel || ''),
+                  iconName: String(m.iconName || 'Award'),
+                  sortOrder: Number(m.sortOrder) || 0,
+                };
+              })
+              .sort((a, b) => a.sortOrder - b.sortOrder)
+              .map(({ sortOrder: _s, ...rest }) => rest);
+            localStorage.setItem(STORAGE_KEYS.METRICS, JSON.stringify(mapped));
+            notifyListeners();
+          }
+        },
+        (error) => {
+          handleFirestoreError(error, OperationType.LIST, 'metrics');
+        }
+      ),
+
+      onSnapshot(
+        collection(db, 'testimonials'),
+        (snap) => {
+          if (!snap.empty) {
+            seededCollections.add('testimonials');
+            const mapped: Testimonial[] = snap.docs.map((d) => {
+              const t = d.data() as Record<string, unknown>;
+              return {
+                id: String(t.id || d.id),
+                name: String(t.name || ''),
+                programme: String(t.programme || ''),
+                graduationYear: String(t.graduationYear || ''),
+                currentRole: String(t.currentRole || ''),
+                facility: String(t.facility || ''),
+                quote: String(t.quote || ''),
+                avatarUrl: String(t.avatarUrl || DEFAULT_TESTIMONIALS[0].avatarUrl),
+                isDemoData: Boolean(t.isDemoData),
+              };
+            });
+            localStorage.setItem(STORAGE_KEYS.TESTIMONIALS, JSON.stringify(mapped));
+            notifyListeners();
+          }
+        },
+        (error) => {
+          handleFirestoreError(error, OperationType.LIST, 'testimonials');
+        }
+      ),
+
+      onSnapshot(
+        collection(db, 'departments'),
+        (snap) => {
+          if (!snap.empty) {
+            seededCollections.add('departments');
+            const mapped: DepartmentInfo[] = snap.docs.map((d) => {
+              const dep = d.data() as Record<string, unknown>;
+              return {
+                id: String(dep.id || d.id),
+                name: String(dep.name || ''),
+                code: String(dep.code || ''),
+                hodName: String(dep.hodName || ''),
+                hodTitle: String(dep.hodTitle || ''),
+                description: String(dep.description || ''),
+                programmesOffered: (dep.programmesOffered as string[]) || [],
+                laboratories: (dep.laboratories as string[]) || [],
+                facultyCount: Number(dep.facultyCount) || 0,
+                studentCount: Number(dep.studentCount) || 0,
+              };
+            });
+            localStorage.setItem(STORAGE_KEYS.DEPARTMENTS, JSON.stringify(mapped));
+            notifyListeners();
+          }
+        },
+        (error) => {
+          handleFirestoreError(error, OperationType.LIST, 'departments');
+        }
+      ),
+
+      onSnapshot(
+        collection(db, 'faculty_members'),
+        (snap) => {
+          if (!snap.empty) {
+            seededCollections.add('faculty_members');
+            const mapped: FacultyMember[] = snap.docs.map((d) => {
+              const f = d.data() as Record<string, unknown>;
+              return {
+                id: String(f.id || d.id),
+                name: String(f.name || ''),
+                designation: String(f.designation || ''),
+                department: String(f.department || ''),
+                qualifications: String(f.qualifications || ''),
+                specialization: String(f.specialization || ''),
+                email: String(f.email || ''),
+                office: String(f.office || ''),
+                avatarUrl: String(f.avatarUrl || DEFAULT_FACULTY[0].avatarUrl),
+                bio: String(f.bio || ''),
+                clinicalAffiliation: String(f.clinicalAffiliation || ''),
+                coursesTaught: (f.coursesTaught as string[]) || [],
+              };
+            });
+            localStorage.setItem(STORAGE_KEYS.FACULTY, JSON.stringify(mapped));
+            notifyListeners();
+          }
+        },
+        (error) => {
+          handleFirestoreError(error, OperationType.LIST, 'faculty_members');
+        }
+      ),
+
+      onSnapshot(
+        collection(db, 'library_resources'),
+        (snap) => {
+          if (!snap.empty) {
+            seededCollections.add('library_resources');
+            const mapped: LibraryResource[] = snap.docs.map((d) => {
+              const l = d.data() as Record<string, unknown>;
+              return {
+                id: String(l.id || d.id),
+                title: String(l.title || ''),
+                authors: String(l.authors || ''),
+                category: (l.category as LibraryResource['category']) || 'Nursing Sciences',
+                isbn: String(l.isbn || ''),
+                shelfLocation: String(l.shelfLocation || ''),
+                totalCopies: Number(l.totalCopies) || 1,
+                availableCopies: Number(l.availableCopies) || 0,
+                accessType: (l.accessType as LibraryResource['accessType']) || 'Physical',
+                databaseUrl: typeof l.databaseUrl === 'string' ? l.databaseUrl : undefined,
+              };
+            });
+            localStorage.setItem(STORAGE_KEYS.LIBRARY, JSON.stringify(mapped));
+            notifyListeners();
+          }
+        },
+        (error) => {
+          handleFirestoreError(error, OperationType.LIST, 'library_resources');
+        }
       )
     );
   },
@@ -2150,6 +3767,7 @@ export const FirebaseService = {
         facultySnap,
         librarySnap,
         alumniSnap,
+        siteCardsSnap,
       ] = await Promise.all([
         getDocs(collection(db, 'site_assets')).catch((e) => {
           handleFirestoreError(e, OperationType.LIST, 'site_assets');
@@ -2175,7 +3793,32 @@ export const FirebaseService = {
         getDocs(collection(db, 'alumni_profiles')).catch((e) => {
           handleFirestoreError(e, OperationType.LIST, 'alumni_profiles');
         }),
+        getDocs(collection(db, 'site_cards')).catch((e) => {
+          handleFirestoreError(e, OperationType.LIST, 'site_cards');
+        }),
       ]);
+
+      if (siteCardsSnap && !siteCardsSnap.empty) {
+        seededCollections.add('site_cards');
+        const mappedCards: SiteCard[] = siteCardsSnap.docs
+          .map((d) => {
+            const c = d.data() as Record<string, unknown>;
+            return {
+              id: String(c.id || d.id),
+              page: (c.page as SiteCardPage) || 'home',
+              section: String(c.section || 'general'),
+              title: String(c.title || ''),
+              subtitle: typeof c.subtitle === 'string' ? c.subtitle : undefined,
+              badge: typeof c.badge === 'string' ? c.badge : undefined,
+              content: String(c.content || ''),
+              bullets: Array.isArray(c.bullets) ? (c.bullets as string[]) : undefined,
+              linkUrl: typeof c.linkUrl === 'string' ? c.linkUrl : undefined,
+              sortOrder: Number(c.sortOrder) || 0,
+            };
+          })
+          .sort((a, b) => a.sortOrder - b.sortOrder);
+        localStorage.setItem(STORAGE_KEYS.SITE_CARDS, JSON.stringify(mappedCards));
+      }
 
       if (assetsSnap && !assetsSnap.empty) {
         const currentImages = { ...DEFAULT_SITE_IMAGES };
@@ -2805,6 +4448,7 @@ export const FirebaseService = {
     const s = this.getSettings();
     const h = this.getHeroConfig();
     const siteImgs = this.getSiteImages();
+    const siteCards = this.getSiteCards();
     const highlights = this.getHighlights();
     const programmes = this.getProgrammes();
     const metrics = this.getMetrics();
@@ -2820,6 +4464,13 @@ export const FirebaseService = {
     try {
       await writeDocument('institution_settings', 'default', buildSettingsPayload(s));
       await writeDocument('hero_config', 'default', buildHeroPayload(h));
+
+      const cardBatch = writeBatch(db);
+      siteCards.slice(0, 450).forEach((card) => {
+        cardBatch.set(doc(db, 'site_cards', sanitizeId(card.id)), buildSiteCardPayload(card));
+      });
+      await cardBatch.commit();
+      seededCollections.add('site_cards');
 
       await Promise.all([
         ...Object.entries(siteImgs).map(([assetKey, imageUrl]) =>
@@ -3087,6 +4738,99 @@ export const FirebaseService = {
     return DEFAULT_SITE_IMAGES;
   },
 
+  // --- All Website Cards & Text CMS ---
+  getSiteCards(page?: SiteCardPage, section?: string): SiteCard[] {
+    const stored = readJsonCache<SiteCard[]>(STORAGE_KEYS.SITE_CARDS, DEFAULT_SITE_CARDS);
+    const mergedMap = new Map<string, SiteCard>();
+    DEFAULT_SITE_CARDS.forEach((def) => mergedMap.set(def.id, def));
+    stored.forEach((item) => mergedMap.set(item.id, item));
+    const combined = Array.from(mergedMap.values()).sort((a, b) => a.sortOrder - b.sortOrder);
+    return combined.filter(
+      (c) => (!page || c.page === page) && (!section || c.section === section)
+    );
+  },
+
+  getSiteCard(id: string): SiteCard | undefined {
+    return this.getSiteCards().find((c) => c.id === id);
+  },
+
+  saveSiteCard(card: SiteCard): void {
+    const safeCard: SiteCard = { ...card, id: sanitizeId(card.id) };
+    const prevList = this.getSiteCards();
+    const idx = prevList.findIndex((c) => c.id === safeCard.id);
+    const nextList = [...prevList];
+    if (idx >= 0) {
+      nextList[idx] = safeCard;
+    } else {
+      nextList.push(safeCard);
+    }
+    nextList.sort((a, b) => a.sortOrder - b.sortOrder);
+    localStorage.setItem(STORAGE_KEYS.SITE_CARDS, JSON.stringify(nextList));
+    notifyListeners();
+
+    if (isAdminSession()) {
+      void (async () => {
+        await seedCollectionIfEmpty(
+          'site_cards',
+          prevList.map((entry) => ({ id: entry.id, payload: buildSiteCardPayload(entry) }))
+        );
+        await writeDocument('site_cards', safeCard.id, buildSiteCardPayload(safeCard));
+      })();
+    }
+  },
+
+  deleteSiteCard(id: string): void {
+    const safeId = sanitizeId(id);
+    const prevList = this.getSiteCards();
+    const nextList = prevList.filter((c) => c.id !== safeId);
+    localStorage.setItem(STORAGE_KEYS.SITE_CARDS, JSON.stringify(nextList));
+    notifyListeners();
+
+    if (isAdminSession()) {
+      void (async () => {
+        await seedCollectionIfEmpty(
+          'site_cards',
+          nextList.map((entry) => ({ id: entry.id, payload: buildSiteCardPayload(entry) }))
+        );
+        try {
+          await deleteDoc(doc(db, 'site_cards', safeId));
+        } catch (err) {
+          handleFirestoreError(err, OperationType.DELETE, `site_cards/${safeId}`);
+        }
+      })();
+    }
+  },
+
+  resetSiteCards(page?: SiteCardPage): SiteCard[] {
+    const current = this.getSiteCards();
+    const next = page
+      ? [
+          ...current.filter((c) => c.page !== page),
+          ...DEFAULT_SITE_CARDS.filter((d) => d.page === page),
+        ].sort((a, b) => a.sortOrder - b.sortOrder)
+      : [...DEFAULT_SITE_CARDS];
+
+    localStorage.setItem(STORAGE_KEYS.SITE_CARDS, JSON.stringify(next));
+    notifyListeners();
+
+    if (isAdminSession()) {
+      const toWrite = page ? next.filter((c) => c.page === page) : next;
+      void (async () => {
+        try {
+          const batch = writeBatch(db);
+          toWrite.slice(0, 450).forEach((card) => {
+            batch.set(doc(db, 'site_cards', sanitizeId(card.id)), buildSiteCardPayload(card));
+          });
+          await batch.commit();
+          seededCollections.add('site_cards');
+        } catch (err) {
+          handleFirestoreError(err, OperationType.WRITE, 'site_cards');
+        }
+      })();
+    }
+    return next;
+  },
+
   // --- Quick Highlights Ribbon ---
   getHighlights(): QuickHighlight[] {
     return readJsonCache<QuickHighlight[]>(STORAGE_KEYS.HIGHLIGHTS, DEFAULT_HIGHLIGHTS);
@@ -3109,6 +4853,33 @@ export const FirebaseService = {
           })
         )
       );
+    }
+  },
+
+  saveQuickHighlight(item: QuickHighlight): void {
+    const safeItem: QuickHighlight = { ...item, id: sanitizeId(item.id) };
+    const list = this.getHighlights();
+    const idx = list.findIndex((h) => h.id === safeItem.id);
+    if (idx >= 0) {
+      list[idx] = safeItem;
+    } else {
+      list.push(safeItem);
+    }
+    this.updateHighlights(list);
+  },
+
+  deleteQuickHighlight(id: string): void {
+    const safeId = sanitizeId(id);
+    const next = this.getHighlights().filter((h) => h.id !== safeId);
+    this.updateHighlights(next);
+    if (isAdminSession()) {
+      void (async () => {
+        try {
+          await deleteDoc(doc(db, 'quick_highlights', safeId));
+        } catch (err) {
+          handleFirestoreError(err, OperationType.DELETE, `quick_highlights/${safeId}`);
+        }
+      })();
     }
   },
 
@@ -3496,12 +5267,12 @@ export const FirebaseService = {
             t.id,
             stripEmptyKeys({
               id: sanitizeId(t.id),
-              name: clipStr(t.name, 160),
-              programme: clipStr(t.programme, 160),
-              graduationYear: clipStr(t.graduationYear, 20),
-              currentRole: clipStr(t.currentRole, 160),
-              facility: clipStr(t.facility, 200),
-              quote: clipStr(t.quote, 1500),
+              name: clipStr(t.name, 160, 'College Graduate'),
+              programme: clipStr(t.programme, 160, 'Bachelor of Nursing Science'),
+              graduationYear: clipStr(t.graduationYear, 20, 'Class of 2024'),
+              currentRole: clipStr(t.currentRole, 160, 'Registered Nurse'),
+              facility: clipStr(t.facility, 200, 'Teaching Hospital'),
+              quote: clipStr(t.quote, 1500, 'Fortune College prepared me for clinical excellence.'),
               avatarUrl: clipStr(t.avatarUrl, 300000, DEFAULT_TESTIMONIALS[0].avatarUrl),
               isDemoData: Boolean(t.isDemoData),
               updatedAt: serverTimestamp(),
@@ -3509,6 +5280,34 @@ export const FirebaseService = {
           )
         )
       );
+    }
+  },
+
+  saveTestimonial(item: Testimonial): void {
+    const safeItem: Testimonial = { ...item, id: sanitizeId(item.id) };
+    const list = this.getTestimonials();
+    const idx = list.findIndex((t) => t.id === safeItem.id);
+    if (idx >= 0) {
+      list[idx] = safeItem;
+    } else {
+      list.unshift(safeItem);
+    }
+    this.saveTestimonials(list);
+  },
+
+  deleteTestimonial(id: string): void {
+    const safeId = sanitizeId(id);
+    const next = this.getTestimonials().filter((t) => t.id !== safeId);
+    localStorage.setItem(STORAGE_KEYS.TESTIMONIALS, JSON.stringify(next));
+    notifyListeners();
+    if (isAdminSession()) {
+      void (async () => {
+        try {
+          await deleteDoc(doc(db, 'testimonials', safeId));
+        } catch (err) {
+          handleFirestoreError(err, OperationType.DELETE, `testimonials/${safeId}`);
+        }
+      })();
     }
   },
 
@@ -4103,6 +5902,60 @@ export const FirebaseService = {
     return readJsonCache<DepartmentInfo[]>(STORAGE_KEYS.DEPARTMENTS, DEFAULT_DEPARTMENTS);
   },
 
+  saveDepartment(dept: DepartmentInfo): void {
+    const itemToSave: DepartmentInfo = { ...dept, id: sanitizeId(dept.id) };
+    const prevList = this.getDepartments();
+    const list = [...prevList];
+    const idx = list.findIndex((d) => d.id === itemToSave.id);
+    if (idx >= 0) {
+      list[idx] = itemToSave;
+    } else {
+      list.push(itemToSave);
+    }
+    localStorage.setItem(STORAGE_KEYS.DEPARTMENTS, JSON.stringify(list));
+    notifyListeners();
+
+    if (isAdminSession()) {
+      const payloadFor = (d: DepartmentInfo) => ({
+        id: sanitizeId(d.id),
+        name: clipStr(d.name, 160, 'Academic Department'),
+        code: clipStr(d.code, 24, 'DEPT'),
+        hodName: clipStr(d.hodName, 160, 'Head of Department'),
+        hodTitle: clipStr(d.hodTitle, 160, 'Senior Lecturer'),
+        description: clipStr(d.description, 1500, d.name || 'Department overview'),
+        programmesOffered: (d.programmesOffered || []).slice(0, 20),
+        laboratories: (d.laboratories || []).slice(0, 20),
+        facultyCount: Number(d.facultyCount) || 0,
+        studentCount: Number(d.studentCount) || 0,
+        updatedAt: serverTimestamp(),
+      });
+      void (async () => {
+        await seedCollectionIfEmpty(
+          'departments',
+          prevList.map((entry) => ({ id: entry.id, payload: payloadFor(entry) }))
+        );
+        await writeDocument('departments', itemToSave.id, payloadFor(itemToSave));
+      })();
+    }
+  },
+
+  deleteDepartment(id: string): void {
+    const safeId = sanitizeId(id);
+    const list = this.getDepartments().filter((d) => d.id !== safeId);
+    localStorage.setItem(STORAGE_KEYS.DEPARTMENTS, JSON.stringify(list));
+    notifyListeners();
+
+    if (isAdminSession()) {
+      void (async () => {
+        try {
+          await deleteDoc(doc(db, 'departments', safeId));
+        } catch (err) {
+          handleFirestoreError(err, OperationType.DELETE, `departments/${safeId}`);
+        }
+      })();
+    }
+  },
+
   // --- Faculty ---
   getFaculty(): FacultyMember[] {
     return readJsonCache<FacultyMember[]>(STORAGE_KEYS.FACULTY, DEFAULT_FACULTY);
@@ -4111,7 +5964,8 @@ export const FirebaseService = {
   saveFaculty(facultyMember: FacultyMember): void {
     const itemToSave: FacultyMember = { ...facultyMember, id: sanitizeId(facultyMember.id) };
     delete itemToSave.avatarKey;
-    const list = this.getFaculty();
+    const prevList = this.getFaculty();
+    const list = [...prevList];
     const idx = list.findIndex((f) => f.id === itemToSave.id);
     if (idx >= 0) {
       list[idx] = itemToSave;
@@ -4122,21 +5976,45 @@ export const FirebaseService = {
     notifyListeners();
 
     if (isVerifiedUserSession()) {
-      void writeDocument('faculty_members', itemToSave.id, {
-        id: itemToSave.id,
-        name: clipStr(itemToSave.name, 160),
-        designation: clipStr(itemToSave.designation, 160),
-        department: clipStr(itemToSave.department, 160),
-        qualifications: clipStr(itemToSave.qualifications, 200),
-        specialization: clipStr(itemToSave.specialization, 200),
-        email: clipStr(itemToSave.email, 200),
-        office: clipStr(itemToSave.office, 160),
-        avatarUrl: clipStr(itemToSave.avatarUrl, 300000, DEFAULT_FACULTY[0].avatarUrl),
-        bio: clipStr(itemToSave.bio, 2000),
-        clinicalAffiliation: clipStr(itemToSave.clinicalAffiliation, 200),
-        coursesTaught: itemToSave.coursesTaught.slice(0, 20),
+      const payloadFor = (f: FacultyMember) => ({
+        id: sanitizeId(f.id),
+        name: clipStr(f.name, 160, 'Faculty Member'),
+        designation: clipStr(f.designation, 160, 'Lecturer'),
+        department: clipStr(f.department, 160, 'Department of Nursing Science'),
+        qualifications: clipStr(f.qualifications, 200, 'RN, B.N.Sc.'),
+        specialization: clipStr(f.specialization, 200, 'Clinical Nursing'),
+        email: clipStr(f.email, 200, 'faculty@fortunecollege.edu.ng'),
+        office: clipStr(f.office, 160, 'Academic Block'),
+        avatarUrl: clipStr(f.avatarUrl, 300000, DEFAULT_FACULTY[0].avatarUrl),
+        bio: clipStr(f.bio, 2000, f.specialization || 'Nursing educator'),
+        clinicalAffiliation: clipStr(f.clinicalAffiliation, 200, 'University Teaching Hospital'),
+        coursesTaught: (f.coursesTaught || []).slice(0, 20),
         updatedAt: serverTimestamp(),
       });
+      void (async () => {
+        await seedCollectionIfEmpty(
+          'faculty_members',
+          prevList.map((entry) => ({ id: entry.id, payload: payloadFor(entry) }))
+        );
+        await writeDocument('faculty_members', itemToSave.id, payloadFor(itemToSave));
+      })();
+    }
+  },
+
+  deleteFaculty(id: string): void {
+    const safeId = sanitizeId(id);
+    const list = this.getFaculty().filter((f) => f.id !== safeId);
+    localStorage.setItem(STORAGE_KEYS.FACULTY, JSON.stringify(list));
+    notifyListeners();
+
+    if (isAdminSession()) {
+      void (async () => {
+        try {
+          await deleteDoc(doc(db, 'faculty_members', safeId));
+        } catch (err) {
+          handleFirestoreError(err, OperationType.DELETE, `faculty_members/${safeId}`);
+        }
+      })();
     }
   },
 

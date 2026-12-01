@@ -173,6 +173,20 @@ service cloud.firestore {
         data.updatedAt == request.time;
     }
 
+    function isValidSiteCard(data) {
+      return isValidId(data.id) &&
+        data.page in ['home', 'about', 'programmes', 'clinical-training', 'admissions', 'faculty', 'news-events', 'campus-life', 'library', 'contact', 'tour'] &&
+        isValidString(data.section, 1, 80) &&
+        isValidString(data.title, 1, 300) &&
+        isValidOptionalString(data, 'subtitle', 300) &&
+        isValidOptionalString(data, 'badge', 160) &&
+        isValidString(data.content, 1, 4000) &&
+        (!('bullets' in data) || isValidStringList(data.bullets, 20)) &&
+        isValidOptionalString(data, 'linkUrl', 500) &&
+        data.sortOrder is number &&
+        data.updatedAt == request.time;
+    }
+
     function isValidQuickHighlight(data) {
       return isValidId(data.id) &&
         isValidString(data.title, 1, 160) &&
@@ -585,6 +599,18 @@ service cloud.firestore {
         incoming().assetKey == existing().assetKey &&
         incoming().diff(existing()).affectedKeys().hasOnly(['imageUrl', 'category', 'updatedAt']);
       allow delete: if isValidId(assetKey) && isAdmin();
+    }
+
+    match /site_cards/{cardId} {
+      allow get: if isValidId(cardId);
+      allow list: if true;
+      allow create: if isValidId(cardId) && isAdmin() && isValidSiteCard(incoming()) &&
+        incoming().keys().hasAll(['id', 'page', 'section', 'title', 'content', 'sortOrder', 'updatedAt']) &&
+        incoming().keys().hasOnly(['id', 'page', 'section', 'title', 'subtitle', 'badge', 'content', 'bullets', 'linkUrl', 'sortOrder', 'updatedAt']);
+      allow update: if isValidId(cardId) && isAdmin() && isValidSiteCard(incoming()) &&
+        incoming().id == existing().id &&
+        incoming().diff(existing()).affectedKeys().hasOnly(['page', 'section', 'title', 'subtitle', 'badge', 'content', 'bullets', 'linkUrl', 'sortOrder', 'updatedAt']);
+      allow delete: if isValidId(cardId) && isAdmin();
     }
 
     match /quick_highlights/{highlightId} {

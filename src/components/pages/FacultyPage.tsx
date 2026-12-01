@@ -1,22 +1,46 @@
-import React, { useState } from 'react';
+import React, { useEffect, useState } from 'react';
 import {
-  Users,
   Building,
   Mail,
-  BookOpen,
   Stethoscope,
   Sparkles,
   Search,
-  Award,
 } from 'lucide-react';
 import { FacultyMember, DepartmentInfo } from '../../types';
 import { FirebaseService } from '../../services/firebaseService';
+import { useSiteCards, findSiteCard } from '../../lib/useSiteCards';
 
 export const FacultyPage: React.FC = () => {
-  const [departments] = useState<DepartmentInfo[]>(FirebaseService.getDepartments());
-  const [faculty] = useState<FacultyMember[]>(FirebaseService.getFaculty());
+  const [departments, setDepartments] = useState<DepartmentInfo[]>(() => FirebaseService.getDepartments());
+  const [faculty, setFaculty] = useState<FacultyMember[]>(() => FirebaseService.getFaculty());
   const [selectedDept, setSelectedDept] = useState<string>('All');
   const [searchQuery, setSearchQuery] = useState('');
+  const cards = useSiteCards('faculty');
+
+  useEffect(() => {
+    setDepartments(FirebaseService.getDepartments());
+    setFaculty(FirebaseService.getFaculty());
+    return FirebaseService.onChange(() => {
+      setDepartments(FirebaseService.getDepartments());
+      setFaculty(FirebaseService.getFaculty());
+    });
+  }, []);
+
+  const heroCard = findSiteCard(cards, 'faculty-hero', {
+    page: 'faculty',
+    section: 'page-hero',
+    badge: 'Academic Departments & Faculty',
+    title: 'World-Class Educators & Clinical Preceptors',
+    content:
+      'Meet our distinguished faculty members, clinical nurse specialists, and academic researchers committed to mentoring future healthcare leaders.',
+  });
+
+  const directoryHeader = findSiteCard(cards, 'faculty-directory-header', {
+    page: 'faculty',
+    section: 'section-header',
+    title: 'Faculty Directory',
+    content: 'Browse our academic professors, lecturers, and clinical instructors.',
+  });
 
   const filteredFaculty = faculty.filter((f) => {
     const matchesDept = selectedDept === 'All' || f.department.toLowerCase().includes(selectedDept.toLowerCase());
@@ -35,14 +59,13 @@ export const FacultyPage: React.FC = () => {
           <div className="max-w-3xl">
             <span className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-semibold bg-[#00A8B5]/20 text-[#00A8B5] border border-[#00A8B5]/30 mb-4">
               <Sparkles className="w-3.5 h-3.5" />
-              Academic Departments &amp; Faculty
+              {heroCard.badge || 'Academic Departments & Faculty'}
             </span>
             <h1 className="text-3xl sm:text-4xl lg:text-5xl font-extrabold tracking-tight">
-              World-Class Educators &amp; Clinical Preceptors
+              {heroCard.title}
             </h1>
             <p className="mt-4 text-base sm:text-lg text-slate-300 leading-relaxed">
-              Meet our distinguished faculty members, clinical nurse specialists, and academic researchers
-              committed to mentoring future healthcare leaders.
+              {heroCard.content}
             </p>
           </div>
         </div>
@@ -81,8 +104,8 @@ export const FacultyPage: React.FC = () => {
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
         <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-8">
           <div>
-            <h2 className="text-2xl font-extrabold text-[#0A2540]">Faculty Directory</h2>
-            <p className="text-xs text-[#667085] mt-1">Browse our academic professors, lecturers, and clinical instructors.</p>
+            <h2 className="text-2xl font-extrabold text-[#0A2540]">{directoryHeader.title}</h2>
+            <p className="text-xs text-[#667085] mt-1">{directoryHeader.content}</p>
           </div>
 
           <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">

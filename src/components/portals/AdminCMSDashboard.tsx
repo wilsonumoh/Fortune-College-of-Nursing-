@@ -6,28 +6,22 @@ import {
   Users,
   Award,
   Layers,
+  LayoutGrid,
+  Building2,
   Save,
   CheckCircle2,
   Trash2,
   Plus,
   ArrowLeft,
-  Mail,
-  Phone,
-  Clock,
-  MapPin,
   ExternalLink,
   Search,
-  Filter,
   Edit,
   Eye,
   UserPlus,
-  BookOpen,
-  Newspaper,
   Image as ImageIcon,
   HeartPulse,
   GraduationCap,
   Stethoscope,
-  MessageSquare,
   X,
   RefreshCw,
   Sparkles,
@@ -44,6 +38,10 @@ import {
   InstitutionSettings,
   HeroConfig,
   SiteCardImages,
+  SiteCardPage,
+  QuickHighlight,
+  DepartmentInfo,
+  FacultyMember,
   Programme,
   ProgrammeInquiry,
   AdmissionApplication,
@@ -56,6 +54,8 @@ import {
   PasswordResetRequest,
 } from '../../types';
 import { FirebaseService } from '../../services/firebaseService';
+import { useSiteCards } from '../../lib/useSiteCards';
+import { SiteCardsCMSPanel } from './SiteCardsCMSPanel';
 
 interface AdminCMSDashboardProps {
   currentUser?: User;
@@ -86,18 +86,23 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
   onOpenAuth,
 }) => {
   const [activeTab, setActiveTab] = useState<
-    'users' | 'pages' | 'media' | 'enquiries' | 'applications' | 'settings' | 'metrics'
+    'users' | 'cards' | 'pages' | 'media' | 'enquiries' | 'applications' | 'settings' | 'metrics'
   >('users');
+  const [cardPageFilter, setCardPageFilter] = useState<SiteCardPage | 'all'>('all');
 
   // Sub-tab for pages CMS
   const [activePageSection, setActivePageSection] = useState<
-    'hero' | 'about' | 'programmes' | 'news' | 'gallery' | 'images'
+    'hero' | 'highlights' | 'about' | 'programmes' | 'news' | 'gallery' | 'testimonials' | 'faculty'
   >('hero');
+
+  // Live Site Cards
+  const siteCards = useSiteCards();
 
   // State
   const [users, setUsers] = useState<User[]>(FirebaseService.getUsers());
   const [settings, setSettings] = useState<InstitutionSettings>(FirebaseService.getSettings());
   const [heroConfig, setHeroConfig] = useState<HeroConfig>(FirebaseService.getHeroConfig());
+  const [highlights, setHighlights] = useState<QuickHighlight[]>(FirebaseService.getHighlights());
   const [inquiries, setInquiries] = useState<ProgrammeInquiry[]>(FirebaseService.getInquiries());
   const [applications, setApplications] = useState<AdmissionApplication[]>(
     FirebaseService.getApplications()
@@ -108,6 +113,8 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
   const [gallery, setGallery] = useState<GalleryItem[]>(FirebaseService.getGallery());
   const [siteImages, setSiteImages] = useState<SiteCardImages>(FirebaseService.getSiteImages());
   const [testimonials, setTestimonials] = useState<Testimonial[]>(FirebaseService.getTestimonials());
+  const [departments, setDepartments] = useState<DepartmentInfo[]>(FirebaseService.getDepartments());
+  const [faculty, setFaculty] = useState<FacultyMember[]>(FirebaseService.getFaculty());
 
   // Image CMS Filter & Search
   const [imageCategoryFilter, setImageCategoryFilter] = useState<string>('all');
@@ -131,8 +138,18 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
     status: 'Active',
   });
 
+  // Quick Highlight Modal State
+  const [highlightModalOpen, setHighlightModalOpen] = useState(false);
+  const [editingHighlight, setEditingHighlight] = useState<QuickHighlight | null>(null);
+  const [highlightFormData, setHighlightFormData] = useState<Partial<QuickHighlight>>({
+    title: '',
+    description: '',
+    iconName: 'Award',
+  });
+
   // Programme Modal State
   const [progModalOpen, setProgModalOpen] = useState(false);
+  const [editingProg, setEditingProg] = useState<Programme | null>(null);
   const [progFormData, setProgFormData] = useState<Partial<Programme>>({
     name: '',
     code: '',
@@ -144,18 +161,100 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
     tuition: '$4,200 / ₦3,800,000 per session',
     description: '',
     entryType: 'Direct Entry / UTME',
+    isPopular: false,
   });
 
   // News Modal State
   const [newsModalOpen, setNewsModalOpen] = useState(false);
+  const [editingNews, setEditingNews] = useState<NewsEventItem | null>(null);
   const [newsFormData, setNewsFormData] = useState<Partial<NewsEventItem>>({
+    type: 'announcement',
     title: '',
     category: 'Academics',
     date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+    time: '',
+    location: '',
     summary: '',
     content: '',
     imageUrl: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&q=80&w=800',
     featured: false,
+  });
+
+  // Gallery Modal State
+  const [galleryModalOpen, setGalleryModalOpen] = useState(false);
+  const [editingGallery, setEditingGallery] = useState<GalleryItem | null>(null);
+  const [galleryFormData, setGalleryFormData] = useState<Partial<GalleryItem>>({
+    title: '',
+    category: 'Campus',
+    caption: '',
+    imageUrl: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&q=80&w=1000',
+  });
+
+  // Testimonial Modal State
+  const [testimonialModalOpen, setTestimonialModalOpen] = useState(false);
+  const [editingTestimonial, setEditingTestimonial] = useState<Testimonial | null>(null);
+  const [testimonialFormData, setTestimonialFormData] = useState<Partial<Testimonial>>({
+    name: '',
+    programme: 'Bachelor of Nursing Science (B.N.Sc.)',
+    graduationYear: 'Class of 2024',
+    currentRole: 'Registered Nurse',
+    facility: 'University Teaching Hospital',
+    quote: '',
+    avatarUrl: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=400',
+  });
+
+  // Department Modal State
+  const [deptModalOpen, setDeptModalOpen] = useState(false);
+  const [editingDept, setEditingDept] = useState<DepartmentInfo | null>(null);
+  const [deptFormData, setDeptFormData] = useState<{
+    name: string;
+    code: string;
+    hodName: string;
+    hodTitle: string;
+    description: string;
+    facultyCount: number;
+    studentCount: number;
+    programmesText: string;
+    labsText: string;
+  }>({
+    name: '',
+    code: '',
+    hodName: '',
+    hodTitle: '',
+    description: '',
+    facultyCount: 8,
+    studentCount: 120,
+    programmesText: '',
+    labsText: '',
+  });
+
+  // Faculty Modal State
+  const [facultyModalOpen, setFacultyModalOpen] = useState(false);
+  const [editingFaculty, setEditingFaculty] = useState<FacultyMember | null>(null);
+  const [facultyFormData, setFacultyFormData] = useState<{
+    name: string;
+    designation: string;
+    department: string;
+    qualifications: string;
+    specialization: string;
+    email: string;
+    office: string;
+    clinicalAffiliation: string;
+    bio: string;
+    coursesText: string;
+    avatarUrl: string;
+  }>({
+    name: '',
+    designation: '',
+    department: 'Department of Nursing Science',
+    qualifications: '',
+    specialization: '',
+    email: '',
+    office: '',
+    clinicalAffiliation: '',
+    bio: '',
+    coursesText: '',
+    avatarUrl: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=400',
   });
 
   const [toastMessage, setToastMessage] = useState<string | null>(null);
@@ -190,6 +289,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
       setUsers(FirebaseService.getUsers());
       setSettings(FirebaseService.getSettings());
       setHeroConfig(FirebaseService.getHeroConfig());
+      setHighlights(FirebaseService.getHighlights());
       setInquiries(FirebaseService.getInquiries());
       setApplications(FirebaseService.getApplications());
       setProgrammes(FirebaseService.getProgrammes());
@@ -198,6 +298,8 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
       setGallery(FirebaseService.getGallery());
       setSiteImages(FirebaseService.getSiteImages());
       setTestimonials(FirebaseService.getTestimonials());
+      setDepartments(FirebaseService.getDepartments());
+      setFaculty(FirebaseService.getFaculty());
       setPasswordResetRequests(FirebaseService.getPasswordResetRequests());
     });
   }, []);
@@ -542,82 +644,424 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
     showToast('Password reset request removed.');
   };
 
+  // --- Handlers: Quick Highlights ---
+  const handleOpenAddHighlight = () => {
+    setEditingHighlight(null);
+    setHighlightFormData({ title: '', description: '', iconName: 'Award' });
+    setHighlightModalOpen(true);
+  };
+
+  const handleOpenEditHighlight = (item: QuickHighlight) => {
+    setEditingHighlight(item);
+    setHighlightFormData({ ...item });
+    setHighlightModalOpen(true);
+  };
+
+  const handleSaveHighlight = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!highlightFormData.title?.trim() || !highlightFormData.description?.trim()) return;
+    const item: QuickHighlight = {
+      id: editingHighlight ? editingHighlight.id : `hl-${Date.now()}`,
+      title: highlightFormData.title.trim(),
+      description: highlightFormData.description.trim(),
+      iconName: highlightFormData.iconName || 'Award',
+    };
+    FirebaseService.saveQuickHighlight(item);
+    setHighlights(FirebaseService.getHighlights());
+    onRefreshGlobalData();
+    setHighlightModalOpen(false);
+    showToast(editingHighlight ? `Highlight "${item.title}" updated!` : `Highlight "${item.title}" added!`);
+  };
+
+  const handleDeleteHighlight = (id: string, title: string) => {
+    FirebaseService.deleteQuickHighlight(id);
+    setHighlights(FirebaseService.getHighlights());
+    onRefreshGlobalData();
+    showToast(`Highlight "${title}" removed.`);
+  };
+
   // --- Handlers: Programme Management ---
+  const handleOpenAddProgramme = () => {
+    setEditingProg(null);
+    setProgFormData({
+      name: '',
+      code: '',
+      qualification: 'B.N.Sc.',
+      duration: '4 Years',
+      category: 'Undergraduate',
+      clinicalHours: 1200,
+      department: 'Department of Nursing Science',
+      tuition: '$4,200 / ₦3,800,000 per session',
+      description: '',
+      entryType: 'Direct Entry / UTME',
+      isPopular: false,
+    });
+    setProgModalOpen(true);
+  };
+
+  const handleOpenEditProgramme = (prog: Programme) => {
+    setEditingProg(prog);
+    setProgFormData({ ...prog });
+    setProgModalOpen(true);
+  };
+
   const handleSaveProgramme = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!progFormData.name) return;
+    if (!progFormData.name?.trim()) return;
 
-    const newProg: Programme = {
-      id: `prog-${Date.now()}`,
-      name: progFormData.name,
-      code: progFormData.code || 'NUR-GEN',
-      slug: progFormData.name.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-      qualification: progFormData.qualification || 'B.N.Sc.',
-      duration: progFormData.duration || '4 Years',
-      category: (progFormData.category as any) || 'Undergraduate',
+    const cleanName = progFormData.name.trim();
+    const savedProg: Programme = {
+      id: editingProg ? editingProg.id : `prog-${Date.now()}`,
+      name: cleanName,
+      code: progFormData.code?.trim() || 'NUR-GEN',
+      slug: editingProg
+        ? editingProg.slug
+        : cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+      qualification: progFormData.qualification?.trim() || 'B.N.Sc.',
+      duration: progFormData.duration?.trim() || '4 Years',
+      category: (progFormData.category as Programme['category']) || 'Undergraduate',
       clinicalHours: Number(progFormData.clinicalHours) || 1200,
-      department: progFormData.department || 'Department of Nursing Science',
-      tuition: progFormData.tuition || '₦3,800,000 per session',
-      description: progFormData.description || '',
-      certification: 'Registered Nurse (RN) / NMCN Licensure',
-      curriculumOverview: [
+      department: progFormData.department?.trim() || 'Department of Nursing Science',
+      tuition: progFormData.tuition?.trim() || '₦3,800,000 per session',
+      description: progFormData.description?.trim() || '',
+      certification: editingProg?.certification || 'Registered Nurse (RN) / NMCN Licensure',
+      curriculumOverview: editingProg?.curriculumOverview || [
         'Advanced Anatomy & Physiology',
         'Clinical Pharmacology',
         'Medical-Surgical Nursing I & II',
         'Community Health Practicum',
       ],
-      learningOutcomes: [
+      learningOutcomes: editingProg?.learningOutcomes || [
         'Perform advanced clinical diagnostics',
         'Execute nursing interventions with empathy',
       ],
-      entryRequirements: [
+      entryRequirements: editingProg?.entryRequirements || [
         '5 Credit passes in SSCE/WAEC/NECO including English, Math, Biology, Chem, Physics',
       ],
-      careerPathways: ['Registered Nurse (RN)', 'Clinical Nurse Specialist', 'Hospital Supervisor'],
-      entryType: progFormData.entryType || 'UTME / Direct Entry',
+      careerPathways: editingProg?.careerPathways || [
+        'Registered Nurse (RN)',
+        'Clinical Nurse Specialist',
+        'Hospital Supervisor',
+      ],
+      entryType: progFormData.entryType?.trim() || 'UTME / Direct Entry',
+      isPopular: Boolean(progFormData.isPopular),
+      imageUrl: editingProg?.imageUrl,
     };
 
-    FirebaseService.saveProgramme(newProg);
+    FirebaseService.saveProgramme(savedProg);
     setProgrammes(FirebaseService.getProgrammes());
+    onRefreshGlobalData();
     setProgModalOpen(false);
-    showToast('New academic programme added to public catalogue!');
+    showToast(
+      editingProg
+        ? `Programme "${savedProg.name}" updated on website!`
+        : 'New academic programme added to public catalogue!'
+    );
   };
 
   const handleDeleteProgramme = (id: string, name: string) => {
     FirebaseService.deleteProgramme(id);
     setProgrammes(FirebaseService.getProgrammes());
+    onRefreshGlobalData();
     showToast(`Programme "${name}" deleted.`);
   };
 
   // --- Handlers: News Events ---
+  const handleOpenAddNews = () => {
+    setEditingNews(null);
+    setNewsFormData({
+      type: 'announcement',
+      title: '',
+      category: 'Academics',
+      date: new Date().toLocaleDateString('en-US', { month: 'short', day: 'numeric', year: 'numeric' }),
+      time: '',
+      location: '',
+      summary: '',
+      content: '',
+      imageUrl: 'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&q=80&w=800',
+      featured: false,
+    });
+    setNewsModalOpen(true);
+  };
+
+  const handleOpenEditNews = (item: NewsEventItem) => {
+    setEditingNews(item);
+    setNewsFormData({ ...item });
+    setNewsModalOpen(true);
+  };
+
   const handleSaveNews = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!newsFormData.title || !newsFormData.summary) return;
+    if (!newsFormData.title?.trim() || !newsFormData.summary?.trim()) return;
 
     const item: NewsEventItem = {
-      id: `news-${Date.now()}`,
-      type: 'announcement',
-      title: newsFormData.title,
-      category: (newsFormData.category as any) || 'Academics',
-      date: newsFormData.date || 'Today',
-      summary: newsFormData.summary,
-      content: newsFormData.content || newsFormData.summary,
+      id: editingNews ? editingNews.id : `news-${Date.now()}`,
+      type: (newsFormData.type as NewsEventItem['type']) || 'announcement',
+      title: newsFormData.title.trim(),
+      category: newsFormData.category || 'Academics',
+      date: newsFormData.date?.trim() || 'Today',
+      time: newsFormData.time?.trim() || undefined,
+      location: newsFormData.location?.trim() || undefined,
+      summary: newsFormData.summary.trim(),
+      content: newsFormData.content?.trim() || newsFormData.summary.trim(),
       imageUrl:
         newsFormData.imageUrl ||
+        editingNews?.imageUrl ||
         'https://images.unsplash.com/photo-1576091160399-112ba8d25d1d?auto=format&fit=crop&q=80&w=800',
-      featured: !!newsFormData.featured,
+      featured: Boolean(newsFormData.featured),
     };
 
     FirebaseService.saveNewsEvent(item);
     setNewsEvents(FirebaseService.getNewsAndEvents());
+    onRefreshGlobalData();
     setNewsModalOpen(false);
-    showToast('New announcement published to News & Events page!');
+    showToast(
+      editingNews
+        ? `Updated "${item.title}" on News & Events!`
+        : 'New announcement published to News & Events page!'
+    );
   };
 
   const handleDeleteNews = (id: string) => {
     FirebaseService.deleteNewsEvent(id);
     setNewsEvents(FirebaseService.getNewsAndEvents());
+    onRefreshGlobalData();
     showToast('Announcement removed.');
+  };
+
+  // --- Handlers: Campus Life Gallery ---
+  const handleOpenAddGallery = () => {
+    setEditingGallery(null);
+    setGalleryFormData({
+      title: '',
+      category: 'Campus',
+      caption: '',
+      imageUrl: 'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&q=80&w=1000',
+    });
+    setGalleryModalOpen(true);
+  };
+
+  const handleOpenEditGallery = (item: GalleryItem) => {
+    setEditingGallery(item);
+    setGalleryFormData({ ...item });
+    setGalleryModalOpen(true);
+  };
+
+  const handleSaveGallery = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!galleryFormData.title?.trim() || !galleryFormData.caption?.trim()) return;
+    const item: GalleryItem = {
+      id: editingGallery ? editingGallery.id : `gal-${Date.now()}`,
+      title: galleryFormData.title.trim(),
+      category: (galleryFormData.category as GalleryItem['category']) || 'Campus',
+      caption: galleryFormData.caption.trim(),
+      imageUrl:
+        galleryFormData.imageUrl?.trim() ||
+        'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&q=80&w=1000',
+    };
+    FirebaseService.saveGalleryItem(item);
+    setGallery(FirebaseService.getGallery());
+    onRefreshGlobalData();
+    setGalleryModalOpen(false);
+    showToast(editingGallery ? `Gallery card "${item.title}" updated!` : `Gallery card "${item.title}" added!`);
+  };
+
+  const handleDeleteGallery = (id: string, title: string) => {
+    FirebaseService.deleteGalleryItem(id);
+    setGallery(FirebaseService.getGallery());
+    onRefreshGlobalData();
+    showToast(`Gallery card "${title}" removed.`);
+  };
+
+  // --- Handlers: Testimonials ---
+  const handleOpenAddTestimonial = () => {
+    setEditingTestimonial(null);
+    setTestimonialFormData({
+      name: '',
+      programme: 'Bachelor of Nursing Science (B.N.Sc.)',
+      graduationYear: 'Class of 2024',
+      currentRole: 'Registered Nurse',
+      facility: 'University Teaching Hospital',
+      quote: '',
+      avatarUrl: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=400',
+    });
+    setTestimonialModalOpen(true);
+  };
+
+  const handleOpenEditTestimonial = (item: Testimonial) => {
+    setEditingTestimonial(item);
+    setTestimonialFormData({ ...item });
+    setTestimonialModalOpen(true);
+  };
+
+  const handleSaveTestimonial = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!testimonialFormData.name?.trim() || !testimonialFormData.quote?.trim()) return;
+    const item: Testimonial = {
+      id: editingTestimonial ? editingTestimonial.id : `test-${Date.now()}`,
+      name: testimonialFormData.name.trim(),
+      programme: testimonialFormData.programme?.trim() || 'Bachelor of Nursing Science',
+      graduationYear: testimonialFormData.graduationYear?.trim() || 'Class of 2024',
+      currentRole: testimonialFormData.currentRole?.trim() || 'Registered Nurse',
+      facility: testimonialFormData.facility?.trim() || 'Teaching Hospital',
+      quote: testimonialFormData.quote.trim(),
+      avatarUrl:
+        testimonialFormData.avatarUrl?.trim() ||
+        'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=400',
+      isDemoData: editingTestimonial?.isDemoData ?? false,
+    };
+    FirebaseService.saveTestimonial(item);
+    setTestimonials(FirebaseService.getTestimonials());
+    onRefreshGlobalData();
+    setTestimonialModalOpen(false);
+    showToast(editingTestimonial ? `Testimonial from ${item.name} updated!` : `Testimonial from ${item.name} published!`);
+  };
+
+  const handleDeleteTestimonial = (id: string, name: string) => {
+    FirebaseService.deleteTestimonial(id);
+    setTestimonials(FirebaseService.getTestimonials());
+    onRefreshGlobalData();
+    showToast(`Testimonial from "${name}" removed.`);
+  };
+
+  // --- Handlers: Departments & Faculty ---
+  const handleOpenAddDepartment = () => {
+    setEditingDept(null);
+    setDeptFormData({
+      name: '',
+      code: '',
+      hodName: '',
+      hodTitle: '',
+      description: '',
+      facultyCount: 8,
+      studentCount: 120,
+      programmesText: '',
+      labsText: '',
+    });
+    setDeptModalOpen(true);
+  };
+
+  const handleOpenEditDepartment = (dept: DepartmentInfo) => {
+    setEditingDept(dept);
+    setDeptFormData({
+      name: dept.name,
+      code: dept.code,
+      hodName: dept.hodName,
+      hodTitle: dept.hodTitle,
+      description: dept.description,
+      facultyCount: dept.facultyCount,
+      studentCount: dept.studentCount,
+      programmesText: dept.programmesOffered.join('\n'),
+      labsText: dept.laboratories.join('\n'),
+    });
+    setDeptModalOpen(true);
+  };
+
+  const handleSaveDepartment = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!deptFormData.name.trim() || !deptFormData.code.trim()) return;
+    const dept: DepartmentInfo = {
+      id: editingDept ? editingDept.id : `dept-${Date.now()}`,
+      name: deptFormData.name.trim(),
+      code: deptFormData.code.trim().toUpperCase(),
+      hodName: deptFormData.hodName.trim() || 'Head of Department',
+      hodTitle: deptFormData.hodTitle.trim() || 'Senior Lecturer',
+      description: deptFormData.description.trim() || deptFormData.name.trim(),
+      facultyCount: Number(deptFormData.facultyCount) || 0,
+      studentCount: Number(deptFormData.studentCount) || 0,
+      programmesOffered: deptFormData.programmesText
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean),
+      laboratories: deptFormData.labsText
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean),
+    };
+    FirebaseService.saveDepartment(dept);
+    setDepartments(FirebaseService.getDepartments());
+    onRefreshGlobalData();
+    setDeptModalOpen(false);
+    showToast(editingDept ? `Department "${dept.name}" updated!` : `Department "${dept.name}" created!`);
+  };
+
+  const handleDeleteDepartment = (id: string, name: string) => {
+    FirebaseService.deleteDepartment(id);
+    setDepartments(FirebaseService.getDepartments());
+    onRefreshGlobalData();
+    showToast(`Department "${name}" deleted.`);
+  };
+
+  const handleOpenAddFaculty = () => {
+    setEditingFaculty(null);
+    setFacultyFormData({
+      name: '',
+      designation: '',
+      department: departments[0]?.name || 'Department of Nursing Science',
+      qualifications: '',
+      specialization: '',
+      email: '',
+      office: '',
+      clinicalAffiliation: '',
+      bio: '',
+      coursesText: '',
+      avatarUrl: 'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=400',
+    });
+    setFacultyModalOpen(true);
+  };
+
+  const handleOpenEditFaculty = (member: FacultyMember) => {
+    setEditingFaculty(member);
+    setFacultyFormData({
+      name: member.name,
+      designation: member.designation,
+      department: member.department,
+      qualifications: member.qualifications,
+      specialization: member.specialization,
+      email: member.email,
+      office: member.office,
+      clinicalAffiliation: member.clinicalAffiliation,
+      bio: member.bio,
+      coursesText: member.coursesTaught.join('\n'),
+      avatarUrl: member.avatarUrl,
+    });
+    setFacultyModalOpen(true);
+  };
+
+  const handleSaveFaculty = (e: React.FormEvent) => {
+    e.preventDefault();
+    if (!facultyFormData.name.trim() || !facultyFormData.email.trim()) return;
+    const member: FacultyMember = {
+      id: editingFaculty ? editingFaculty.id : `fac-${Date.now()}`,
+      name: facultyFormData.name.trim(),
+      designation: facultyFormData.designation.trim() || 'Lecturer',
+      department: facultyFormData.department.trim() || 'Department of Nursing Science',
+      qualifications: facultyFormData.qualifications.trim() || 'RN, B.N.Sc.',
+      specialization: facultyFormData.specialization.trim() || 'Clinical Nursing',
+      email: facultyFormData.email.trim(),
+      office: facultyFormData.office.trim() || 'Academic Block',
+      clinicalAffiliation: facultyFormData.clinicalAffiliation.trim() || 'University Teaching Hospital',
+      bio: facultyFormData.bio.trim() || facultyFormData.specialization.trim() || 'Nursing Educator',
+      coursesTaught: facultyFormData.coursesText
+        .split('\n')
+        .map((s) => s.trim())
+        .filter(Boolean),
+      avatarUrl:
+        facultyFormData.avatarUrl.trim() ||
+        'https://images.unsplash.com/photo-1559839734-2b71ea197ec2?auto=format&fit=crop&q=80&w=400',
+    };
+    FirebaseService.saveFaculty(member);
+    setFaculty(FirebaseService.getFaculty());
+    onRefreshGlobalData();
+    setFacultyModalOpen(false);
+    showToast(editingFaculty ? `Faculty profile "${member.name}" updated!` : `Faculty member "${member.name}" added!`);
+  };
+
+  const handleDeleteFaculty = (id: string, name: string) => {
+    FirebaseService.deleteFaculty(id);
+    setFaculty(FirebaseService.getFaculty());
+    onRefreshGlobalData();
+    showToast(`Faculty member "${name}" deleted.`);
   };
 
   // Filtered Users
@@ -745,6 +1189,12 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
               badge: isSuperAdmin
                 ? passwordResetRequests.filter((r) => r.status === 'Pending').length
                 : 0,
+            },
+            {
+              id: 'cards',
+              label: `All Cards & Text (${siteCards.length})`,
+              icon: LayoutGrid,
+              badge: 0,
             },
             { id: 'pages', label: 'Website Pages CMS', icon: Layers, badge: 0 },
             { id: 'media', label: 'All Cards & Page Images', icon: ImageIcon, badge: 0 },
@@ -1230,6 +1680,19 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
         )}
 
         {/* ========================================================= */}
+        {/* TAB: SUPER ADMIN ALL CARDS & CONTENT TEXT CMS             */}
+        {/* ========================================================= */}
+        {activeTab === 'cards' && (
+          <SiteCardsCMSPanel
+            isSuperAdmin={isSuperAdmin}
+            initialPageFilter={cardPageFilter}
+            onShowToast={showToast}
+            onRefreshGlobalData={onRefreshGlobalData}
+            onNavigatePageView={onNavigatePageView}
+          />
+        )}
+
+        {/* ========================================================= */}
         {/* TAB 2: WEBSITE PAGES CMS & EDITABLE CONTENT               */}
         {/* ========================================================= */}
         {activeTab === 'pages' && (
@@ -1252,10 +1715,13 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                 <div className="flex flex-wrap gap-2 text-xs font-bold">
                   {[
                     { id: 'hero', label: 'Home Hero & Cards' },
-                    { id: 'about', label: 'About Us Content' },
+                    { id: 'highlights', label: `Quick Highlights (${highlights.length})` },
+                    { id: 'about', label: 'About Us Cards' },
                     { id: 'programmes', label: `Programmes (${programmes.length})` },
-                    { id: 'news', label: `News & Announcements (${newsEvents.length})` },
-                    { id: 'gallery', label: `Campus Life Gallery (${gallery.length})` },
+                    { id: 'news', label: `News & Events (${newsEvents.length})` },
+                    { id: 'gallery', label: `Campus Gallery (${gallery.length})` },
+                    { id: 'testimonials', label: `Testimonials (${testimonials.length})` },
+                    { id: 'faculty', label: `Depts & Faculty (${departments.length}/${faculty.length})` },
                   ].map((sec) => (
                     <button
                       key={sec.id}
@@ -1407,51 +1873,118 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                 </form>
               )}
 
-              {/* Sub-section: About Page */}
-              {activePageSection === 'about' && (
-                <div className="space-y-6 mt-6 text-xs">
-                  <div className="bg-slate-50 p-6 rounded-xl border border-slate-200 space-y-4">
-                    <h3 className="text-sm font-bold text-[#0A2540]">
-                      About Fortune College of Nursing · Institutional Narrative
-                    </h3>
-                    <p className="text-slate-600 leading-relaxed">
-                      Founded in 1999 in Uyo, Akwa Ibom State, Fortune College of Nursing is accredited by
-                      the Nursing and Midwifery Council of Nigeria (NMCN) and the National Board for Technical
-                      Education (NBTE). The college trains clinical nurse leaders equipped with compassionate
-                      bedside care and scientific excellence.
-                    </p>
-                    <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-2">
-                      <div className="p-3 bg-white rounded-lg border border-slate-200">
-                        <strong className="block text-[#00A8B5] mb-1">Our Mission</strong>
-                        <span>
-                          To prepare compassionate, clinically adept nurse leaders through evidence-based
-                          education and immersive hospital rotations.
-                        </span>
-                      </div>
-                      <div className="p-3 bg-white rounded-lg border border-slate-200">
-                        <strong className="block text-[#00A8B5] mb-1">Our Vision</strong>
-                        <span>
-                          To be Nigeria and West Africa's leading healthcare nursing institution, renowned
-                          for transformative bedside care and scientific scholarship.
-                        </span>
-                      </div>
-                      <div className="p-3 bg-white rounded-lg border border-slate-200">
-                        <strong className="block text-[#00A8B5] mb-1">Core Values</strong>
-                        <span>
-                          Clinical Empathy, Academic Rigor, Professional Integrity, Patient Advocacy, and
-                          Lifelong Scholarship.
-                        </span>
-                      </div>
+              {/* Sub-section: Quick Highlights */}
+              {activePageSection === 'highlights' && (
+                <div className="space-y-4 mt-6">
+                  <div className="flex flex-wrap justify-between items-center gap-3">
+                    <div>
+                      <h3 className="font-bold text-sm text-[#0A2540]">
+                        Homepage Quick Highlight Cards ({highlights.length})
+                      </h3>
+                      <p className="text-xs text-slate-500">
+                        Cards displayed in the Institutional Highlight Ribbon below the homepage hero.
+                      </p>
                     </div>
-                    <div className="pt-2">
+                    <button
+                      type="button"
+                      onClick={handleOpenAddHighlight}
+                      className="px-3.5 py-1.5 text-xs font-bold text-white bg-[#00A8B5] hover:bg-[#00929e] rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Add Highlight Card</span>
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    {highlights.map((h) => (
+                      <div
+                        key={h.id}
+                        className="p-4 bg-slate-50 rounded-xl border border-slate-200 flex flex-col justify-between gap-3 text-xs"
+                      >
+                        <div>
+                          <span className="inline-block px-2 py-0.5 rounded bg-teal-50 text-[#00A8B5] border border-teal-200 font-mono text-[10px] font-bold mb-2">
+                            Icon: {h.iconName}
+                          </span>
+                          <h4 className="font-bold text-sm text-[#0A2540]">{h.title}</h4>
+                          <p className="text-slate-600 mt-1 leading-relaxed">{h.description}</p>
+                        </div>
+                        <div className="flex justify-end gap-2 pt-2 border-t border-slate-200/70">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenEditHighlight(h)}
+                            className="px-2.5 py-1 rounded-lg bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-semibold flex items-center gap-1 cursor-pointer"
+                          >
+                            <Edit className="w-3 h-3" />
+                            <span>Edit</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteHighlight(h.id, h.title)}
+                            className="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold flex items-center gap-1 cursor-pointer"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                            <span>Delete</span>
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Sub-section: About Page (Live from site_cards) */}
+              {activePageSection === 'about' && (
+                <div className="space-y-5 mt-6 text-xs">
+                  <div className="flex flex-wrap items-center justify-between gap-3 bg-slate-50 p-5 rounded-xl border border-slate-200">
+                    <div>
+                      <h3 className="text-sm font-bold text-[#0A2540]">
+                        About Fortune College of Nursing · Live Page Cards ({siteCards.filter((c) => c.page === 'about').length})
+                      </h3>
+                      <p className="text-slate-500 mt-0.5">
+                        All Mission, Vision, Core Values, Provost Address, Leadership &amp; Timeline cards sync live from Firestore.
+                      </p>
+                    </div>
+                    <div className="flex flex-wrap items-center gap-2">
                       <button
+                        type="button"
+                        onClick={() => {
+                          setCardPageFilter('about');
+                          setActiveTab('cards');
+                        }}
+                        className="px-3.5 py-2 rounded-xl bg-[#0A2540] hover:bg-[#13365c] text-white font-bold flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Edit className="w-3.5 h-3.5 text-[#00A8B5]" />
+                        <span>{isSuperAdmin ? 'Edit About Cards & Copy' : 'View About Cards'}</span>
+                      </button>
+                      <button
+                        type="button"
                         onClick={() => onNavigatePageView && onNavigatePageView('about')}
-                        className="text-[#00A8B5] hover:underline font-bold flex items-center gap-1 cursor-pointer"
+                        className="px-3.5 py-2 rounded-xl bg-white border border-slate-200 text-[#00A8B5] hover:bg-teal-50 font-bold flex items-center gap-1 cursor-pointer"
                       >
                         <span>Preview Full About Us Page</span>
                         <ExternalLink className="w-3.5 h-3.5" />
                       </button>
                     </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                    {siteCards
+                      .filter((c) => c.page === 'about')
+                      .slice(0, 6)
+                      .map((card) => (
+                        <div
+                          key={card.id}
+                          className="p-4 bg-white rounded-xl border border-slate-200 space-y-1.5"
+                        >
+                          <span className="text-[10px] font-bold uppercase text-[#00A8B5]">
+                            {card.section}
+                          </span>
+                          <h4 className="font-bold text-sm text-[#0A2540]">{card.title}</h4>
+                          <p className="text-slate-600 leading-relaxed line-clamp-3">
+                            {card.content}
+                          </p>
+                        </div>
+                      ))}
                   </div>
                 </div>
               )}
@@ -1464,7 +1997,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                       Academic Programmes ({programmes.length})
                     </h3>
                     <button
-                      onClick={() => setProgModalOpen(true)}
+                      onClick={handleOpenAddProgramme}
                       className="px-3.5 py-1.5 text-xs font-bold text-white bg-[#00A8B5] hover:bg-[#00929e] rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
@@ -1483,14 +2016,27 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                             <span className="bg-teal-50 text-[#00A8B5] font-bold px-2 py-0.5 rounded text-[10px]">
                               {p.code || p.qualification || 'NUR'}
                             </span>
+                            <span className="bg-slate-100 text-slate-600 font-semibold px-2 py-0.5 rounded text-[10px]">
+                              {p.category}
+                            </span>
                             <h4 className="font-bold text-sm text-[#0A2540]">{p.name}</h4>
                           </div>
                           <div className="text-slate-500 mt-1">
-                            {p.qualification} · {p.duration} · {p.clinicalHours} Clinical Hours · {p.tuition || 'Accredited Curriculum'}
+                            {p.qualification} · {p.duration} · {p.clinicalHours} Clinical Hours ·{' '}
+                            {p.tuition || 'Accredited Curriculum'}
                           </div>
                         </div>
 
                         <div className="flex items-center gap-2">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenEditProgramme(p)}
+                            className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                            title="Edit Programme"
+                          >
+                            <Edit className="w-3.5 h-3.5" />
+                            <span>Edit</span>
+                          </button>
                           <button
                             onClick={() => handleDeleteProgramme(p.id, p.name)}
                             className="p-1.5 rounded hover:bg-rose-50 text-rose-500 transition-colors cursor-pointer"
@@ -1513,7 +2059,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                       Published News &amp; Events ({newsEvents.length})
                     </h3>
                     <button
-                      onClick={() => setNewsModalOpen(true)}
+                      onClick={handleOpenAddNews}
                       className="px-3.5 py-1.5 text-xs font-bold text-white bg-[#00A8B5] hover:bg-[#00929e] rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
                     >
                       <Plus className="w-3.5 h-3.5" />
@@ -1527,10 +2073,15 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                         key={item.id}
                         className="p-4 bg-white rounded-xl border border-slate-200 space-y-2 text-xs"
                       >
-                        <div className="flex justify-between items-start">
-                          <span className="bg-teal-50 text-[#00A8B5] font-bold px-2 py-0.5 rounded text-[10px]">
-                            {item.category}
-                          </span>
+                        <div className="flex justify-between items-start gap-2">
+                          <div className="flex items-center gap-1.5">
+                            <span className="bg-teal-50 text-[#00A8B5] font-bold px-2 py-0.5 rounded text-[10px]">
+                              {item.category}
+                            </span>
+                            <span className="bg-slate-100 text-slate-600 font-semibold px-2 py-0.5 rounded text-[10px] uppercase">
+                              {item.type}
+                            </span>
+                          </div>
                           <span className="text-slate-400 text-[11px]">{item.date}</span>
                         </div>
                         <h4 className="font-bold text-sm text-[#0A2540] line-clamp-1">
@@ -1541,12 +2092,23 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                           <span className="text-[11px] text-slate-400">
                             {item.featured ? 'Featured on Home' : 'Standard Bulletin'}
                           </span>
-                          <button
-                            onClick={() => handleDeleteNews(item.id)}
-                            className="text-rose-500 hover:text-rose-700 font-semibold cursor-pointer"
-                          >
-                            Remove
-                          </button>
+                          <div className="flex items-center gap-3">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEditNews(item)}
+                              className="text-[#0A2540] hover:text-[#00A8B5] font-semibold flex items-center gap-1 cursor-pointer"
+                            >
+                              <Edit className="w-3.5 h-3.5" />
+                              <span>Edit</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteNews(item.id)}
+                              className="text-rose-500 hover:text-rose-700 font-semibold cursor-pointer"
+                            >
+                              Remove
+                            </button>
+                          </div>
                         </div>
                       </div>
                     ))}
@@ -1557,30 +2119,266 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
               {/* Sub-section: Gallery */}
               {activePageSection === 'gallery' && (
                 <div className="space-y-4 mt-6">
-                  <h3 className="font-bold text-sm text-[#0A2540]">
-                    Campus Life &amp; Simulation Suite Photography ({gallery.length})
-                  </h3>
-                  <div className="grid grid-cols-2 sm:grid-cols-3 md:grid-cols-4 gap-4">
+                  <div className="flex flex-wrap justify-between items-center gap-3">
+                    <h3 className="font-bold text-sm text-[#0A2540]">
+                      Campus Life &amp; Simulation Suite Photography ({gallery.length})
+                    </h3>
+                    <button
+                      type="button"
+                      onClick={handleOpenAddGallery}
+                      className="px-3.5 py-1.5 text-xs font-bold text-white bg-[#00A8B5] hover:bg-[#00929e] rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Add Photo Card</span>
+                    </button>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
                     {gallery.map((g) => (
                       <div
                         key={g.id}
-                        className="rounded-xl overflow-hidden border border-slate-200 bg-white shadow-xs group"
+                        className="rounded-xl overflow-hidden border border-slate-200 bg-white shadow-xs group flex flex-col justify-between"
                       >
-                        <div className="aspect-4/3 relative overflow-hidden bg-slate-100">
-                          <img
-                            src={g.imageUrl}
-                            alt={g.title}
-                            className="w-full h-full object-cover group-hover:scale-105 transition-transform"
-                          />
+                        <div>
+                          <div className="aspect-4/3 relative overflow-hidden bg-slate-100">
+                            <img
+                              src={g.imageUrl}
+                              alt={g.title}
+                              className="w-full h-full object-cover group-hover:scale-105 transition-transform"
+                            />
+                          </div>
+                          <div className="p-3 text-xs space-y-1">
+                            <span className="text-[10px] text-[#00A8B5] font-bold uppercase block">
+                              {g.category}
+                            </span>
+                            <span className="font-bold text-slate-800 line-clamp-1 block">
+                              {g.title}
+                            </span>
+                            <p className="text-slate-500 text-[11px] line-clamp-2">{g.caption}</p>
+                          </div>
                         </div>
-                        <div className="p-3 text-xs">
-                          <span className="text-[10px] text-[#00A8B5] font-bold uppercase block">
-                            {g.category}
-                          </span>
-                          <span className="font-bold text-slate-800 line-clamp-1">{g.title}</span>
+                        <div className="px-3 py-2 bg-slate-50 border-t border-slate-100 flex justify-end gap-2 text-xs">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenEditGallery(g)}
+                            className="px-2 py-1 rounded bg-white border border-slate-200 hover:bg-slate-100 text-slate-700 font-semibold flex items-center gap-1 cursor-pointer"
+                          >
+                            <Edit className="w-3 h-3" />
+                            <span>Edit</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteGallery(g.id, g.title)}
+                            className="p-1 rounded hover:bg-rose-50 text-rose-500 cursor-pointer"
+                            title="Delete Photo Card"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
                         </div>
                       </div>
                     ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Sub-section: Testimonials */}
+              {activePageSection === 'testimonials' && (
+                <div className="space-y-4 mt-6">
+                  <div className="flex flex-wrap justify-between items-center gap-3">
+                    <div>
+                      <h3 className="font-bold text-sm text-[#0A2540]">
+                        Graduate &amp; Student Testimonials ({testimonials.length})
+                      </h3>
+                      <p className="text-xs text-slate-500">
+                        Displayed in the Homepage Testimonials carousel.
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={handleOpenAddTestimonial}
+                      className="px-3.5 py-1.5 text-xs font-bold text-white bg-[#00A8B5] hover:bg-[#00929e] rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
+                    >
+                      <Plus className="w-3.5 h-3.5" />
+                      <span>Add Testimonial</span>
+                    </button>
+                  </div>
+
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {testimonials.map((t) => (
+                      <div
+                        key={t.id}
+                        className="p-4 bg-white rounded-xl border border-slate-200 flex flex-col justify-between gap-3 text-xs"
+                      >
+                        <div className="flex items-start gap-3">
+                          <img
+                            src={t.avatarUrl}
+                            alt={t.name}
+                            className="w-12 h-12 rounded-full object-cover border border-slate-200 shrink-0"
+                          />
+                          <div className="min-w-0 flex-1">
+                            <h4 className="font-bold text-sm text-[#0A2540]">{t.name}</h4>
+                            <div className="text-[#00A8B5] font-semibold">
+                              {t.currentRole} · {t.facility}
+                            </div>
+                            <div className="text-slate-400 text-[11px]">
+                              {t.programme} · {t.graduationYear}
+                            </div>
+                            <p className="text-slate-600 italic mt-2 leading-relaxed">
+                              &ldquo;{t.quote}&rdquo;
+                            </p>
+                          </div>
+                        </div>
+                        <div className="flex justify-end gap-2 pt-2 border-t border-slate-100">
+                          <button
+                            type="button"
+                            onClick={() => handleOpenEditTestimonial(t)}
+                            className="px-2.5 py-1 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold flex items-center gap-1 cursor-pointer"
+                          >
+                            <Edit className="w-3 h-3" />
+                            <span>Edit</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteTestimonial(t.id, t.name)}
+                            className="px-2.5 py-1 rounded-lg bg-rose-50 hover:bg-rose-100 text-rose-600 font-semibold flex items-center gap-1 cursor-pointer"
+                          >
+                            <Trash2 className="w-3 h-3" />
+                            <span>Remove</span>
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                </div>
+              )}
+
+              {/* Sub-section: Departments & Faculty */}
+              {activePageSection === 'faculty' && (
+                <div className="space-y-8 mt-6">
+                  {/* Departments */}
+                  <div className="space-y-4">
+                    <div className="flex flex-wrap justify-between items-center gap-3">
+                      <div>
+                        <h3 className="font-bold text-sm text-[#0A2540] flex items-center gap-1.5">
+                          <Building2 className="w-4 h-4 text-[#00A8B5]" />
+                          <span>Academic Departments ({departments.length})</span>
+                        </h3>
+                        <p className="text-xs text-slate-500">
+                          Shown on the Faculty &amp; Departments public page.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleOpenAddDepartment}
+                        className="px-3.5 py-1.5 text-xs font-bold text-white bg-[#00A8B5] hover:bg-[#00929e] rounded-xl flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Add Department</span>
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {departments.map((d) => (
+                        <div
+                          key={d.id}
+                          className="p-4 bg-slate-50 rounded-xl border border-slate-200 space-y-2 text-xs"
+                        >
+                          <div className="flex justify-between items-start gap-2">
+                            <div>
+                              <span className="px-2 py-0.5 rounded bg-teal-50 text-[#00A8B5] font-mono font-bold text-[10px]">
+                                {d.code}
+                              </span>
+                              <h4 className="font-bold text-sm text-[#0A2540] mt-1">{d.name}</h4>
+                              <div className="text-slate-500">
+                                HOD: {d.hodName} ({d.hodTitle})
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-1">
+                              <button
+                                type="button"
+                                onClick={() => handleOpenEditDepartment(d)}
+                                className="p-1.5 rounded bg-white border border-slate-200 hover:bg-slate-100 text-slate-600 cursor-pointer"
+                                title="Edit Department"
+                              >
+                                <Edit className="w-3.5 h-3.5" />
+                              </button>
+                              <button
+                                type="button"
+                                onClick={() => handleDeleteDepartment(d.id, d.name)}
+                                className="p-1.5 rounded hover:bg-rose-50 text-rose-500 cursor-pointer"
+                                title="Delete Department"
+                              >
+                                <Trash2 className="w-3.5 h-3.5" />
+                              </button>
+                            </div>
+                          </div>
+                          <p className="text-slate-600 line-clamp-2">{d.description}</p>
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+
+                  {/* Faculty Members */}
+                  <div className="space-y-4 pt-4 border-t border-slate-100">
+                    <div className="flex flex-wrap justify-between items-center gap-3">
+                      <div>
+                        <h3 className="font-bold text-sm text-[#0A2540]">
+                          Faculty Directory Members ({faculty.length})
+                        </h3>
+                        <p className="text-xs text-slate-500">
+                          Lecturers, professors, and clinical preceptors listed on the Faculty page.
+                        </p>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={handleOpenAddFaculty}
+                        className="px-3.5 py-1.5 text-xs font-bold text-white bg-[#0A2540] hover:bg-[#13365c] rounded-xl flex items-center gap-1.5 cursor-pointer"
+                      >
+                        <Plus className="w-3.5 h-3.5 text-[#00A8B5]" />
+                        <span>Add Faculty Member</span>
+                      </button>
+                    </div>
+
+                    <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                      {faculty.map((f) => (
+                        <div
+                          key={f.id}
+                          className="p-4 bg-white rounded-xl border border-slate-200 flex items-start justify-between gap-3 text-xs"
+                        >
+                          <div className="flex items-start gap-3 min-w-0">
+                            <img
+                              src={f.avatarUrl}
+                              alt={f.name}
+                              className="w-11 h-11 rounded-full object-cover border border-slate-200 shrink-0"
+                            />
+                            <div className="min-w-0">
+                              <h4 className="font-bold text-sm text-[#0A2540] truncate">{f.name}</h4>
+                              <div className="text-[#00A8B5] font-semibold truncate">
+                                {f.designation}
+                              </div>
+                              <div className="text-slate-500 truncate">{f.department}</div>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-1 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEditFaculty(f)}
+                              className="p-1.5 rounded bg-slate-100 hover:bg-slate-200 text-slate-700 cursor-pointer"
+                              title="Edit Faculty Profile"
+                            >
+                              <Edit className="w-3.5 h-3.5" />
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => handleDeleteFaculty(f.id, f.name)}
+                              className="p-1.5 rounded hover:bg-rose-50 text-rose-500 cursor-pointer"
+                              title="Remove Faculty Member"
+                            >
+                              <Trash2 className="w-3.5 h-3.5" />
+                            </button>
+                          </div>
+                        </div>
+                      ))}
+                    </div>
                   </div>
                 </div>
               )}
@@ -2951,13 +3749,101 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
       )}
 
       {/* ========================================================= */}
-      {/* MODAL: ADD PROGRAMME                                      */}
+      {/* MODAL: ADD / EDIT QUICK HIGHLIGHT                         */}
+      {/* ========================================================= */}
+      {highlightModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+            <div className="flex justify-between items-center pb-4 border-b border-slate-100">
+              <h3 className="font-bold text-base text-[#0A2540]">
+                {editingHighlight ? 'Edit Quick Highlight Card' : 'Add Quick Highlight Card'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setHighlightModalOpen(false)}
+                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleSaveHighlight} className="space-y-4 mt-4 text-xs">
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Card Title *</label>
+                <input
+                  type="text"
+                  required
+                  maxLength={160}
+                  value={highlightFormData.title || ''}
+                  onChange={(e) =>
+                    setHighlightFormData({ ...highlightFormData, title: e.target.value })
+                  }
+                  placeholder="e.g. NMCN & NBTE Accredited"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 font-bold"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Icon *</label>
+                <select
+                  value={highlightFormData.iconName || 'Award'}
+                  onChange={(e) =>
+                    setHighlightFormData({ ...highlightFormData, iconName: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                >
+                  <option value="Award">Award</option>
+                  <option value="Stethoscope">Stethoscope</option>
+                  <option value="Building2">Building2</option>
+                  <option value="GraduationCap">GraduationCap</option>
+                  <option value="Activity">Activity</option>
+                  <option value="HeartPulse">HeartPulse</option>
+                  <option value="ShieldCheck">ShieldCheck</option>
+                  <option value="Users">Users</option>
+                </select>
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Description *</label>
+                <textarea
+                  rows={3}
+                  required
+                  maxLength={400}
+                  value={highlightFormData.description || ''}
+                  onChange={(e) =>
+                    setHighlightFormData({ ...highlightFormData, description: e.target.value })
+                  }
+                  placeholder="Short description shown inside the ribbon card..."
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                />
+              </div>
+              <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setHighlightModalOpen(false)}
+                  className="px-4 py-2 rounded-lg text-slate-600 bg-slate-100 hover:bg-slate-200 font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-lg bg-[#00A8B5] hover:bg-[#00929e] text-white font-bold cursor-pointer"
+                >
+                  {editingHighlight ? 'Update Highlight' : 'Add Highlight'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================= */}
+      {/* MODAL: ADD / EDIT PROGRAMME                               */}
       {/* ========================================================= */}
       {progModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 my-8 animate-in fade-in zoom-in-95">
             <div className="flex justify-between items-center pb-4 border-b border-slate-100">
-              <h3 className="font-bold text-base text-[#0A2540]">Add Academic Programme</h3>
+              <h3 className="font-bold text-base text-[#0A2540]">
+                {editingProg ? 'Edit Academic Programme' : 'Add Academic Programme'}
+              </h3>
               <button
                 onClick={() => setProgModalOpen(false)}
                 className="p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer"
@@ -2972,7 +3858,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                 <input
                   type="text"
                   required
-                  value={progFormData.name}
+                  value={progFormData.name || ''}
                   onChange={(e) => setProgFormData({ ...progFormData, name: e.target.value })}
                   placeholder="e.g. Master of Science in Nursing Education (M.Sc.)"
                   className="w-full px-3 py-2 rounded-lg border border-slate-200"
@@ -2985,21 +3871,54 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                   <input
                     type="text"
                     required
-                    value={progFormData.code}
+                    value={progFormData.code || ''}
                     onChange={(e) => setProgFormData({ ...progFormData, code: e.target.value })}
                     placeholder="MSN-EDU"
                     className="w-full px-3 py-2 rounded-lg border border-slate-200"
                   />
                 </div>
                 <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Category *</label>
+                  <select
+                    value={progFormData.category || 'Undergraduate'}
+                    onChange={(e) =>
+                      setProgFormData({
+                        ...progFormData,
+                        category: e.target.value as Programme['category'],
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                  >
+                    <option value="Undergraduate">Undergraduate</option>
+                    <option value="Post-Basic">Post-Basic</option>
+                    <option value="Midwifery">Midwifery</option>
+                    <option value="Advanced Practice">Advanced Practice</option>
+                    <option value="Certificate">Certificate</option>
+                  </select>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
                   <label className="block font-semibold text-slate-700 mb-1">Degree / Qualification</label>
                   <input
                     type="text"
-                    value={progFormData.qualification}
+                    value={progFormData.qualification || ''}
                     onChange={(e) =>
                       setProgFormData({ ...progFormData, qualification: e.target.value })
                     }
                     placeholder="M.Sc. / B.N.Sc. / RN"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Department</label>
+                  <input
+                    type="text"
+                    value={progFormData.department || ''}
+                    onChange={(e) =>
+                      setProgFormData({ ...progFormData, department: e.target.value })
+                    }
                     className="w-full px-3 py-2 rounded-lg border border-slate-200"
                   />
                 </div>
@@ -3010,7 +3929,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                   <label className="block font-semibold text-slate-700 mb-1">Duration</label>
                   <input
                     type="text"
-                    value={progFormData.duration}
+                    value={progFormData.duration || ''}
                     onChange={(e) => setProgFormData({ ...progFormData, duration: e.target.value })}
                     placeholder="2 Years / 4 Years"
                     className="w-full px-3 py-2 rounded-lg border border-slate-200"
@@ -3020,7 +3939,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                   <label className="block font-semibold text-slate-700 mb-1">Clinical Hours</label>
                   <input
                     type="number"
-                    value={progFormData.clinicalHours}
+                    value={progFormData.clinicalHours ?? 1200}
                     onChange={(e) =>
                       setProgFormData({ ...progFormData, clinicalHours: Number(e.target.value) })
                     }
@@ -3030,28 +3949,57 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                 </div>
               </div>
 
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Tuition / Levy</label>
-                <input
-                  type="text"
-                  value={progFormData.tuition}
-                  onChange={(e) => setProgFormData({ ...progFormData, tuition: e.target.value })}
-                  placeholder="₦3,800,000 per academic session"
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200"
-                />
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Entry Pathway</label>
+                  <input
+                    type="text"
+                    value={progFormData.entryType || ''}
+                    onChange={(e) =>
+                      setProgFormData({ ...progFormData, entryType: e.target.value })
+                    }
+                    placeholder="UTME / Direct Entry"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Tuition / Levy</label>
+                  <input
+                    type="text"
+                    value={progFormData.tuition || ''}
+                    onChange={(e) => setProgFormData({ ...progFormData, tuition: e.target.value })}
+                    placeholder="₦3,800,000 per academic session"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                  />
+                </div>
               </div>
 
               <div>
                 <label className="block font-semibold text-slate-700 mb-1">Overview Description</label>
                 <textarea
                   rows={3}
-                  value={progFormData.description}
+                  value={progFormData.description || ''}
                   onChange={(e) =>
                     setProgFormData({ ...progFormData, description: e.target.value })
                   }
                   placeholder="Brief summary of syllabus and clinical competency outcomes..."
                   className="w-full px-3 py-2 rounded-lg border border-slate-200"
                 />
+              </div>
+
+              <div className="flex items-center gap-2">
+                <input
+                  type="checkbox"
+                  id="popularProg"
+                  checked={Boolean(progFormData.isPopular)}
+                  onChange={(e) =>
+                    setProgFormData({ ...progFormData, isPopular: e.target.checked })
+                  }
+                  className="rounded text-[#00A8B5]"
+                />
+                <label htmlFor="popularProg" className="font-semibold text-slate-700">
+                  Highlight as Popular / Flagship Programme
+                </label>
               </div>
 
               <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
@@ -3066,7 +4014,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                   type="submit"
                   className="px-5 py-2 rounded-lg bg-[#00A8B5] hover:bg-[#00929e] text-white font-bold cursor-pointer"
                 >
-                  Save Programme
+                  {editingProg ? 'Update Programme' : 'Save Programme'}
                 </button>
               </div>
             </form>
@@ -3075,13 +4023,15 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
       )}
 
       {/* ========================================================= */}
-      {/* MODAL: POST NEWS / EVENT                                  */}
+      {/* MODAL: POST / EDIT NEWS OR EVENT                          */}
       {/* ========================================================= */}
       {newsModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 my-8 animate-in fade-in zoom-in-95">
             <div className="flex justify-between items-center pb-4 border-b border-slate-100">
-              <h3 className="font-bold text-base text-[#0A2540]">Publish News or Announcement</h3>
+              <h3 className="font-bold text-base text-[#0A2540]">
+                {editingNews ? 'Edit News or Event' : 'Publish News or Announcement'}
+              </h3>
               <button
                 onClick={() => setNewsModalOpen(false)}
                 className="p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer"
@@ -3096,20 +4046,37 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                 <input
                   type="text"
                   required
-                  value={newsFormData.title}
+                  value={newsFormData.title || ''}
                   onChange={(e) => setNewsFormData({ ...newsFormData, title: e.target.value })}
                   placeholder="e.g. 2026/2027 Entrance Examination & Screening Dates Announced"
                   className="w-full px-3 py-2 rounded-lg border border-slate-200"
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-3 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Type</label>
+                  <select
+                    value={newsFormData.type || 'announcement'}
+                    onChange={(e) =>
+                      setNewsFormData({
+                        ...newsFormData,
+                        type: e.target.value as NewsEventItem['type'],
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                  >
+                    <option value="announcement">Announcement</option>
+                    <option value="news">News</option>
+                    <option value="event">Event</option>
+                  </select>
+                </div>
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">Category</label>
                   <select
-                    value={newsFormData.category}
+                    value={newsFormData.category || 'Academics'}
                     onChange={(e) =>
-                      setNewsFormData({ ...newsFormData, category: e.target.value as any })
+                      setNewsFormData({ ...newsFormData, category: e.target.value })
                     }
                     className="w-full px-3 py-2 rounded-lg border border-slate-200"
                   >
@@ -3124,8 +4091,31 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                   <label className="block font-semibold text-slate-700 mb-1">Display Date</label>
                   <input
                     type="text"
-                    value={newsFormData.date}
+                    value={newsFormData.date || ''}
                     onChange={(e) => setNewsFormData({ ...newsFormData, date: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                  />
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Time (Events)</label>
+                  <input
+                    type="text"
+                    value={newsFormData.time || ''}
+                    onChange={(e) => setNewsFormData({ ...newsFormData, time: e.target.value })}
+                    placeholder="e.g. 10:00 AM"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Location (Events)</label>
+                  <input
+                    type="text"
+                    value={newsFormData.location || ''}
+                    onChange={(e) => setNewsFormData({ ...newsFormData, location: e.target.value })}
+                    placeholder="e.g. College Main Auditorium"
                     className="w-full px-3 py-2 rounded-lg border border-slate-200"
                   />
                 </div>
@@ -3136,7 +4126,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                 <textarea
                   rows={2}
                   required
-                  value={newsFormData.summary}
+                  value={newsFormData.summary || ''}
                   onChange={(e) => setNewsFormData({ ...newsFormData, summary: e.target.value })}
                   placeholder="Short introductory summary for bulletin..."
                   className="w-full px-3 py-2 rounded-lg border border-slate-200"
@@ -3147,7 +4137,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                 <label className="block font-semibold text-slate-700 mb-1">Full Article / Notice Body</label>
                 <textarea
                   rows={4}
-                  value={newsFormData.content}
+                  value={newsFormData.content || ''}
                   onChange={(e) => setNewsFormData({ ...newsFormData, content: e.target.value })}
                   placeholder="Detailed announcement details..."
                   className="w-full px-3 py-2 rounded-lg border border-slate-200"
@@ -3158,7 +4148,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                 <input
                   type="checkbox"
                   id="featuredNews"
-                  checked={newsFormData.featured}
+                  checked={Boolean(newsFormData.featured)}
                   onChange={(e) =>
                     setNewsFormData({ ...newsFormData, featured: e.target.checked })
                   }
@@ -3181,7 +4171,621 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                   type="submit"
                   className="px-5 py-2 rounded-lg bg-[#00A8B5] hover:bg-[#00929e] text-white font-bold cursor-pointer"
                 >
-                  Publish Announcement
+                  {editingNews ? 'Save Changes' : 'Publish Announcement'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================= */}
+      {/* MODAL: ADD / EDIT GALLERY CARD                            */}
+      {/* ========================================================= */}
+      {galleryModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+            <div className="flex justify-between items-center pb-4 border-b border-slate-100">
+              <h3 className="font-bold text-base text-[#0A2540]">
+                {editingGallery ? 'Edit Campus Gallery Card' : 'Add Campus Gallery Card'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setGalleryModalOpen(false)}
+                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleSaveGallery} className="space-y-4 mt-4 text-xs">
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Card Title *</label>
+                <input
+                  type="text"
+                  required
+                  value={galleryFormData.title || ''}
+                  onChange={(e) => setGalleryFormData({ ...galleryFormData, title: e.target.value })}
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Category *</label>
+                <select
+                  value={galleryFormData.category || 'Campus'}
+                  onChange={(e) =>
+                    setGalleryFormData({
+                      ...galleryFormData,
+                      category: e.target.value as GalleryItem['category'],
+                    })
+                  }
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                >
+                  <option value="Campus">Campus</option>
+                  <option value="Skills Laboratory">Skills Laboratory</option>
+                  <option value="Clinical Training">Clinical Training</option>
+                  <option value="Classrooms">Classrooms</option>
+                  <option value="Students">Students</option>
+                  <option value="Facilities">Facilities</option>
+                </select>
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Caption Text *</label>
+                <textarea
+                  rows={2}
+                  required
+                  value={galleryFormData.caption || ''}
+                  onChange={(e) =>
+                    setGalleryFormData({ ...galleryFormData, caption: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                />
+              </div>
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block font-semibold text-slate-700">Photo URL or Upload *</label>
+                  <label className="text-[#00A8B5] font-bold cursor-pointer hover:underline">
+                    {uploadingAssetId === 'galleryModal' ? 'Uploading...' : 'Upload File'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        void handleUploadImageToStorage(
+                          file,
+                          'galleryModal',
+                          'gallery',
+                          (url) => setGalleryFormData({ ...galleryFormData, imageUrl: url })
+                        );
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                </div>
+                <input
+                  type="text"
+                  required
+                  value={galleryFormData.imageUrl || ''}
+                  onChange={(e) =>
+                    setGalleryFormData({ ...galleryFormData, imageUrl: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 font-mono"
+                />
+              </div>
+              <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setGalleryModalOpen(false)}
+                  className="px-4 py-2 rounded-lg text-slate-600 bg-slate-100 hover:bg-slate-200 font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-lg bg-[#00A8B5] hover:bg-[#00929e] text-white font-bold cursor-pointer"
+                >
+                  Save Gallery Card
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================= */}
+      {/* MODAL: ADD / EDIT TESTIMONIAL                             */}
+      {/* ========================================================= */}
+      {testimonialModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 my-8">
+            <div className="flex justify-between items-center pb-4 border-b border-slate-100">
+              <h3 className="font-bold text-base text-[#0A2540]">
+                {editingTestimonial ? 'Edit Graduate Testimonial' : 'Add Graduate Testimonial'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setTestimonialModalOpen(false)}
+                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleSaveTestimonial} className="space-y-3 mt-4 text-xs">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Full Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={testimonialFormData.name || ''}
+                    onChange={(e) =>
+                      setTestimonialFormData({ ...testimonialFormData, name: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Cohort / Year *</label>
+                  <input
+                    type="text"
+                    required
+                    value={testimonialFormData.graduationYear || ''}
+                    onChange={(e) =>
+                      setTestimonialFormData({
+                        ...testimonialFormData,
+                        graduationYear: e.target.value,
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Programme *</label>
+                <input
+                  type="text"
+                  required
+                  value={testimonialFormData.programme || ''}
+                  onChange={(e) =>
+                    setTestimonialFormData({ ...testimonialFormData, programme: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Current Role *</label>
+                  <input
+                    type="text"
+                    required
+                    value={testimonialFormData.currentRole || ''}
+                    onChange={(e) =>
+                      setTestimonialFormData({
+                        ...testimonialFormData,
+                        currentRole: e.target.value,
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Hospital / Facility *</label>
+                  <input
+                    type="text"
+                    required
+                    value={testimonialFormData.facility || ''}
+                    onChange={(e) =>
+                      setTestimonialFormData({ ...testimonialFormData, facility: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Testimonial Quote *</label>
+                <textarea
+                  rows={3}
+                  required
+                  value={testimonialFormData.quote || ''}
+                  onChange={(e) =>
+                    setTestimonialFormData({ ...testimonialFormData, quote: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                />
+              </div>
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block font-semibold text-slate-700">Avatar Image URL *</label>
+                  <label className="text-[#00A8B5] font-bold cursor-pointer hover:underline">
+                    {uploadingAssetId === 'testimonialModal' ? 'Uploading...' : 'Upload Photo'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        void handleUploadImageToStorage(
+                          file,
+                          'testimonialModal',
+                          'testimonials',
+                          (url) =>
+                            setTestimonialFormData({ ...testimonialFormData, avatarUrl: url })
+                        );
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                </div>
+                <input
+                  type="text"
+                  required
+                  value={testimonialFormData.avatarUrl || ''}
+                  onChange={(e) =>
+                    setTestimonialFormData({ ...testimonialFormData, avatarUrl: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 font-mono"
+                />
+              </div>
+              <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setTestimonialModalOpen(false)}
+                  className="px-4 py-2 rounded-lg text-slate-600 bg-slate-100 hover:bg-slate-200 font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-lg bg-[#00A8B5] hover:bg-[#00929e] text-white font-bold cursor-pointer"
+                >
+                  Save Testimonial
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================= */}
+      {/* MODAL: ADD / EDIT DEPARTMENT                              */}
+      {/* ========================================================= */}
+      {deptModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 my-8">
+            <div className="flex justify-between items-center pb-4 border-b border-slate-100">
+              <h3 className="font-bold text-base text-[#0A2540]">
+                {editingDept ? 'Edit Academic Department' : 'Add Academic Department'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setDeptModalOpen(false)}
+                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleSaveDepartment} className="space-y-3 mt-4 text-xs">
+              <div className="grid grid-cols-3 gap-3">
+                <div className="col-span-2">
+                  <label className="block font-semibold text-slate-700 mb-1">Department Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={deptFormData.name}
+                    onChange={(e) => setDeptFormData({ ...deptFormData, name: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Code *</label>
+                  <input
+                    type="text"
+                    required
+                    value={deptFormData.code}
+                    onChange={(e) => setDeptFormData({ ...deptFormData, code: e.target.value })}
+                    placeholder="DNS"
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">HOD Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={deptFormData.hodName}
+                    onChange={(e) => setDeptFormData({ ...deptFormData, hodName: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">HOD Title *</label>
+                  <input
+                    type="text"
+                    required
+                    value={deptFormData.hodTitle}
+                    onChange={(e) => setDeptFormData({ ...deptFormData, hodTitle: e.target.value })}
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Description *</label>
+                <textarea
+                  rows={2}
+                  required
+                  value={deptFormData.description}
+                  onChange={(e) =>
+                    setDeptFormData({ ...deptFormData, description: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                />
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Faculty Count</label>
+                  <input
+                    type="number"
+                    value={deptFormData.facultyCount}
+                    onChange={(e) =>
+                      setDeptFormData({ ...deptFormData, facultyCount: Number(e.target.value) })
+                    }
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Student Count</label>
+                  <input
+                    type="number"
+                    value={deptFormData.studentCount}
+                    onChange={(e) =>
+                      setDeptFormData({ ...deptFormData, studentCount: Number(e.target.value) })
+                    }
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">
+                  Programmes Offered (one per line)
+                </label>
+                <textarea
+                  rows={2}
+                  value={deptFormData.programmesText}
+                  onChange={(e) =>
+                    setDeptFormData({ ...deptFormData, programmesText: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">
+                  Laboratories (one per line)
+                </label>
+                <textarea
+                  rows={2}
+                  value={deptFormData.labsText}
+                  onChange={(e) => setDeptFormData({ ...deptFormData, labsText: e.target.value })}
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                />
+              </div>
+              <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setDeptModalOpen(false)}
+                  className="px-4 py-2 rounded-lg text-slate-600 bg-slate-100 hover:bg-slate-200 font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-lg bg-[#00A8B5] hover:bg-[#00929e] text-white font-bold cursor-pointer"
+                >
+                  Save Department
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
+      {/* ========================================================= */}
+      {/* MODAL: ADD / EDIT FACULTY MEMBER                          */}
+      {/* ========================================================= */}
+      {facultyModalOpen && (
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 my-8">
+            <div className="flex justify-between items-center pb-4 border-b border-slate-100">
+              <h3 className="font-bold text-base text-[#0A2540]">
+                {editingFaculty ? 'Edit Faculty Member' : 'Add Faculty Member'}
+              </h3>
+              <button
+                type="button"
+                onClick={() => setFacultyModalOpen(false)}
+                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer"
+              >
+                <X className="w-5 h-5" />
+              </button>
+            </div>
+            <form onSubmit={handleSaveFaculty} className="space-y-3 mt-4 text-xs">
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Full Name *</label>
+                  <input
+                    type="text"
+                    required
+                    value={facultyFormData.name}
+                    onChange={(e) =>
+                      setFacultyFormData({ ...facultyFormData, name: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Email *</label>
+                  <input
+                    type="email"
+                    required
+                    value={facultyFormData.email}
+                    onChange={(e) =>
+                      setFacultyFormData({ ...facultyFormData, email: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Designation *</label>
+                  <input
+                    type="text"
+                    required
+                    value={facultyFormData.designation}
+                    onChange={(e) =>
+                      setFacultyFormData({ ...facultyFormData, designation: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Department *</label>
+                  <input
+                    type="text"
+                    required
+                    value={facultyFormData.department}
+                    onChange={(e) =>
+                      setFacultyFormData({ ...facultyFormData, department: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Qualifications *</label>
+                  <input
+                    type="text"
+                    required
+                    value={facultyFormData.qualifications}
+                    onChange={(e) =>
+                      setFacultyFormData({ ...facultyFormData, qualifications: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Specialization *</label>
+                  <input
+                    type="text"
+                    required
+                    value={facultyFormData.specialization}
+                    onChange={(e) =>
+                      setFacultyFormData({ ...facultyFormData, specialization: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                  />
+                </div>
+              </div>
+              <div className="grid grid-cols-2 gap-3">
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">Office *</label>
+                  <input
+                    type="text"
+                    required
+                    value={facultyFormData.office}
+                    onChange={(e) =>
+                      setFacultyFormData({ ...facultyFormData, office: e.target.value })
+                    }
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                  />
+                </div>
+                <div>
+                  <label className="block font-semibold text-slate-700 mb-1">
+                    Clinical Affiliation *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={facultyFormData.clinicalAffiliation}
+                    onChange={(e) =>
+                      setFacultyFormData({
+                        ...facultyFormData,
+                        clinicalAffiliation: e.target.value,
+                      })
+                    }
+                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                  />
+                </div>
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">Biography *</label>
+                <textarea
+                  rows={2}
+                  required
+                  value={facultyFormData.bio}
+                  onChange={(e) => setFacultyFormData({ ...facultyFormData, bio: e.target.value })}
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                />
+              </div>
+              <div>
+                <label className="block font-semibold text-slate-700 mb-1">
+                  Courses Taught (one per line)
+                </label>
+                <textarea
+                  rows={2}
+                  value={facultyFormData.coursesText}
+                  onChange={(e) =>
+                    setFacultyFormData({ ...facultyFormData, coursesText: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200"
+                />
+              </div>
+              <div>
+                <div className="flex items-center justify-between mb-1">
+                  <label className="block font-semibold text-slate-700">Portrait URL *</label>
+                  <label className="text-[#00A8B5] font-bold cursor-pointer hover:underline">
+                    {uploadingAssetId === 'facultyModal' ? 'Uploading...' : 'Upload Portrait'}
+                    <input
+                      type="file"
+                      accept="image/*"
+                      className="hidden"
+                      onChange={(e) => {
+                        const file = e.target.files?.[0];
+                        void handleUploadImageToStorage(
+                          file,
+                          'facultyModal',
+                          'faculty',
+                          (url) => setFacultyFormData({ ...facultyFormData, avatarUrl: url })
+                        );
+                        e.target.value = '';
+                      }}
+                    />
+                  </label>
+                </div>
+                <input
+                  type="text"
+                  required
+                  value={facultyFormData.avatarUrl}
+                  onChange={(e) =>
+                    setFacultyFormData({ ...facultyFormData, avatarUrl: e.target.value })
+                  }
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 font-mono"
+                />
+              </div>
+              <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
+                <button
+                  type="button"
+                  onClick={() => setFacultyModalOpen(false)}
+                  className="px-4 py-2 rounded-lg text-slate-600 bg-slate-100 hover:bg-slate-200 font-semibold cursor-pointer"
+                >
+                  Cancel
+                </button>
+                <button
+                  type="submit"
+                  className="px-5 py-2 rounded-lg bg-[#00A8B5] hover:bg-[#00929e] text-white font-bold cursor-pointer"
+                >
+                  Save Faculty Member
                 </button>
               </div>
             </form>
