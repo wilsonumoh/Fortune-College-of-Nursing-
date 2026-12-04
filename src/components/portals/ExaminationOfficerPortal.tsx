@@ -87,7 +87,7 @@ export const ExaminationOfficerPortal: React.FC<ExaminationOfficerPortalProps> =
 
       {/* Tabs */}
       <div className="bg-white border-b border-[#E5EAF0] sticky top-0 z-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex space-x-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex gap-5 sm:gap-8 overflow-x-auto whitespace-nowrap">
           {[
             { id: 'moderation', label: 'Semester Exam Moderation Sheet' },
             { id: 'audit', label: 'CGPA & Academic Standing Audit' },
@@ -97,7 +97,7 @@ export const ExaminationOfficerPortal: React.FC<ExaminationOfficerPortalProps> =
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`py-4 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer ${
+              className={`py-4 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer shrink-0 ${
                 activeTab === tab.id
                   ? 'border-[#00A8B5] text-[#00A8B5]'
                   : 'border-transparent text-[#667085] hover:text-[#0A2540]'
@@ -120,8 +120,8 @@ export const ExaminationOfficerPortal: React.FC<ExaminationOfficerPortalProps> =
       {/* TAB 1: MODERATION SHEET */}
       {activeTab === 'moderation' && (
         <div className="max-w-7xl mx-auto px-4 sm:px-8 mt-8">
-          <div className="bg-white p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-4 pb-6 border-b border-[#E5EAF0]">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-6 border-b border-[#E5EAF0]">
               <div>
                 <h3 className="text-base font-bold text-[#0A2540]">Grade Moderation Master Ledger</h3>
                 <p className="text-xs text-slate-500 mt-0.5">Faculty CA scores verified against paper scripts and optical mark readers.</p>
@@ -140,7 +140,7 @@ export const ExaminationOfficerPortal: React.FC<ExaminationOfficerPortalProps> =
             </div>
 
             <div className="overflow-x-auto mt-6">
-              <table className="w-full text-left text-xs sm:text-sm">
+              <table className="w-full min-w-[740px] text-left text-xs sm:text-sm">
                 <thead className="bg-[#F5F8FA] text-slate-600 uppercase text-[10px] font-bold tracking-wider">
                   <tr>
                     <th className="py-3 px-4">Student ID &amp; Name</th>
@@ -183,7 +183,7 @@ export const ExaminationOfficerPortal: React.FC<ExaminationOfficerPortalProps> =
                           {r.status}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-right">
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         {r.status !== 'Senate Approved' ? (
                           <button
                             onClick={() => handleApproveSenate(r.id)}
@@ -236,57 +236,59 @@ export const ExaminationOfficerPortal: React.FC<ExaminationOfficerPortalProps> =
       {/* TAB 3: OFFICIAL TRANSCRIPT */}
       {activeTab === 'transcript' && (
         <div className="max-w-4xl mx-auto px-4 sm:px-8 mt-8">
-          <div className="bg-white p-8 rounded-2xl border-2 border-slate-300 shadow-lg relative print:m-0 print:border-none">
+          <div className="bg-white p-4 sm:p-8 rounded-2xl border-2 border-slate-300 shadow-lg relative print:m-0 print:border-none">
             {/* Watermark */}
-            <div className="border-b-2 border-[#0A2540] pb-4 mb-6 flex items-center justify-between">
+            <div className="border-b-2 border-[#0A2540] pb-4 mb-6 flex flex-wrap items-center justify-between gap-3">
               <div>
-                <h2 className="text-xl font-black text-[#0A2540]">FORTUNE COLLEGE OF NURSING</h2>
+                <h2 className="text-lg sm:text-xl font-black text-[#0A2540]">FORTUNE COLLEGE OF NURSING</h2>
                 <div className="text-xs text-[#00A8B5] font-bold">OFFICIAL ACADEMIC TRANSCRIPT OF RECORD</div>
                 <div className="text-[10px] text-slate-500">Accredited by National Nursing Council &amp; Collegiate Universities Commission</div>
               </div>
-              <div className="text-right font-mono text-xs text-slate-600">
+              <div className="sm:text-right font-mono text-xs text-slate-600">
                 <div>Document No: TRN-2026-9081</div>
                 <div>Date Issued: {new Date().toLocaleDateString()}</div>
               </div>
             </div>
 
-            <div className="grid grid-cols-2 gap-4 text-xs mb-6 p-4 rounded-xl bg-slate-50 border border-slate-200">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 text-xs mb-6 p-4 rounded-xl bg-slate-50 border border-slate-200">
               <div><strong>Student Name:</strong> Sarah Jenkins</div>
               <div><strong>Matriculation No:</strong> FCN-2024-089</div>
               <div><strong>Degree Programme:</strong> Bachelor of Nursing Science (B.N.Sc.)</div>
               <div><strong>Current Cumulative GPA:</strong> 3.82 / 5.00 (First Class Honors)</div>
             </div>
 
-            <table className="w-full text-left text-xs mb-8">
-              <thead className="bg-[#0A2540] text-white uppercase text-[10px]">
-                <tr>
-                  <th className="py-2 px-3">Code</th>
-                  <th className="py-2 px-3">Course Title</th>
-                  <th className="py-2 px-3">Credits</th>
-                  <th className="py-2 px-3">Score</th>
-                  <th className="py-2 px-3">Grade</th>
-                </tr>
-              </thead>
-              <tbody className="divide-y divide-slate-200">
-                {records.map((r) => (
-                  <tr key={r.id}>
-                    <td className="py-2 px-3 font-mono font-bold">{r.courseCode}</td>
-                    <td className="py-2 px-3">{r.courseTitle}</td>
-                    <td className="py-2 px-3">4</td>
-                    <td className="py-2 px-3 font-mono">{r.totalScore}</td>
-                    <td className="py-2 px-3 font-bold text-teal-800">{r.grade}</td>
+            <div className="overflow-x-auto mb-8">
+              <table className="w-full min-w-[520px] text-left text-xs">
+                <thead className="bg-[#0A2540] text-white uppercase text-[10px]">
+                  <tr>
+                    <th className="py-2 px-3">Code</th>
+                    <th className="py-2 px-3">Course Title</th>
+                    <th className="py-2 px-3">Credits</th>
+                    <th className="py-2 px-3">Score</th>
+                    <th className="py-2 px-3">Grade</th>
                   </tr>
-                ))}
-              </tbody>
-            </table>
+                </thead>
+                <tbody className="divide-y divide-slate-200">
+                  {records.map((r) => (
+                    <tr key={r.id}>
+                      <td className="py-2 px-3 font-mono font-bold whitespace-nowrap">{r.courseCode}</td>
+                      <td className="py-2 px-3">{r.courseTitle}</td>
+                      <td className="py-2 px-3">4</td>
+                      <td className="py-2 px-3 font-mono">{r.totalScore}</td>
+                      <td className="py-2 px-3 font-bold text-teal-800">{r.grade}</td>
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            </div>
 
-            <div className="pt-6 border-t-2 border-slate-300 flex items-center justify-between text-xs text-slate-600">
+            <div className="pt-6 border-t-2 border-slate-300 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-600">
               <div>
                 <div className="font-bold text-[#0A2540]">Dr. Alistair Finch, Ph.D.</div>
                 <div>Academic Registrar &amp; Secretary to Senate</div>
               </div>
-              <div className="text-right">
-                <span className="text-[10px] bg-teal-50 text-[#00A8B5] border border-teal-200 px-3 py-1 rounded font-mono font-bold">
+              <div className="sm:text-right">
+                <span className="text-[10px] bg-teal-50 text-[#00A8B5] border border-teal-200 px-3 py-1 rounded font-mono font-bold inline-block">
                   OFFICIAL DIGITAL REGISTRY SEAL
                 </span>
               </div>

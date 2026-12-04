@@ -184,8 +184,8 @@ export const ProgrammeEditorModal: React.FC<ProgrammeEditorModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-      <div className="bg-white rounded-2xl max-w-2xl w-full p-6 shadow-2xl border border-slate-200 my-8 animate-in fade-in zoom-in-95 max-h-[92vh] overflow-y-auto">
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+      <div className="bg-white rounded-2xl max-w-2xl w-full p-4 sm:p-6 shadow-2xl border border-slate-200 my-4 sm:my-8 animate-in fade-in zoom-in-95 max-h-[92vh] overflow-y-auto">
         <div className="flex justify-between items-center pb-4 border-b border-slate-100 sticky top-0 bg-white z-10">
           <div className="flex items-center gap-2.5">
             <div className="w-9 h-9 rounded-xl bg-teal-50 border border-teal-200 flex items-center justify-center text-[#00A8B5]">
@@ -283,7 +283,7 @@ export const ProgrammeEditorModal: React.FC<ProgrammeEditorModalProps> = ({
             </div>
           </div>
 
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="grid grid-cols-1 min-[400px]:grid-cols-2 sm:grid-cols-4 gap-3">
             <div>
               <label className="block font-semibold text-slate-700 mb-1">Duration *</label>
               <input
@@ -479,7 +479,7 @@ export const ProgrammeEditorModal: React.FC<ProgrammeEditorModalProps> = ({
             </div>
           </div>
 
-          <div className="pt-3 border-t border-slate-100 flex justify-end gap-2 sticky bottom-0 bg-white pb-1">
+          <div className="pt-3 border-t border-slate-100 flex flex-wrap justify-end gap-2 sticky bottom-0 bg-white pb-1">
             <button
               type="button"
               onClick={onClose}

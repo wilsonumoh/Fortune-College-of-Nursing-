@@ -104,7 +104,7 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({ programmes: _pro
 
       {/* 6-Step Admissions Roadmap */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8">
-        <div className="bg-white rounded-2xl p-8 sm:p-10 border border-[#E5EAF0] shadow-md">
+        <div className="bg-white rounded-2xl p-5 sm:p-8 lg:p-10 border border-[#E5EAF0] shadow-md">
           <div className="max-w-2xl mb-8">
             <span className="text-xs font-bold text-[#00A8B5] uppercase tracking-wider">
               {stepsHeader.badge || 'Step-by-Step'}
@@ -131,7 +131,7 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({ programmes: _pro
 
       {/* Tuition & Financial Information */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
-        <div className="bg-white rounded-2xl p-8 sm:p-10 border border-[#E5EAF0] shadow-xs">
+        <div className="bg-white rounded-2xl p-5 sm:p-8 lg:p-10 border border-[#E5EAF0] shadow-xs">
           <div className="flex flex-wrap items-center justify-between gap-4 mb-6">
             <div>
               <span className="text-xs font-bold text-[#00A8B5] uppercase tracking-wider">
@@ -144,8 +144,8 @@ export const AdmissionsPage: React.FC<AdmissionsPageProps> = ({ programmes: _pro
             </div>
           </div>
 
-          <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs sm:text-sm">
+          <div className="overflow-x-auto -mx-2 px-2 sm:mx-0 sm:px-0">
+            <table className="w-full min-w-[640px] text-left text-xs sm:text-sm">
               <thead className="bg-[#0A2540] text-white uppercase text-[11px] font-bold tracking-wider">
                 <tr>
                   <th className="py-3.5 px-4 rounded-tl-xl">Programme Name</th>

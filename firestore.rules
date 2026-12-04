@@ -146,6 +146,7 @@ service cloud.firestore {
         isValidString(data.emergencyContact, 1, 160) &&
         isValidString(data.accreditationText, 1, 500) &&
         isValidString(data.foundedYear, 1, 16) &&
+        (!('admissionsOpen' in data) || data.admissionsOpen is bool) &&
         data.updatedAt == request.time;
     }
 
@@ -570,10 +571,10 @@ service cloud.firestore {
       allow list: if true;
       allow create: if isValidId(settingId) && isAdmin() && isValidInstitutionSettings(incoming()) &&
         incoming().keys().hasAll(['id', 'name', 'motto', 'address', 'phone', 'admissionsEmail', 'supportEmail', 'officeHours', 'emergencyContact', 'accreditationText', 'foundedYear', 'updatedAt']) &&
-        incoming().keys().hasOnly(['id', 'name', 'motto', 'address', 'phone', 'whatsappNumber', 'logoUrl', 'admissionsEmail', 'supportEmail', 'officeHours', 'emergencyContact', 'accreditationText', 'foundedYear', 'updatedAt']);
+        incoming().keys().hasOnly(['id', 'name', 'motto', 'address', 'phone', 'whatsappNumber', 'logoUrl', 'admissionsEmail', 'supportEmail', 'officeHours', 'emergencyContact', 'accreditationText', 'foundedYear', 'admissionsOpen', 'updatedAt']);
       allow update: if isValidId(settingId) && isAdmin() && isValidInstitutionSettings(incoming()) &&
         incoming().id == existing().id &&
-        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'motto', 'address', 'phone', 'whatsappNumber', 'logoUrl', 'admissionsEmail', 'supportEmail', 'officeHours', 'emergencyContact', 'accreditationText', 'foundedYear', 'updatedAt']);
+        incoming().diff(existing()).affectedKeys().hasOnly(['name', 'motto', 'address', 'phone', 'whatsappNumber', 'logoUrl', 'admissionsEmail', 'supportEmail', 'officeHours', 'emergencyContact', 'accreditationText', 'foundedYear', 'admissionsOpen', 'updatedAt']);
       allow delete: if isValidId(settingId) && isAdmin();
     }
 

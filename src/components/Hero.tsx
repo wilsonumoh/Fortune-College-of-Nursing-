@@ -144,19 +144,19 @@ export const Hero: React.FC<HeroProps> = ({
                   className="w-full h-full object-cover object-center group-hover:scale-102 transition-transform duration-700 opacity-90"
                 />
                 <div className="absolute inset-0 bg-gradient-to-t from-[#0A2540]/80 via-transparent to-black/20" />
-                <div className="absolute bottom-4 left-4 right-4 flex items-center justify-between text-white">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-full bg-[#00A8B5] flex items-center justify-center text-white shadow">
-                      <Stethoscope className="w-5 h-5" />
+                <div className="absolute bottom-3 left-3 right-3 sm:bottom-4 sm:left-4 sm:right-4 flex items-center justify-between gap-2 text-white">
+                  <div className="flex items-center gap-2.5 sm:gap-3 min-w-0">
+                    <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-[#00A8B5] flex items-center justify-center text-white shadow shrink-0">
+                      <Stethoscope className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
-                    <div>
-                      <div className="font-semibold text-sm">{showcaseCard.title}</div>
-                      <div className="text-xs text-slate-300">
+                    <div className="min-w-0">
+                      <div className="font-semibold text-xs sm:text-sm truncate">{showcaseCard.title}</div>
+                      <div className="text-[11px] sm:text-xs text-slate-300 truncate">
                         {showcaseCard.subtitle || 'Live Clinical Practicum & Patient Telemetry'}
                       </div>
                     </div>
                   </div>
-                  <div className="hidden sm:flex items-center gap-1.5 text-xs bg-white/10 backdrop-blur-md px-3 py-1.5 rounded-lg border border-white/20">
+                  <div className="hidden sm:flex items-center gap-1.5 text-xs bg-white/10 backdrop-blur-md px-3 py-1.5 rounded-lg border border-white/20 shrink-0">
                     <HeartPulse className="w-3.5 h-3.5 text-rose-400 animate-pulse" />
                     <span>{showcaseCard.badge || 'Active Clinical Posting'}</span>
                   </div>
@@ -195,11 +195,14 @@ export const Hero: React.FC<HeroProps> = ({
 
           {/* RIGHT FLOATING CARD: PROGRAMME INFORMATION LEAD FORM (Columns 8-12) */}
           <div className="lg:col-span-5">
-            <div className="bg-white rounded-2xl shadow-xl border border-[#E5EAF0] p-6 sm:p-7 relative z-10">
+            <div
+              id="request-programme-info"
+              className="bg-white rounded-2xl shadow-xl border border-[#E5EAF0] p-6 sm:p-7 relative z-10 scroll-mt-28"
+            >
               
               {/* Card Header */}
               <div className="mb-5 pb-4 border-b border-[#E5EAF0]">
-                <div className="flex items-center justify-between">
+                <div className="flex flex-wrap items-center justify-between gap-1">
                   <span className="text-[11px] font-bold text-[#00A8B5] uppercase tracking-wider">
                     {leadCard.badge || 'Admissions Office'}
                   </span>

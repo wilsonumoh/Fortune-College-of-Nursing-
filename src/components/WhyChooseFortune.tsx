@@ -63,7 +63,7 @@ export const WhyChooseFortune: React.FC<WhyChooseFortuneProps> = ({
           
           {/* COLUMN 1: LEFT - Campus Image with "Explore Our Campus" Circular Button (Cols 1-4) */}
           <div className="lg:col-span-4 flex flex-col">
-            <div className="relative rounded-2xl overflow-hidden shadow-md border border-[#E5EAF0] flex-1 min-h-[380px] bg-slate-900 group">
+            <div className="relative rounded-2xl overflow-hidden shadow-md border border-[#E5EAF0] flex-1 min-h-[280px] sm:min-h-[380px] bg-slate-900 group">
               <img
                 src={siteImages.whyChooseImage || "https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&q=80&w=900"}
                 alt="Fortune College of Nursing Main Campus"
@@ -118,17 +118,17 @@ export const WhyChooseFortune: React.FC<WhyChooseFortuneProps> = ({
           </div>
 
           {/* COLUMN 3: RIGHT - Dynamic 2x2 Metric Grid (Cols 9-12) */}
-          <div className="lg:col-span-4 grid grid-cols-2 gap-4">
+          <div className="lg:col-span-4 grid grid-cols-1 min-[380px]:grid-cols-2 gap-3 sm:gap-4">
             {metrics.map((metric) => (
               <div
                 key={metric.id}
-                className="bg-white p-5 rounded-2xl border border-[#E5EAF0] shadow-2xs hover:shadow-md transition-shadow flex flex-col justify-between"
+                className="bg-white p-4 sm:p-5 rounded-2xl border border-[#E5EAF0] shadow-2xs hover:shadow-md transition-shadow flex flex-col justify-between min-w-0"
               >
                 <div className="w-10 h-10 rounded-xl bg-teal-50 text-[#00A8B5] flex items-center justify-center mb-3">
                   <Award className="w-5 h-5" />
                 </div>
-                <div>
-                  <div className="text-2xl sm:text-3xl font-extrabold text-[#0A2540] tracking-tight">
+                <div className="min-w-0">
+                  <div className="text-xl sm:text-2xl lg:text-3xl font-extrabold text-[#0A2540] tracking-tight break-words">
                     {metric.value}
                   </div>
                   <div className="text-xs font-bold text-[#172B4D] mt-1">{metric.label}</div>

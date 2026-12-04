@@ -87,7 +87,7 @@ export const FinancePortal: React.FC<FinancePortalProps> = ({ onBackToSite }) =>
 
       {/* Tabs */}
       <div className="bg-white border-b border-[#E5EAF0] sticky top-0 z-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex space-x-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex gap-5 sm:gap-8 overflow-x-auto whitespace-nowrap">
           {[
             { id: 'invoices', label: `Fee Invoices (${invoices.length})` },
             { id: 'receipts', label: 'Receipt & Clearance Verification' },
@@ -96,7 +96,7 @@ export const FinancePortal: React.FC<FinancePortalProps> = ({ onBackToSite }) =>
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`py-4 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer ${
+              className={`py-4 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer shrink-0 ${
                 activeTab === tab.id
                   ? 'border-[#00A8B5] text-[#00A8B5]'
                   : 'border-transparent text-[#667085] hover:text-[#0A2540]'
@@ -118,20 +118,20 @@ export const FinancePortal: React.FC<FinancePortalProps> = ({ onBackToSite }) =>
 
       {/* Metric Cards */}
       <div className="max-w-7xl mx-auto px-4 sm:px-8 mt-8">
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-6">
-          <div className="bg-white p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 sm:gap-6">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
             <span className="text-xs font-bold text-slate-500 uppercase tracking-wider">Total Billed Fees</span>
             <div className="text-2xl font-black text-[#0A2540] mt-1">${totalBilled.toLocaleString()}</div>
             <div className="text-[11px] text-slate-400 mt-1">Tuition, lab consumables, and council levies</div>
           </div>
-          <div className="bg-white p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
             <span className="text-xs font-bold text-emerald-600 uppercase tracking-wider">Revenue Collected</span>
             <div className="text-2xl font-black text-emerald-700 mt-1">${totalCollected.toLocaleString()}</div>
             <div className="text-[11px] text-emerald-600 font-semibold mt-1">
               {((totalCollected / (totalBilled || 1)) * 100).toFixed(1)}% Recovery Rate
             </div>
           </div>
-          <div className="bg-white p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
             <span className="text-xs font-bold text-amber-600 uppercase tracking-wider">Outstanding Ledger</span>
             <div className="text-2xl font-black text-amber-700 mt-1">${totalOutstanding.toLocaleString()}</div>
             <div className="text-[11px] text-slate-400 mt-1">Due before end-of-semester examination clearance</div>
@@ -142,8 +142,8 @@ export const FinancePortal: React.FC<FinancePortalProps> = ({ onBackToSite }) =>
       {/* TAB 1: INVOICES */}
       {activeTab === 'invoices' && (
         <div className="max-w-7xl mx-auto px-4 sm:px-8 mt-8">
-          <div className="bg-white p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-4 pb-6 border-b border-[#E5EAF0]">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-6 border-b border-[#E5EAF0]">
               <div className="relative w-full md:w-80">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
@@ -157,7 +157,7 @@ export const FinancePortal: React.FC<FinancePortalProps> = ({ onBackToSite }) =>
             </div>
 
             <div className="overflow-x-auto mt-6">
-              <table className="w-full text-left text-xs sm:text-sm">
+              <table className="w-full min-w-[740px] text-left text-xs sm:text-sm">
                 <thead className="bg-[#F5F8FA] text-slate-600 uppercase text-[10px] font-bold tracking-wider">
                   <tr>
                     <th className="py-3 px-4">Student &amp; Matric No</th>
@@ -198,7 +198,7 @@ export const FinancePortal: React.FC<FinancePortalProps> = ({ onBackToSite }) =>
                             {inv.status}
                           </span>
                         </td>
-                        <td className="py-3.5 px-4 text-right space-x-2">
+                        <td className="py-3.5 px-4 text-right whitespace-nowrap space-x-2">
                           <button
                             onClick={() => {
                               setSelectedInvoice(inv);
@@ -232,15 +232,15 @@ export const FinancePortal: React.FC<FinancePortalProps> = ({ onBackToSite }) =>
       {/* TAB 2: RECEIPT & CLEARANCE */}
       {activeTab === 'receipts' && (
         <div className="max-w-2xl mx-auto px-4 sm:px-8 mt-8">
-          <div className="bg-white p-8 rounded-2xl border-2 border-slate-300 shadow-md">
+          <div className="bg-white p-4 sm:p-8 rounded-2xl border-2 border-slate-300 shadow-md">
             <div className="border-b-2 border-[#0A2540] pb-4 mb-6 text-center">
-              <h2 className="text-xl font-black text-[#0A2540]">FORTUNE COLLEGE OF NURSING</h2>
+              <h2 className="text-lg sm:text-xl font-black text-[#0A2540]">FORTUNE COLLEGE OF NURSING</h2>
               <div className="text-xs text-[#00A8B5] font-bold">OFFICIAL BURSARY RECEIPT &amp; FINANCIAL CLEARANCE</div>
             </div>
 
             {selectedInvoice ? (
               <div className="space-y-4 text-xs text-slate-700">
-                <div className="grid grid-cols-2 gap-4 p-4 rounded-xl bg-slate-50">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4 p-4 rounded-xl bg-slate-50">
                   <div><strong>Student Name:</strong> {selectedInvoice.studentName}</div>
                   <div><strong>Student ID:</strong> {selectedInvoice.studentId}</div>
                   <div><strong>Invoice Ref:</strong> {selectedInvoice.id}</div>
@@ -249,7 +249,7 @@ export const FinancePortal: React.FC<FinancePortalProps> = ({ onBackToSite }) =>
                   <div><strong>Session:</strong> {selectedInvoice.session} ({selectedInvoice.semester})</div>
                 </div>
 
-                <div className="border-t border-b border-slate-200 py-3 flex justify-between font-mono font-bold text-sm">
+                <div className="border-t border-b border-slate-200 py-3 flex flex-wrap justify-between gap-2 font-mono font-bold text-sm">
                   <span>Total Amount Paid:</span>
                   <span className="text-emerald-700">${selectedInvoice.amountPaid.toLocaleString()}</span>
                 </div>
@@ -272,7 +272,7 @@ export const FinancePortal: React.FC<FinancePortalProps> = ({ onBackToSite }) =>
       {/* TAB 3: REPORTS */}
       {activeTab === 'reports' && (
         <div className="max-w-7xl mx-auto px-4 sm:px-8 mt-8">
-          <div className="bg-white p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
             <h3 className="text-base font-bold text-[#0A2540] mb-4">Revenue Breakdown by Departmental Levy</h3>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <div className="p-5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-2">

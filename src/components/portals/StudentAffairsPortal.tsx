@@ -94,7 +94,7 @@ export const StudentAffairsPortal: React.FC<StudentAffairsPortalProps> = ({ onBa
 
       {/* Tabs */}
       <div className="bg-white border-b border-[#E5EAF0] sticky top-0 z-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex space-x-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex gap-5 sm:gap-8 overflow-x-auto whitespace-nowrap">
           {[
             { id: 'hostels', label: `Hostel Bed Allocation (${hostels.length})` },
             { id: 'health', label: 'Clinical Health & Immunization Registry' },
@@ -103,7 +103,7 @@ export const StudentAffairsPortal: React.FC<StudentAffairsPortalProps> = ({ onBa
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`py-4 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer ${
+              className={`py-4 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer shrink-0 ${
                 activeTab === tab.id
                   ? 'border-[#00A8B5] text-[#00A8B5]'
                   : 'border-transparent text-[#667085] hover:text-[#0A2540]'
@@ -126,8 +126,8 @@ export const StudentAffairsPortal: React.FC<StudentAffairsPortalProps> = ({ onBa
       {/* TAB 1: HOSTELS */}
       {activeTab === 'hostels' && (
         <div className="max-w-7xl mx-auto px-4 sm:px-8 mt-8">
-          <div className="bg-white p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-4 pb-6 border-b border-[#E5EAF0]">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-6 border-b border-[#E5EAF0]">
               <div className="relative w-full md:w-80">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
@@ -141,7 +141,7 @@ export const StudentAffairsPortal: React.FC<StudentAffairsPortalProps> = ({ onBa
             </div>
 
             <div className="overflow-x-auto mt-6">
-              <table className="w-full text-left text-xs sm:text-sm">
+              <table className="w-full min-w-[660px] text-left text-xs sm:text-sm">
                 <thead className="bg-[#F5F8FA] text-slate-600 uppercase text-[10px] font-bold tracking-wider">
                   <tr>
                     <th className="py-3 px-4">Student &amp; Matric No</th>
@@ -161,7 +161,7 @@ export const StudentAffairsPortal: React.FC<StudentAffairsPortalProps> = ({ onBa
                       <td className="py-3.5 px-4 font-semibold text-slate-700">{h.hallName}</td>
                       <td className="py-3.5 px-4 font-mono font-bold text-teal-800">{h.roomNumber} ({h.bedSpace})</td>
                       <td className="py-3.5 px-4 text-slate-600">{h.session}</td>
-                      <td className="py-3.5 px-4">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
                         <span className="bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded text-[10px]">
                           {h.status}
                         </span>
@@ -178,7 +178,7 @@ export const StudentAffairsPortal: React.FC<StudentAffairsPortalProps> = ({ onBa
       {/* TAB 2: HEALTH & IMMUNIZATIONS */}
       {activeTab === 'health' && (
         <div className="max-w-7xl mx-auto px-4 sm:px-8 mt-8">
-          <div className="bg-white p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
             <h3 className="text-base font-bold text-[#0A2540] mb-2">Hospital Rotation Clinical Immunization Registry</h3>
             <p className="text-xs text-slate-500 mb-6">Hospital health safety regulations require documented immunity prior to ward placement.</p>
             <div className="space-y-4">
@@ -206,7 +206,7 @@ export const StudentAffairsPortal: React.FC<StudentAffairsPortalProps> = ({ onBa
       {/* TAB 3: WELFARE */}
       {activeTab === 'welfare' && (
         <div className="max-w-7xl mx-auto px-4 sm:px-8 mt-8">
-          <div className="bg-white p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
             <h3 className="text-base font-bold text-[#0A2540] mb-2">Nursing Student Welfare &amp; Guidance</h3>
             <p className="text-xs text-slate-500 mb-6">Confidential counseling services and emergency student hardship aid fund.</p>
             <div className="p-4 rounded-xl bg-teal-50 border border-teal-200 text-xs text-teal-900 leading-relaxed">
@@ -218,8 +218,8 @@ export const StudentAffairsPortal: React.FC<StudentAffairsPortalProps> = ({ onBa
 
       {/* Add Modal */}
       {showAddModal && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <form onSubmit={handleAddHostel} className="bg-white rounded-2xl max-w-md w-full p-6 border border-slate-200 shadow-xl space-y-4">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
+          <form onSubmit={handleAddHostel} className="bg-white rounded-2xl max-w-md w-full p-4 sm:p-6 border border-slate-200 shadow-xl space-y-4 max-h-[92vh] overflow-y-auto my-auto">
             <h3 className="text-base font-bold text-[#0A2540]">Allocate Hostel Bed Space</h3>
             <div>
               <label className="block text-xs font-bold text-slate-700 mb-1">Student Full Name *</label>
@@ -241,7 +241,7 @@ export const StudentAffairsPortal: React.FC<StudentAffairsPortalProps> = ({ onBa
                 className="w-full px-3 py-2 bg-slate-50 border border-slate-300 rounded-xl text-xs"
               />
             </div>
-            <div className="grid grid-cols-2 gap-4">
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 sm:gap-4">
               <div>
                 <label className="block text-xs font-bold text-slate-700 mb-1">Hall</label>
                 <select
@@ -264,7 +264,7 @@ export const StudentAffairsPortal: React.FC<StudentAffairsPortalProps> = ({ onBa
                 />
               </div>
             </div>
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex flex-wrap justify-end gap-2 pt-2">
               <button
                 type="button"
                 onClick={() => setShowAddModal(false)}

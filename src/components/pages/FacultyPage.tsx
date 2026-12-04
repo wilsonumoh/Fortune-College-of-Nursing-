@@ -102,13 +102,13 @@ export const FacultyPage: React.FC = () => {
 
       {/* Faculty Directory with Filter & Search */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-4 mb-8">
+        <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-8">
           <div>
             <h2 className="text-2xl font-extrabold text-[#0A2540]">{directoryHeader.title}</h2>
             <p className="text-xs text-[#667085] mt-1">{directoryHeader.content}</p>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
+          <div className="flex flex-col sm:flex-row sm:flex-wrap items-stretch sm:items-center gap-3 w-full md:w-auto">
             {/* Search */}
             <div className="relative w-full sm:w-64">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -125,7 +125,7 @@ export const FacultyPage: React.FC = () => {
             <select
               value={selectedDept}
               onChange={(e) => setSelectedDept(e.target.value)}
-              className="bg-white border border-[#E5EAF0] text-xs font-semibold py-2 px-3 rounded-xl text-[#0A2540] focus:outline-hidden focus:border-[#00A8B5]"
+              className="w-full sm:w-auto bg-white border border-[#E5EAF0] text-xs font-semibold py-2 px-3 rounded-xl text-[#0A2540] focus:outline-hidden focus:border-[#00A8B5]"
             >
               <option value="All">All Departments</option>
               {departments.map((d) => (

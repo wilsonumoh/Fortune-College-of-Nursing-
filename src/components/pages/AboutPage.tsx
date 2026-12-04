@@ -150,7 +150,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
               const IconComp = pillarIcons[idx % pillarIcons.length];
               const isDarkIcon = idx % 3 === 1;
               return (
-                <div key={pillar.id} className="p-8 rounded-2xl bg-[#F5F8FA] border border-[#E5EAF0] relative">
+                <div key={pillar.id} className="p-6 sm:p-8 rounded-2xl bg-[#F5F8FA] border border-[#E5EAF0] relative min-w-0">
                   <div
                     className={`w-12 h-12 rounded-xl flex items-center justify-center mb-6 ${
                       isDarkIcon
@@ -183,7 +183,7 @@ export const AboutPage: React.FC<AboutPageProps> = ({
       {/* Institutional Provost Address */}
       <section className="py-16 sm:py-20 bg-[#F5F8FA] border-b border-[#E5EAF0]">
         <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-          <div className="bg-white rounded-2xl border border-[#E5EAF0] p-8 sm:p-12 shadow-xs grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
+          <div className="bg-white rounded-2xl border border-[#E5EAF0] p-5 sm:p-8 lg:p-12 shadow-xs grid grid-cols-1 lg:grid-cols-12 gap-6 sm:gap-8 items-center">
             <div className="lg:col-span-4">
               <div className="relative rounded-2xl overflow-hidden shadow-md aspect-4/5">
                 <img
@@ -300,12 +300,12 @@ export const AboutPage: React.FC<AboutPageProps> = ({
             {milestones.map((m) => (
               <div
                 key={m.id}
-                className="flex items-start gap-4 p-5 rounded-2xl bg-white border border-[#E5EAF0] shadow-2xs hover:border-[#00A8B5]/40 transition-colors"
+                className="flex flex-col sm:flex-row sm:items-start gap-3 sm:gap-4 p-5 rounded-2xl bg-white border border-[#E5EAF0] shadow-2xs hover:border-[#00A8B5]/40 transition-colors"
               >
-                <div className="w-16 h-12 rounded-xl bg-[#0A2540] text-teal-300 font-mono font-bold text-base flex items-center justify-center shrink-0">
+                <div className="w-16 h-10 sm:h-12 rounded-xl bg-[#0A2540] text-teal-300 font-mono font-bold text-sm sm:text-base flex items-center justify-center shrink-0">
                   {m.year}
                 </div>
-                <div>
+                <div className="min-w-0 flex-1">
                   <h4 className="text-base font-bold text-[#0A2540]">{m.title}</h4>
                   <p className="text-xs sm:text-sm text-[#667085] mt-1 leading-relaxed">{m.desc}</p>
                 </div>

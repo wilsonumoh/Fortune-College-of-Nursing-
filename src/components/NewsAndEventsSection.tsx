@@ -142,8 +142,8 @@ export const NewsAndEventsSection: React.FC<NewsAndEventsSectionProps> = ({ item
 
       {/* Article Detail Modal */}
       {selectedArticle && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 animate-in fade-in">
-          <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-[#E5EAF0] overflow-hidden">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 animate-in fade-in">
+          <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-[#E5EAF0] overflow-hidden max-h-[92vh] overflow-y-auto my-auto">
             <div className="relative aspect-16/9 bg-slate-900">
               <img
                 src={selectedArticle.imageUrl}
@@ -153,23 +153,23 @@ export const NewsAndEventsSection: React.FC<NewsAndEventsSectionProps> = ({ item
               <button
                 onClick={() => setSelectedArticle(null)}
                 aria-label="Close modal"
-                className="absolute top-4 right-4 text-white bg-black/50 hover:bg-black/70 p-2 rounded-full transition-colors"
+                className="absolute top-3 right-3 sm:top-4 sm:right-4 text-white bg-black/50 hover:bg-black/70 p-2 rounded-full transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
-              <div className="absolute bottom-4 left-4 bg-[#00A8B5] text-white text-xs font-semibold px-3 py-1 rounded">
+              <div className="absolute bottom-3 left-3 sm:bottom-4 sm:left-4 bg-[#00A8B5] text-white text-xs font-semibold px-3 py-1 rounded">
                 {selectedArticle.category}
               </div>
             </div>
 
-            <div className="p-6 sm:p-8 space-y-4">
-              <div className="flex items-center gap-2 text-xs text-slate-500">
-                <Calendar className="w-4 h-4 text-[#00A8B5]" />
+            <div className="p-5 sm:p-8 space-y-4">
+              <div className="flex flex-wrap items-center gap-2 text-xs text-slate-500">
+                <Calendar className="w-4 h-4 text-[#00A8B5] shrink-0" />
                 <span>{selectedArticle.date}</span>
                 {selectedArticle.location && (
                   <>
                     <span>·</span>
-                    <MapPin className="w-4 h-4 text-[#00A8B5]" />
+                    <MapPin className="w-4 h-4 text-[#00A8B5] shrink-0" />
                     <span>{selectedArticle.location}</span>
                   </>
                 )}

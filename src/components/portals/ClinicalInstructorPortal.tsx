@@ -103,8 +103,8 @@ export const ClinicalInstructorPortal: React.FC<ClinicalInstructorPortalProps> =
         </div>
 
         {/* Section 1: Pending Student Logbook Submissions */}
-        <div className="bg-white rounded-2xl p-6 border border-[#E5EAF0] shadow-xs space-y-5">
-          <div className="flex items-center justify-between pb-4 border-b border-[#E5EAF0]">
+        <div className="bg-white rounded-2xl p-4 sm:p-6 border border-[#E5EAF0] shadow-xs space-y-5">
+          <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E5EAF0]">
             <div>
               <h2 className="text-lg font-bold text-[#0A2540]">
                 Student Bedside Logbook Submissions
@@ -113,7 +113,7 @@ export const ClinicalInstructorPortal: React.FC<ClinicalInstructorPortalProps> =
                 Review procedural technique, patient safety compliance, and approve direct clinical hours.
               </p>
             </div>
-            <span className="text-xs bg-slate-100 text-slate-700 px-3 py-1 rounded-full font-semibold">
+            <span className="text-xs bg-slate-100 text-slate-700 px-3 py-1 rounded-full font-semibold shrink-0">
               Total Logs: {entries.length}
             </span>
           </div>
@@ -122,7 +122,7 @@ export const ClinicalInstructorPortal: React.FC<ClinicalInstructorPortalProps> =
             {entries.map((item) => (
               <div
                 key={item.id}
-                className="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-3"
+                className="p-4 sm:p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-3"
               >
                 <div className="flex flex-wrap items-center justify-between gap-2">
                   <div>
@@ -165,7 +165,7 @@ export const ClinicalInstructorPortal: React.FC<ClinicalInstructorPortalProps> =
                       }
                       className="w-full sm:flex-1 text-xs px-3 py-2 bg-white rounded-lg border border-slate-300"
                     />
-                    <div className="flex gap-2 w-full sm:w-auto">
+                    <div className="flex flex-wrap gap-2 w-full sm:w-auto">
                       <button
                         onClick={() => handleVerify(item.id, true)}
                         className="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold px-4 py-2 rounded-lg flex items-center gap-1 shrink-0"
@@ -194,7 +194,7 @@ export const ClinicalInstructorPortal: React.FC<ClinicalInstructorPortalProps> =
         </div>
 
         {/* Section 2: OSCE Clinical Competency Sign-off Matrix */}
-        <div className="bg-white rounded-2xl p-6 border border-[#E5EAF0] shadow-xs space-y-4">
+        <div className="bg-white rounded-2xl p-4 sm:p-6 border border-[#E5EAF0] shadow-xs space-y-4">
           <div>
             <h2 className="text-lg font-bold text-[#0A2540]">
               OSCE Competency Evaluation &amp; Council Clearance

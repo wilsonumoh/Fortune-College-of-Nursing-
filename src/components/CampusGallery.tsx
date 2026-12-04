@@ -111,31 +111,31 @@ export const CampusGallery: React.FC<CampusGalleryProps> = ({ items }) => {
 
       {/* Lightbox Modal */}
       {activeImage && (
-        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-md flex items-center justify-center p-4 animate-in fade-in">
-          <div className="bg-white w-full max-w-4xl rounded-2xl overflow-hidden shadow-2xl border border-white/20">
+        <div className="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 animate-in fade-in">
+          <div className="bg-white w-full max-w-4xl rounded-2xl overflow-hidden shadow-2xl border border-white/20 max-h-[92vh] overflow-y-auto my-auto">
             <div className="relative aspect-16/10 bg-black flex items-center justify-center">
               <img
                 src={activeImage.imageUrl}
                 alt={activeImage.title}
-                className="max-h-[75vh] w-auto object-contain mx-auto"
+                className="max-h-[65vh] sm:max-h-[75vh] w-full object-contain mx-auto"
               />
               <button
                 onClick={() => setActiveImage(null)}
                 aria-label="Close image modal"
-                className="absolute top-4 right-4 bg-black/60 hover:bg-black/80 text-white p-2.5 rounded-full transition-colors"
+                className="absolute top-3 right-3 sm:top-4 sm:right-4 bg-black/60 hover:bg-black/80 text-white p-2 sm:p-2.5 rounded-full transition-colors cursor-pointer"
               >
-                <X className="w-6 h-6" />
+                <X className="w-5 h-5 sm:w-6 sm:h-6" />
               </button>
             </div>
-            <div className="p-6 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-              <div>
+            <div className="p-4 sm:p-6 bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+              <div className="min-w-0">
                 <span className="text-xs font-bold text-[#00A8B5] uppercase">{activeImage.category}</span>
-                <h3 className="text-lg font-bold text-[#0A2540]">{activeImage.title}</h3>
+                <h3 className="text-base sm:text-lg font-bold text-[#0A2540]">{activeImage.title}</h3>
                 <p className="text-xs text-[#667085] mt-1">{activeImage.caption}</p>
               </div>
               <button
                 onClick={() => setActiveImage(null)}
-                className="bg-[#0A2540] text-white px-5 py-2 rounded-lg text-xs font-semibold hover:bg-slate-800 shrink-0"
+                className="bg-[#0A2540] text-white px-5 py-2 rounded-lg text-xs font-semibold hover:bg-slate-800 shrink-0 cursor-pointer"
               >
                 Close View
               </button>

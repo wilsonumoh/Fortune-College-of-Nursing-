@@ -102,7 +102,7 @@ export const AdmissionsOfficerPortal: React.FC<AdmissionsOfficerPortalProps> = (
 
       {/* Tabs */}
       <div className="bg-white border-b border-[#E5EAF0] sticky top-0 z-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex space-x-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex gap-5 sm:gap-8 overflow-x-auto whitespace-nowrap">
           {[
             { id: 'applications', label: `Applications (${applications.length})` },
             { id: 'inquiries', label: `Lead Pipeline (${inquiries.length})` },
@@ -112,7 +112,7 @@ export const AdmissionsOfficerPortal: React.FC<AdmissionsOfficerPortalProps> = (
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`py-4 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer ${
+              className={`py-4 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer shrink-0 ${
                 activeTab === tab.id
                   ? 'border-[#00A8B5] text-[#00A8B5]'
                   : 'border-transparent text-[#667085] hover:text-[#0A2540]'
@@ -135,9 +135,9 @@ export const AdmissionsOfficerPortal: React.FC<AdmissionsOfficerPortalProps> = (
       {/* TAB 1: APPLICATIONS */}
       {activeTab === 'applications' && (
         <div className="max-w-7xl mx-auto px-4 sm:px-8 mt-8">
-          <div className="bg-white p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
             {/* Filters */}
-            <div className="flex flex-col md:flex-row items-center justify-between gap-4 pb-6 border-b border-[#E5EAF0]">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-6 border-b border-[#E5EAF0]">
               <div className="relative w-full md:w-80">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
@@ -168,7 +168,7 @@ export const AdmissionsOfficerPortal: React.FC<AdmissionsOfficerPortalProps> = (
 
             {/* Applications List */}
             <div className="overflow-x-auto mt-6">
-              <table className="w-full text-left text-xs sm:text-sm">
+              <table className="w-full min-w-[740px] text-left text-xs sm:text-sm">
                 <thead className="bg-[#F5F8FA] text-slate-600 uppercase text-[10px] font-bold tracking-wider">
                   <tr>
                     <th className="py-3 px-4">Applicant &amp; ID</th>
@@ -209,7 +209,7 @@ export const AdmissionsOfficerPortal: React.FC<AdmissionsOfficerPortalProps> = (
                           {app.status}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-right space-x-1.5">
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap space-x-1.5">
                         <button
                           onClick={() => setSelectedApp(app)}
                           className="bg-slate-100 hover:bg-[#00A8B5] hover:text-white text-slate-700 px-2.5 py-1 rounded-lg text-xs font-bold transition-all cursor-pointer"
@@ -245,10 +245,10 @@ export const AdmissionsOfficerPortal: React.FC<AdmissionsOfficerPortalProps> = (
       {/* TAB 2: INQUIRIES */}
       {activeTab === 'inquiries' && (
         <div className="max-w-7xl mx-auto px-4 sm:px-8 mt-8">
-          <div className="bg-white p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
             <h3 className="text-base font-bold text-[#0A2540] mb-4">Prospective Student Inquiries (Lead Pipeline)</h3>
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs sm:text-sm">
+              <table className="w-full min-w-[680px] text-left text-xs sm:text-sm">
                 <thead className="bg-[#F5F8FA] text-slate-600 uppercase text-[10px] font-bold tracking-wider">
                   <tr>
                     <th className="py-3 px-4">Contact Person</th>
@@ -274,7 +274,7 @@ export const AdmissionsOfficerPortal: React.FC<AdmissionsOfficerPortalProps> = (
                           {inq.status}
                         </span>
                       </td>
-                      <td className="py-3.5 px-4 text-right">
+                      <td className="py-3.5 px-4 text-right whitespace-nowrap">
                         <button
                           onClick={() => handleInquiryStatus(inq.id, 'Contacted')}
                           className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-2 py-1 rounded text-xs font-semibold cursor-pointer"
@@ -294,7 +294,7 @@ export const AdmissionsOfficerPortal: React.FC<AdmissionsOfficerPortalProps> = (
       {/* TAB 3: INTERVIEWS */}
       {activeTab === 'interviews' && (
         <div className="max-w-7xl mx-auto px-4 sm:px-8 mt-8">
-          <div className="bg-white p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
             <h3 className="text-base font-bold text-[#0A2540] mb-2">Faculty Interview Screening Panels</h3>
             <p className="text-xs text-slate-500 mb-6">Oral interview appointments scheduled with candidate nursing panels.</p>
             <div className="space-y-4">
@@ -323,7 +323,7 @@ export const AdmissionsOfficerPortal: React.FC<AdmissionsOfficerPortalProps> = (
       {/* TAB 4: ADMISSION LETTERS */}
       {activeTab === 'letters' && (
         <div className="max-w-7xl mx-auto px-4 sm:px-8 mt-8">
-          <div className="bg-white p-8 rounded-2xl border border-[#E5EAF0] shadow-xs max-w-3xl mx-auto">
+          <div className="bg-white p-4 sm:p-8 rounded-2xl border border-[#E5EAF0] shadow-xs max-w-3xl mx-auto">
             <div className="border-b-2 border-[#0A2540] pb-4 mb-6 text-center">
               <h2 className="text-xl font-black text-[#0A2540] uppercase tracking-wider">Fortune College of Nursing</h2>
               <div className="text-xs text-[#00A8B5] font-bold">Office of the Registrar &amp; Admissions Committee</div>
@@ -355,12 +355,12 @@ export const AdmissionsOfficerPortal: React.FC<AdmissionsOfficerPortalProps> = (
 
       {/* Review Dossier Modal */}
       {selectedApp && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4">
-          <div className="bg-white rounded-2xl max-w-xl w-full p-6 border border-slate-200 shadow-xl animate-in zoom-in-95">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-xl w-full p-4 sm:p-6 border border-slate-200 shadow-xl animate-in zoom-in-95 max-h-[92vh] overflow-y-auto my-auto">
             <h3 className="text-lg font-bold text-[#0A2540] mb-2">Applicant Academic Dossier</h3>
             <div className="space-y-3 text-xs text-slate-700">
               <div><strong>Name:</strong> {selectedApp.applicantName}</div>
-              <div><strong>Email:</strong> {selectedApp.email} | <strong>Phone:</strong> {selectedApp.phone}</div>
+              <div className="break-words"><strong>Email:</strong> {selectedApp.email} | <strong>Phone:</strong> {selectedApp.phone}</div>
               <div><strong>Programme:</strong> {selectedApp.programmeName} ({selectedApp.entryType})</div>
               <div><strong>Current Status:</strong> {selectedApp.status}</div>
 
@@ -374,7 +374,7 @@ export const AdmissionsOfficerPortal: React.FC<AdmissionsOfficerPortalProps> = (
               </div>
             </div>
 
-            <div className="mt-6 flex justify-end gap-2">
+            <div className="mt-6 flex flex-wrap justify-end gap-2">
               <button
                 onClick={() => setSelectedApp(null)}
                 className="bg-slate-100 hover:bg-slate-200 text-slate-700 px-4 py-2 rounded-xl text-xs font-bold cursor-pointer"

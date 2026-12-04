@@ -123,6 +123,7 @@ const DEFAULT_SETTINGS: InstitutionSettings = {
   accreditationText:
     'Accredited by the Nursing & Midwifery Council of Nigeria (NMCN) & National Board for Technical Education (NBTE)',
   foundedYear: '1999',
+  admissionsOpen: true,
 };
 
 const DEFAULT_HERO: HeroConfig = {
@@ -2820,6 +2821,7 @@ function buildSettingsPayload(s: InstitutionSettings): Record<string, unknown> {
     emergencyContact: clipStr(s.emergencyContact, 160, DEFAULT_SETTINGS.emergencyContact),
     accreditationText: clipStr(s.accreditationText, 500, DEFAULT_SETTINGS.accreditationText),
     foundedYear: clipStr(s.foundedYear, 16, '1999'),
+    admissionsOpen: s.admissionsOpen !== false,
     updatedAt: serverTimestamp(),
   });
 }
@@ -3216,6 +3218,7 @@ export const FirebaseService = {
               emergencyContact: String(s.emergencyContact || DEFAULT_SETTINGS.emergencyContact),
               accreditationText: String(s.accreditationText || DEFAULT_SETTINGS.accreditationText),
               foundedYear: String(s.foundedYear || '1999'),
+              admissionsOpen: typeof s.admissionsOpen === 'boolean' ? s.admissionsOpen : true,
             };
             localStorage.setItem(STORAGE_KEYS.SETTINGS, JSON.stringify(mapped));
             notifyListeners();
@@ -4707,6 +4710,9 @@ export const FirebaseService = {
     }
     if (!parsed.whatsappNumber) {
       parsed.whatsappNumber = DEFAULT_SETTINGS.whatsappNumber;
+    }
+    if (typeof parsed.admissionsOpen !== 'boolean') {
+      parsed.admissionsOpen = true;
     }
     return parsed;
   },

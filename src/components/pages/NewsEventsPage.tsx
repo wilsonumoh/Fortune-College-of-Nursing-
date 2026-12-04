@@ -172,8 +172,8 @@ export const NewsEventsPage: React.FC = () => {
 
       {/* Article Detail Modal */}
       {activeArticle && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-2xl w-full border border-[#E5EAF0] shadow-2xl overflow-hidden my-8 animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-2xl w-full border border-[#E5EAF0] shadow-2xl overflow-hidden max-h-[92vh] overflow-y-auto my-auto animate-in fade-in zoom-in-95">
             <div className="relative aspect-16/9 w-full bg-slate-100">
               <img
                 src={activeArticle.imageUrl}
@@ -182,13 +182,13 @@ export const NewsEventsPage: React.FC = () => {
               />
               <button
                 onClick={() => setActiveArticle(null)}
-                className="absolute top-4 right-4 bg-black/60 text-white p-2 rounded-full hover:bg-black transition-colors cursor-pointer"
+                className="absolute top-3 right-3 sm:top-4 sm:right-4 bg-black/60 text-white p-2 rounded-full hover:bg-black transition-colors cursor-pointer"
               >
                 <X className="w-5 h-5" />
               </button>
             </div>
-            <div className="p-6 sm:p-8">
-              <div className="flex items-center gap-3 text-xs text-slate-500 mb-3">
+            <div className="p-5 sm:p-8">
+              <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-slate-500 mb-3">
                 <span className="bg-teal-50 text-[#00A8B5] font-bold px-2 py-0.5 rounded uppercase text-[10px]">
                   {activeArticle.category}
                 </span>

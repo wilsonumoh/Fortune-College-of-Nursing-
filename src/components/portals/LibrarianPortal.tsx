@@ -86,7 +86,7 @@ export const LibrarianPortal: React.FC<LibrarianPortalProps> = ({ onBackToSite }
 
       {/* Tabs */}
       <div className="bg-white border-b border-[#E5EAF0] sticky top-0 z-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex space-x-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex gap-5 sm:gap-8 overflow-x-auto whitespace-nowrap">
           {[
             { id: 'catalogue', label: `Catalogue Inventory (${resources.length})` },
             { id: 'loans', label: 'Circulation & Book Loans' },
@@ -95,7 +95,7 @@ export const LibrarianPortal: React.FC<LibrarianPortalProps> = ({ onBackToSite }
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`py-4 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer ${
+              className={`py-4 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer shrink-0 ${
                 activeTab === tab.id
                   ? 'border-[#00A8B5] text-[#00A8B5]'
                   : 'border-transparent text-[#667085] hover:text-[#0A2540]'
@@ -117,8 +117,8 @@ export const LibrarianPortal: React.FC<LibrarianPortalProps> = ({ onBackToSite }
 
       {/* Content */}
       <div className="max-w-7xl mx-auto px-4 sm:px-8 mt-8">
-        <div className="bg-white p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
-          <div className="flex flex-col md:flex-row items-center justify-between gap-4 pb-6 border-b border-[#E5EAF0]">
+        <div className="bg-white p-4 sm:p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
+          <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-6 border-b border-[#E5EAF0]">
             <div className="relative w-full md:w-80">
               <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
               <input
@@ -132,7 +132,7 @@ export const LibrarianPortal: React.FC<LibrarianPortalProps> = ({ onBackToSite }
           </div>
 
           <div className="overflow-x-auto mt-6">
-            <table className="w-full text-left text-xs sm:text-sm">
+            <table className="w-full min-w-[720px] text-left text-xs sm:text-sm">
               <thead className="bg-[#F5F8FA] text-slate-600 uppercase text-[10px] font-bold tracking-wider">
                 <tr>
                   <th className="py-3 px-4">Title &amp; Author</th>
@@ -163,7 +163,7 @@ export const LibrarianPortal: React.FC<LibrarianPortalProps> = ({ onBackToSite }
                       / {b.totalCopies}
                     </td>
                     <td className="py-3.5 px-4 text-slate-600 text-xs">{b.accessType}</td>
-                    <td className="py-3.5 px-4 text-right space-x-1.5">
+                    <td className="py-3.5 px-4 text-right whitespace-nowrap space-x-1.5">
                       <button
                         onClick={() => handleBorrowBook(b.id, b.title)}
                         disabled={b.availableCopies === 0}

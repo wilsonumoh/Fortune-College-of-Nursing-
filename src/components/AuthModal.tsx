@@ -408,7 +408,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
           </div>
         )}
 
-        <div className="p-6 space-y-4 text-xs overflow-y-auto">
+        <div className="p-4 sm:p-6 space-y-4 text-xs overflow-y-auto">
           {/* Role Access Policy Context Banner */}
           {activePortalMeta && (mode === 'signin' || mode === 'signup') && (
             <div
@@ -451,6 +451,21 @@ export const AuthModal: React.FC<AuthModalProps> = ({
               </div>
             </div>
           )}
+
+          {!activePortalMeta &&
+            currentUser &&
+            currentUser.role !== 'public' &&
+            (currentUser.isCloudAuthenticated || currentUser.isLocalAuthenticated) &&
+            (mode === 'signin' || mode === 'signup') && (
+              <div className="p-3 rounded-xl border bg-slate-50 border-slate-200 text-slate-700 flex items-start gap-2.5">
+                <ShieldCheck className="w-4 h-4 text-[#00A8B5] shrink-0 mt-0.5" />
+                <div className="leading-relaxed">
+                  Currently signed in as <strong>{currentUser.name}</strong> (
+                  {currentUser.role.replace('_', ' ')}). Sign in below to log in to your
+                  appropriate dashboard or switch accounts.
+                </div>
+              </div>
+            )}
 
           {error && (
             <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-700 flex items-start gap-2">
@@ -553,7 +568,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 </button>
               </form>
 
-              <div className="flex items-center justify-between text-[11px] pt-0.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] pt-0.5">
                 <span className="text-slate-500">Forgotten password?</span>
                 <button
                   type="button"
@@ -563,14 +578,14 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                   }}
                   className="font-semibold text-[#0A2540] hover:text-[#00A8B5] hover:underline flex items-center gap-1 cursor-pointer"
                 >
-                  <KeyRound className="w-3 h-3 text-[#00A8B5]" />
+                  <KeyRound className="w-3 h-3 text-[#00A8B5] shrink-0" />
                   <span>Request Reset from Super Admin →</span>
                 </button>
               </div>
 
               {/* Direct Sign-Up Prompt for Self-Service Roles Only */}
               {!isRestrictedStaffPortal && (
-                <div className="flex items-center justify-between px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px]">
+                <div className="flex flex-wrap items-center justify-between gap-2 px-3 py-2 rounded-xl bg-slate-50 border border-slate-200/80 text-[11px]">
                   <span className="text-slate-600">
                     {activePortalMeta
                       ? `Need a new ${activePortalMeta.roleLabel} account?`
@@ -585,7 +600,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                       }
                       setMode('signup');
                     }}
-                    className="font-bold text-[#00A8B5] hover:underline cursor-pointer shrink-0 ml-2"
+                    className="font-bold text-[#00A8B5] hover:underline cursor-pointer shrink-0"
                   >
                     Sign Up →
                   </button>
@@ -766,7 +781,7 @@ export const AuthModal: React.FC<AuthModalProps> = ({
                 {loading ? 'Checking Verification...' : 'Confirm Verification & Continue'}
               </button>
 
-              <div className="flex items-center justify-between pt-1">
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => void handleResendVerification()}

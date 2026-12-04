@@ -100,7 +100,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({ onBackToSite }) =>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <span className="text-xs bg-teal-900/60 border border-teal-500/40 text-teal-200 px-3 py-1.5 rounded-lg">
               Matriculation ID: <strong>FCN-2024-089</strong>
             </span>
@@ -117,7 +117,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({ onBackToSite }) =>
 
       {/* Main Tab Navigation */}
       <div className="bg-white border-b border-[#E5EAF0] px-4 sm:px-8 sticky top-0 z-20">
-        <div className="max-w-6xl mx-auto flex gap-6 text-xs sm:text-sm font-semibold">
+        <div className="max-w-6xl mx-auto flex gap-5 sm:gap-6 text-xs sm:text-sm font-semibold overflow-x-auto whitespace-nowrap">
           {[
             { id: 'overview', label: 'Dashboard & Progress' },
             { id: 'logbook', label: `Clinical Logbook (${logbookEntries.length})` },
@@ -127,7 +127,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({ onBackToSite }) =>
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`py-3.5 border-b-2 transition-all cursor-pointer ${
+              className={`py-3.5 border-b-2 transition-all cursor-pointer shrink-0 ${
                 activeTab === tab.id
                   ? 'border-[#00A8B5] text-[#00A8B5]'
                   : 'border-transparent text-slate-600 hover:text-slate-900'
@@ -171,15 +171,15 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({ onBackToSite }) =>
             </div>
 
             {/* Current Active Posting */}
-            <div className="bg-white rounded-2xl p-6 border border-[#E5EAF0] shadow-xs">
-              <div className="flex items-center justify-between pb-4 border-b border-[#E5EAF0]">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-[#E5EAF0] shadow-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#E5EAF0]">
                 <div>
                   <span className="text-xs font-bold text-[#00A8B5] uppercase">Current Rotation</span>
                   <h3 className="text-lg font-bold text-[#0A2540] mt-0.5">
                     Pediatric Acute &amp; Neonatal Care Attachment
                   </h3>
                 </div>
-                <span className="text-xs bg-teal-50 text-[#00A8B5] font-bold px-3 py-1 rounded-full border border-teal-200">
+                <span className="text-xs bg-teal-50 text-[#00A8B5] font-bold px-3 py-1 rounded-full border border-teal-200 shrink-0">
                   Week 3 of 6
                 </span>
               </div>
@@ -200,8 +200,8 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({ onBackToSite }) =>
             </div>
 
             {/* Recent Logbook Submissions */}
-            <div className="bg-white rounded-2xl p-6 border border-[#E5EAF0] shadow-xs">
-              <div className="flex items-center justify-between mb-4">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-[#E5EAF0] shadow-xs">
+              <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                 <h3 className="font-bold text-base text-[#0A2540]">Recent Clinical Procedures Logged</h3>
                 <button
                   onClick={() => setActiveTab('logbook')}
@@ -241,7 +241,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({ onBackToSite }) =>
         {/* TAB 2: CLINICAL LOGBOOK */}
         {activeTab === 'logbook' && (
           <div className="space-y-6">
-            <div className="flex items-center justify-between">
+            <div className="flex flex-wrap items-center justify-between gap-3">
               <div>
                 <h2 className="text-xl font-bold text-[#0A2540]">Digital Clinical Practicum Logbook</h2>
                 <p className="text-xs text-slate-500">
@@ -368,12 +368,12 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({ onBackToSite }) =>
 
         {/* TAB 4: COURSES */}
         {activeTab === 'courses' && (
-          <div className="bg-white rounded-2xl p-6 border border-[#E5EAF0] shadow-xs space-y-4">
+          <div className="bg-white rounded-2xl p-4 sm:p-6 border border-[#E5EAF0] shadow-xs space-y-4">
             <h2 className="text-xl font-bold text-[#0A2540]">Enrolled Semester Courses</h2>
             <div className="divide-y divide-slate-100">
               {courses.map((course, idx) => (
-                <div key={idx} className="py-3.5 flex items-center justify-between text-xs sm:text-sm">
-                  <div>
+                <div key={idx} className="py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs sm:text-sm">
+                  <div className="min-w-0">
                     <div className="font-bold text-[#0A2540]">
                       {course.code}: {course.title}
                     </div>
@@ -382,7 +382,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({ onBackToSite }) =>
                     </div>
                   </div>
                   <span
-                    className={`px-3 py-1 rounded-md text-xs font-bold ${
+                    className={`px-3 py-1 rounded-md text-xs font-bold shrink-0 ${
                       course.status === 'Passed'
                         ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                         : 'bg-teal-50 text-[#00A8B5] border border-teal-200'
@@ -400,8 +400,8 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({ onBackToSite }) =>
 
       {/* Add Logbook Entry Modal */}
       {showLogModal && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-[#E5EAF0] p-6 space-y-4 animate-in fade-in">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-white w-full max-w-lg rounded-2xl shadow-2xl border border-[#E5EAF0] p-4 sm:p-6 space-y-4 animate-in fade-in max-h-[92vh] overflow-y-auto my-auto">
             <div className="flex items-center justify-between pb-3 border-b border-slate-100">
               <h3 className="font-bold text-base text-[#0A2540]">Record Bedside Clinical Procedure</h3>
               <button onClick={() => setShowLogModal(false)} className="text-slate-400 hover:text-slate-700">
@@ -422,7 +422,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({ onBackToSite }) =>
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">Hospital / Site</label>
                   <input
@@ -445,7 +445,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({ onBackToSite }) =>
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">Patient Classification</label>
                   <select
@@ -485,7 +485,7 @@ export const StudentPortal: React.FC<StudentPortalProps> = ({ onBackToSite }) =>
                 />
               </div>
 
-              <div className="pt-2 flex justify-end gap-2">
+              <div className="pt-2 flex flex-wrap justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setShowLogModal(false)}

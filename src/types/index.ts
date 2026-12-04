@@ -45,6 +45,7 @@ export interface InstitutionSettings {
   emergencyContact: string;
   accreditationText: string;
   foundedYear: string;
+  admissionsOpen?: boolean;
 }
 
 export interface HeroConfig {

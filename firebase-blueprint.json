@@ -67,6 +67,7 @@
         "emergencyContact": { "type": "string", "maxLength": 160 },
         "accreditationText": { "type": "string", "maxLength": 500 },
         "foundedYear": { "type": "string", "maxLength": 16 },
+        "admissionsOpen": { "type": "boolean" },
         "updatedAt": { "type": "string", "format": "date-time" }
       },
       "required": ["id", "name", "motto", "address", "phone", "admissionsEmail", "supportEmail", "officeHours", "emergencyContact", "accreditationText", "foundedYear", "updatedAt"]

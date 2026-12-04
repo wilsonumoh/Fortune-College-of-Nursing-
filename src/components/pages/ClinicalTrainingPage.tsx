@@ -126,7 +126,7 @@ export const ClinicalTrainingPage: React.FC<ClinicalTrainingPageProps> = ({
 
       {/* Clinical Model Overview Cards */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8">
-        <div className="grid grid-cols-1 md:grid-cols-4 gap-4">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
           {statCards.map((stat, idx) => {
             const IconComp = statIcons[idx % statIcons.length];
             return (
@@ -190,7 +190,7 @@ export const ClinicalTrainingPage: React.FC<ClinicalTrainingPageProps> = ({
 
       {/* Hospital Rotation Network */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-16">
-        <div className="bg-white rounded-2xl border border-[#E5EAF0] p-8 sm:p-12 shadow-xs">
+        <div className="bg-white rounded-2xl border border-[#E5EAF0] p-5 sm:p-8 lg:p-12 shadow-xs">
           <div className="max-w-3xl mb-8">
             <span className="text-xs font-bold text-[#00A8B5] uppercase tracking-wider">
               {hospitalsHeader.badge || 'Hospital Placements'}
@@ -207,7 +207,7 @@ export const ClinicalTrainingPage: React.FC<ClinicalTrainingPageProps> = ({
                 key={hospital.id}
                 className="p-5 rounded-xl bg-[#F5F8FA] border border-[#E5EAF0] hover:border-[#00A8B5]/40 transition-colors"
               >
-                <div className="flex items-center justify-between gap-2">
+                <div className="flex flex-wrap items-center justify-between gap-2">
                   <h4 className="font-bold text-sm text-[#0A2540]">{hospital.name}</h4>
                   <span className="text-[10px] font-mono text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200 shrink-0">
                     {hospital.beds}
@@ -228,7 +228,7 @@ export const ClinicalTrainingPage: React.FC<ClinicalTrainingPageProps> = ({
               <div className="font-bold text-sm text-[#0A2540]">{ctaCard.title}</div>
               <div className="text-xs text-slate-500">{ctaCard.content}</div>
             </div>
-            <div className="flex items-center gap-3">
+            <div className="flex flex-wrap items-center gap-3">
               <button
                 onClick={onOpenInstructorPortal}
                 className="bg-[#0A2540] hover:bg-[#00A8B5] text-white px-5 py-2.5 rounded-xl text-xs font-bold transition-all shadow-xs cursor-pointer"

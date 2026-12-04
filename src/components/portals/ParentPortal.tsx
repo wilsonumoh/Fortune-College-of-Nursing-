@@ -68,7 +68,7 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({ onBackToSite }) => {
 
       {/* Tabs */}
       <div className="bg-white border-b border-[#E5EAF0] sticky top-0 z-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex space-x-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex gap-5 sm:gap-8 overflow-x-auto whitespace-nowrap">
           {[
             { id: 'academic', label: 'Academic Standing & Grades' },
             { id: 'clinical', label: 'Clinical Hours & Rotations' },
@@ -78,7 +78,7 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({ onBackToSite }) => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`py-4 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer ${
+              className={`py-4 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer shrink-0 ${
                 activeTab === tab.id
                   ? 'border-[#00A8B5] text-[#00A8B5]'
                   : 'border-transparent text-[#667085] hover:text-[#0A2540]'
@@ -100,7 +100,7 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({ onBackToSite }) => {
 
       {/* Ward Snapshot Banner */}
       <div className="max-w-7xl mx-auto px-4 sm:px-8 mt-8">
-        <div className="bg-white p-6 rounded-2xl border border-[#E5EAF0] shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        <div className="bg-white p-4 sm:p-6 rounded-2xl border border-[#E5EAF0] shadow-xs grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-6">
           <div>
             <span className="text-[11px] font-bold text-slate-500 uppercase">Student Name</span>
             <div className="text-base font-bold text-[#0A2540]">{studentInfo.name}</div>
@@ -127,10 +127,10 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({ onBackToSite }) => {
       {/* TAB 1: ACADEMIC */}
       {activeTab === 'academic' && (
         <div className="max-w-7xl mx-auto px-4 sm:px-8 mt-8">
-          <div className="bg-white p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
             <h3 className="text-base font-bold text-[#0A2540] mb-4">Current Semester Examination Results</h3>
             <div className="overflow-x-auto">
-              <table className="w-full text-left text-xs sm:text-sm">
+              <table className="w-full min-w-[580px] text-left text-xs sm:text-sm">
                 <thead className="bg-[#F5F8FA] text-slate-600 uppercase text-[10px] font-bold tracking-wider">
                   <tr>
                     <th className="py-3 px-4">Course Code &amp; Title</th>
@@ -188,14 +188,14 @@ export const ParentPortal: React.FC<ParentPortalProps> = ({ onBackToSite }) => {
       {/* TAB 3: FEES */}
       {activeTab === 'fees' && (
         <div className="max-w-7xl mx-auto px-4 sm:px-8 mt-8">
-          <div className="bg-white p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
             <h3 className="text-base font-bold text-[#0A2540] mb-2">Bursary Account &amp; Fee Ledger</h3>
-            <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex items-center justify-between">
+            <div className="p-4 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-900 text-xs flex flex-wrap items-center justify-between gap-3">
               <div>
                 <strong>Account Status: 100% Cleared</strong>
                 <p className="mt-0.5">All 2026/2027 tuition and laboratory fees have been fully paid. No outstanding charges.</p>
               </div>
-              <span className="bg-emerald-600 text-white font-bold px-3 py-1 rounded-lg text-xs">Cleared</span>
+              <span className="bg-emerald-600 text-white font-bold px-3 py-1 rounded-lg text-xs shrink-0">Cleared</span>
             </div>
           </div>
         </div>

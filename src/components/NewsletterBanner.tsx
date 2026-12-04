@@ -50,7 +50,7 @@ export const NewsletterBanner: React.FC = () => {
         </div>
 
         {/* Right Input Form */}
-        <div className="w-full md:w-auto md:min-w-[360px]">
+        <div className="w-full md:w-full md:max-w-md lg:w-auto lg:min-w-[360px]">
           {status === 'success' ? (
             <div className="bg-white/15 backdrop-blur-md p-4 rounded-xl border border-white/30 text-white text-xs flex items-center gap-2.5">
               <CheckCircle2 className="w-5 h-5 text-teal-200 shrink-0" />

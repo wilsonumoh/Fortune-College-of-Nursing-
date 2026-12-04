@@ -74,7 +74,7 @@ export const AlumniPortal: React.FC<AlumniPortalProps> = ({ onBackToSite }) => {
 
       {/* Tabs */}
       <div className="bg-white border-b border-[#E5EAF0] sticky top-0 z-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex space-x-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex gap-5 sm:gap-8 overflow-x-auto whitespace-nowrap">
           {[
             { id: 'directory', label: `Alumni Directory (${alumni.length})` },
             { id: 'transcripts', label: 'CGFNS / International Board Verification' },
@@ -83,7 +83,7 @@ export const AlumniPortal: React.FC<AlumniPortalProps> = ({ onBackToSite }) => {
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`py-4 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer ${
+              className={`py-4 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer shrink-0 ${
                 activeTab === tab.id
                   ? 'border-[#00A8B5] text-[#00A8B5]'
                   : 'border-transparent text-[#667085] hover:text-[#0A2540]'
@@ -106,8 +106,8 @@ export const AlumniPortal: React.FC<AlumniPortalProps> = ({ onBackToSite }) => {
       {/* TAB 1: DIRECTORY */}
       {activeTab === 'directory' && (
         <div className="max-w-7xl mx-auto px-4 sm:px-8 mt-8">
-          <div className="bg-white p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-4 pb-6 border-b border-[#E5EAF0]">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-6 border-b border-[#E5EAF0]">
               <div className="relative w-full md:w-80">
                 <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                 <input
@@ -120,14 +120,14 @@ export const AlumniPortal: React.FC<AlumniPortalProps> = ({ onBackToSite }) => {
               </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 mt-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4 sm:gap-6 mt-6">
               {filtered.map((a) => (
-                <div key={a.id} className="p-5 rounded-2xl bg-[#F5F8FA] border border-[#E5EAF0] flex flex-col justify-between">
+                <div key={a.id} className="p-4 sm:p-5 rounded-2xl bg-[#F5F8FA] border border-[#E5EAF0] flex flex-col justify-between min-w-0">
                   <div>
                     <div className="flex items-center gap-3">
-                      <img src={a.avatarUrl} alt={a.name} className="w-12 h-12 rounded-full object-cover border border-[#00A8B5]" />
-                      <div>
-                        <h4 className="font-bold text-[#0A2540]">{a.name}</h4>
+                      <img src={a.avatarUrl} alt={a.name} className="w-12 h-12 rounded-full object-cover border border-[#00A8B5] shrink-0" />
+                      <div className="min-w-0">
+                        <h4 className="font-bold text-[#0A2540] truncate">{a.name}</h4>
                         <span className="text-[11px] text-[#00A8B5] font-semibold">Class of {a.graduationYear}</span>
                       </div>
                     </div>
@@ -145,7 +145,7 @@ export const AlumniPortal: React.FC<AlumniPortalProps> = ({ onBackToSite }) => {
                       </p>
                     )}
                   </div>
-                  <div className="mt-4 pt-3 border-t border-slate-200 flex justify-between items-center text-[10px]">
+                  <div className="mt-4 pt-3 border-t border-slate-200 flex flex-wrap justify-between items-center gap-2 text-[10px]">
                     <span className="text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded">
                       {a.licensingStatus}
                     </span>
@@ -161,7 +161,7 @@ export const AlumniPortal: React.FC<AlumniPortalProps> = ({ onBackToSite }) => {
       {/* TAB 2: TRANSCRIPTS */}
       {activeTab === 'transcripts' && (
         <div className="max-w-3xl mx-auto px-4 sm:px-8 mt-8">
-          <div className="bg-white p-8 rounded-2xl border border-[#E5EAF0] shadow-xs space-y-6">
+          <div className="bg-white p-4 sm:p-8 rounded-2xl border border-[#E5EAF0] shadow-xs space-y-6">
             <h3 className="text-base font-bold text-[#0A2540]">International Credential Verification Service (ICVS)</h3>
             <p className="text-xs text-slate-600 leading-relaxed">
               Fortune College provides direct electronic transcript transmission to international licensing bodies, including the Commission on Graduates of Foreign Nursing Schools (CGFNS USA), Nursing and Midwifery Council (NMC UK), and National Nursing Assessment Service (NNAS Canada).
@@ -184,7 +184,7 @@ export const AlumniPortal: React.FC<AlumniPortalProps> = ({ onBackToSite }) => {
       {/* TAB 3: MENTORSHIP */}
       {activeTab === 'mentorship' && (
         <div className="max-w-7xl mx-auto px-4 sm:px-8 mt-8">
-          <div className="bg-white p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
             <h3 className="text-base font-bold text-[#0A2540] mb-2">Alumni-Student Mentorship Initiative</h3>
             <p className="text-xs text-slate-500 mb-6">Pairing final-year collegiate nurses with international alumni practitioners for NCLEX and specialty transition advice.</p>
             <div className="p-4 rounded-xl bg-teal-50 border border-teal-200 text-xs text-teal-900 leading-relaxed">

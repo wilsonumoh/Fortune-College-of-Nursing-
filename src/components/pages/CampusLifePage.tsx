@@ -119,7 +119,7 @@ export const CampusLifePage: React.FC<CampusLifePageProps> = ({ onOpenPortal }) 
 
       {/* Residential Living Halls */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 -mt-8">
-        <div className="bg-white rounded-2xl p-8 sm:p-10 border border-[#E5EAF0] shadow-md">
+        <div className="bg-white rounded-2xl p-5 sm:p-8 lg:p-10 border border-[#E5EAF0] shadow-md">
           <div className="max-w-2xl mb-8">
             <span className="text-xs font-bold text-[#00A8B5] uppercase tracking-wider">
               {hallsHeader.badge || 'Accommodation'}
@@ -147,7 +147,7 @@ export const CampusLifePage: React.FC<CampusLifePageProps> = ({ onOpenPortal }) 
                   </div>
                 </div>
                 <div className="p-5 pt-0">
-                  <div className="pt-3 border-t border-slate-200 text-[11px] font-mono text-slate-500 flex justify-between">
+                  <div className="pt-3 border-t border-slate-200 text-[11px] font-mono text-slate-500 flex flex-wrap justify-between gap-1">
                     <span>Capacity:</span>
                     <span className="font-bold text-[#0A2540]">{hall.capacity}</span>
                   </div>

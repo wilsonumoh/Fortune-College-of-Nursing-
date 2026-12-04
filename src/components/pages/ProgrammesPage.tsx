@@ -172,7 +172,7 @@ export const ProgrammesPage: React.FC<ProgrammesPageProps> = ({
 
       {/* Programme Cards Grid */}
       <section className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 mt-8">
-        <div className="flex items-center justify-between mb-6">
+        <div className="flex flex-wrap items-center justify-between gap-2 mb-6">
           <p className="text-xs sm:text-sm text-[#667085]">
             Showing <strong className="text-[#0A2540]">{filteredProgrammes.length}</strong> accredited programmes
           </p>
@@ -239,7 +239,7 @@ export const ProgrammesPage: React.FC<ProgrammesPageProps> = ({
                   </div>
                 )}
 
-                <div className="p-6">
+                <div className="p-5 sm:p-6 min-w-0">
                   <span className="text-[11px] font-semibold text-[#00A8B5] tracking-wider uppercase">
                     {prog.category} • {prog.department}
                   </span>
@@ -286,7 +286,7 @@ export const ProgrammesPage: React.FC<ProgrammesPageProps> = ({
 
                 {/* Admin Quick Edit/Delete Row */}
                 {isAdmin && (
-                  <div className="mx-6 mb-3 px-3 py-2 rounded-xl bg-amber-50/80 border border-amber-200/80 flex items-center justify-between gap-2 text-xs">
+                  <div className="mx-5 sm:mx-6 mb-3 px-3 py-2 rounded-xl bg-amber-50/80 border border-amber-200/80 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="text-[11px] font-semibold text-amber-900">
                       {prog.code || 'Admin Controls'}
                     </span>
@@ -334,16 +334,16 @@ export const ProgrammesPage: React.FC<ProgrammesPageProps> = ({
                 )}
 
                 {/* Action Buttons */}
-                <div className="p-6 pt-0 flex items-center gap-3">
+                <div className="p-5 sm:p-6 pt-0 flex flex-col sm:flex-row items-stretch sm:items-center gap-2.5 sm:gap-3">
                   <button
                     onClick={() => setSelectedProgramme(prog)}
-                    className="flex-1 bg-slate-100 hover:bg-slate-200/80 text-[#0A2540] py-2.5 rounded-xl text-xs font-bold transition-all text-center cursor-pointer border border-[#E5EAF0]"
+                    className="flex-1 bg-slate-100 hover:bg-slate-200/80 text-[#0A2540] py-2.5 px-3 rounded-xl text-xs font-bold transition-all text-center cursor-pointer border border-[#E5EAF0]"
                   >
                     Curriculum &amp; Details
                   </button>
                   <button
                     onClick={() => onOpenApply(prog)}
-                    className="flex-1 bg-[#00A8B5] hover:bg-[#00929e] text-white py-2.5 rounded-xl text-xs font-bold transition-all text-center flex items-center justify-center gap-1 shadow-xs cursor-pointer"
+                    className="flex-1 bg-[#00A8B5] hover:bg-[#00929e] text-white py-2.5 px-3 rounded-xl text-xs font-bold transition-all text-center flex items-center justify-center gap-1 shadow-xs cursor-pointer"
                   >
                     <span>Apply Now</span>
                     <ArrowRight className="w-3.5 h-3.5" />

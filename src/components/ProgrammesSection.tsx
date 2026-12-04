@@ -202,11 +202,11 @@ export const ProgrammesSection: React.FC<ProgrammesSectionProps> = ({
                     )}
                   </div>
                 )}
-                <div className="p-6">
+                <div className="p-5 sm:p-6 min-w-0">
                   {/* Meta Header */}
-                  <div className="flex items-center justify-between text-xs text-[#667085] mb-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-[#667085] mb-3">
                     <span className="font-semibold text-[#00A8B5]">{prog.department}</span>
-                    <span className="bg-slate-100 px-2 py-0.5 rounded text-[11px] font-medium text-slate-700">
+                    <span className="bg-slate-100 px-2 py-0.5 rounded text-[11px] font-medium text-slate-700 shrink-0">
                       {prog.category}
                     </span>
                   </div>
@@ -248,7 +248,7 @@ export const ProgrammesSection: React.FC<ProgrammesSectionProps> = ({
 
                 {/* Admin Quick Edit/Delete Row */}
                 {isAdmin && (
-                  <div className="px-6 py-2.5 bg-amber-50/70 border-t border-amber-200/70 flex items-center justify-between gap-2 text-xs">
+                  <div className="px-5 sm:px-6 py-2.5 bg-amber-50/70 border-t border-amber-200/70 flex flex-wrap items-center justify-between gap-2 text-xs">
                     <span className="text-[11px] font-semibold text-amber-900">
                       {prog.code || 'Admin Action'}
                     </span>
@@ -296,7 +296,7 @@ export const ProgrammesSection: React.FC<ProgrammesSectionProps> = ({
                 )}
 
                 {/* Bottom Actions */}
-                <div className="bg-slate-50 px-6 py-4 border-t border-[#E5EAF0] flex items-center justify-between">
+                <div className="bg-slate-50 px-5 sm:px-6 py-4 border-t border-[#E5EAF0] flex flex-wrap items-center justify-between gap-2">
                   <button
                     onClick={() => setActiveProgramme(prog)}
                     className="text-xs font-bold text-[#0A2540] hover:text-[#00A8B5] flex items-center gap-1 cursor-pointer transition-colors"

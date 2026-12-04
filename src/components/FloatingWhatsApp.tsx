@@ -28,13 +28,13 @@ export const FloatingWhatsApp: React.FC = () => {
   };
 
   return (
-    <div className="fixed bottom-6 right-6 z-50 flex flex-col items-end">
+    <div className="fixed bottom-4 right-4 sm:bottom-6 sm:right-6 z-50 flex flex-col items-end">
       {/* WhatsApp Chat Popup Box */}
       {isOpen && (
         <div
           role="dialog"
           aria-labelledby="whatsapp-chat-title"
-          className="mb-3 w-[340px] sm:w-[380px] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col animate-in fade-in slide-in-from-bottom-5 duration-200"
+          className="mb-3 w-[min(calc(100vw-2rem),360px)] sm:w-[380px] bg-white rounded-2xl shadow-2xl border border-slate-200 overflow-hidden flex flex-col animate-in fade-in slide-in-from-bottom-5 duration-200"
         >
           {/* Header styled with official WhatsApp deep green */}
           <div className="bg-[#075E54] text-white p-4 relative">
@@ -78,7 +78,7 @@ export const FloatingWhatsApp: React.FC = () => {
             </div>
 
             {/* Sub-header info */}
-            <div className="mt-2.5 pt-2 border-t border-white/10 text-[11px] text-emerald-100/90 flex items-center justify-between">
+            <div className="mt-2.5 pt-2 border-t border-white/10 text-[11px] text-emerald-100/90 flex flex-wrap items-center justify-between gap-1">
               <span className="flex items-center gap-1">
                 <Clock className="w-3 h-3 text-emerald-300" /> Mon - Fri: 8am - 5pm WAT
               </span>
@@ -155,7 +155,7 @@ export const FloatingWhatsApp: React.FC = () => {
               </button>
             </div>
 
-            <div className="mt-2.5 flex items-center justify-between text-[10px] text-slate-500">
+            <div className="mt-2.5 flex flex-wrap items-center justify-between gap-1.5 text-[10px] text-slate-500">
               <a
                 href={`https://wa.me/${cleanPhone}`}
                 target="_blank"

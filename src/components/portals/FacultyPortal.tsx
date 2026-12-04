@@ -119,7 +119,7 @@ export const FacultyPortal: React.FC<FacultyPortalProps> = ({ onBackToSite }) =>
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <span className="text-xs bg-[#00A8B5]/20 text-[#00A8B5] px-3 py-1 rounded-full border border-[#00A8B5]/30 font-semibold">
               Department of Nursing Science
             </span>
@@ -136,7 +136,7 @@ export const FacultyPortal: React.FC<FacultyPortalProps> = ({ onBackToSite }) =>
 
       {/* Navigation Tabs */}
       <div className="bg-white border-b border-[#E5EAF0] sticky top-0 z-20">
-        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex space-x-8">
+        <div className="max-w-7xl mx-auto px-4 sm:px-8 flex gap-5 sm:gap-8 overflow-x-auto whitespace-nowrap">
           {[
             { id: 'grading', label: 'Continuous Assessment & Grading' },
             { id: 'courses', label: 'My Assigned Courses' },
@@ -146,7 +146,7 @@ export const FacultyPortal: React.FC<FacultyPortalProps> = ({ onBackToSite }) =>
             <button
               key={tab.id}
               onClick={() => setActiveTab(tab.id as any)}
-              className={`py-4 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer ${
+              className={`py-4 text-xs sm:text-sm font-bold border-b-2 transition-all cursor-pointer shrink-0 ${
                 activeTab === tab.id
                   ? 'border-[#00A8B5] text-[#00A8B5]'
                   : 'border-transparent text-[#667085] hover:text-[#0A2540]'
@@ -170,11 +170,11 @@ export const FacultyPortal: React.FC<FacultyPortalProps> = ({ onBackToSite }) =>
       {/* TAB 1: GRADING & CONTINUOUS ASSESSMENT */}
       {activeTab === 'grading' && (
         <div className="max-w-7xl mx-auto px-4 sm:px-8 mt-8">
-          <div className="bg-white p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
-            <div className="flex flex-col md:flex-row items-center justify-between gap-4 pb-6 border-b border-[#E5EAF0]">
-              <div className="flex items-center gap-3">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
+            <div className="flex flex-col md:flex-row items-start md:items-center justify-between gap-4 pb-6 border-b border-[#E5EAF0]">
+              <div className="flex flex-wrap items-center gap-3 w-full md:w-auto">
                 <span className="text-xs font-bold text-slate-700">Select Course:</span>
-                <div className="flex items-center gap-2">
+                <div className="flex flex-wrap items-center gap-2">
                   {courses.map((c) => (
                     <button
                       key={c.code}
@@ -204,7 +204,7 @@ export const FacultyPortal: React.FC<FacultyPortalProps> = ({ onBackToSite }) =>
             </div>
 
             {/* Course Banner */}
-            <div className="my-4 p-4 rounded-xl bg-teal-50/60 border border-teal-200/60 flex flex-wrap items-center justify-between text-xs text-teal-900">
+            <div className="my-4 p-4 rounded-xl bg-teal-50/60 border border-teal-200/60 flex flex-wrap items-center justify-between gap-2 text-xs text-teal-900">
               <div>
                 <strong>Active Course: </strong>
                 {courses.find((c) => c.code === selectedCourse)?.title} ({selectedCourse})
@@ -214,7 +214,7 @@ export const FacultyPortal: React.FC<FacultyPortalProps> = ({ onBackToSite }) =>
 
             {/* Table */}
             <div className="overflow-x-auto mt-4">
-              <table className="w-full text-left text-xs sm:text-sm">
+              <table className="w-full min-w-[680px] text-left text-xs sm:text-sm">
                 <thead className="bg-[#F5F8FA] text-slate-600 uppercase text-[10px] font-bold tracking-wider">
                   <tr>
                     <th className="py-3 px-4">Student ID &amp; Name</th>
@@ -270,7 +270,7 @@ export const FacultyPortal: React.FC<FacultyPortalProps> = ({ onBackToSite }) =>
                         </span>
                       </td>
                       <td className="py-3.5 px-4 font-mono font-semibold">{r.gradePoint.toFixed(1)}</td>
-                      <td className="py-3.5 px-4">
+                      <td className="py-3.5 px-4 whitespace-nowrap">
                         <span className="text-[11px] text-slate-600 bg-slate-100 px-2 py-0.5 rounded border border-slate-200">
                           {r.status}
                         </span>
@@ -330,7 +330,7 @@ export const FacultyPortal: React.FC<FacultyPortalProps> = ({ onBackToSite }) =>
       {/* TAB 4: ADVISORY */}
       {activeTab === 'advisory' && (
         <div className="max-w-7xl mx-auto px-4 sm:px-8 mt-8">
-          <div className="bg-white p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
+          <div className="bg-white p-4 sm:p-6 rounded-2xl border border-[#E5EAF0] shadow-xs">
             <h3 className="text-base font-bold text-[#0A2540] mb-2">Assigned Academic Mentees</h3>
             <p className="text-xs text-slate-500 mb-6">Direct advising notes and academic tracking for designated clinical students.</p>
             <div className="space-y-3">
@@ -339,12 +339,12 @@ export const FacultyPortal: React.FC<FacultyPortalProps> = ({ onBackToSite }) =>
                 { name: 'David Adebayo', id: 'APP-2026-1044', gpa: '3.65', status: 'Good Standing' },
                 { name: 'Grace Okafor', id: 'FCN-2024-112', gpa: '3.91', status: 'Dean’s Honor Roll' },
               ].map((m, i) => (
-                <div key={i} className="p-4 rounded-xl bg-[#F5F8FA] border border-[#E5EAF0] flex items-center justify-between">
+                <div key={i} className="p-4 rounded-xl bg-[#F5F8FA] border border-[#E5EAF0] flex flex-wrap items-center justify-between gap-3">
                   <div>
                     <div className="font-bold text-sm text-[#0A2540]">{m.name}</div>
                     <div className="text-xs text-slate-500 font-mono">{m.id}</div>
                   </div>
-                  <div className="text-right">
+                  <div className="sm:text-right">
                     <div className="text-xs font-bold text-teal-800">CGPA: {m.gpa}</div>
                     <span className="text-[10px] bg-emerald-50 text-emerald-700 px-2 py-0.5 rounded font-bold">{m.status}</span>
                   </div>

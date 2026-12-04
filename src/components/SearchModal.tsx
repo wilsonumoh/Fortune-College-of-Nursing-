@@ -36,8 +36,8 @@ export const SearchModal: React.FC<SearchModalProps> = ({
   ];
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-start justify-center p-4 pt-16 sm:pt-24 animate-in fade-in duration-200">
-      <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-[#E5EAF0] overflow-hidden">
+    <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-start justify-center p-3 sm:p-4 pt-10 sm:pt-24 animate-in fade-in duration-200">
+      <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-[#E5EAF0] overflow-hidden max-h-[85vh] flex flex-col">
         {/* Search Input Bar */}
         <div className="p-4 sm:p-5 border-b border-[#E5EAF0] flex items-center gap-3">
           <Search className="w-5 h-5 text-[#00A8B5] shrink-0" />
@@ -74,9 +74,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                       onSelectProgramme(p);
                       onClose();
                     }}
-                    className="p-3 rounded-xl border border-slate-100 hover:border-[#00A8B5] hover:bg-teal-50/40 cursor-pointer flex items-center justify-between transition-all group"
+                    className="p-3 rounded-xl border border-slate-100 hover:border-[#00A8B5] hover:bg-teal-50/40 cursor-pointer flex items-center justify-between gap-2 transition-all group"
                   >
-                    <div>
+                    <div className="min-w-0">
                       <div className="font-bold text-sm text-[#0A2540] group-hover:text-[#00A8B5]">
                         {p.name}
                       </div>
@@ -84,7 +84,7 @@ export const SearchModal: React.FC<SearchModalProps> = ({
                         {p.duration} · {p.clinicalHours} Clinical Hours · {p.category}
                       </div>
                     </div>
-                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#00A8B5] group-hover:translate-x-1 transition-transform" />
+                    <ArrowRight className="w-4 h-4 text-slate-400 group-hover:text-[#00A8B5] group-hover:translate-x-1 transition-transform shrink-0" />
                   </div>
                 ))}
               </div>
@@ -117,9 +117,9 @@ export const SearchModal: React.FC<SearchModalProps> = ({
         </div>
 
         {/* Footer info */}
-        <div className="bg-slate-50 px-5 py-3 border-t border-[#E5EAF0] text-[11px] text-slate-500 flex justify-between">
+        <div className="bg-slate-50 px-4 sm:px-5 py-3 border-t border-[#E5EAF0] text-[11px] text-slate-500 flex flex-wrap justify-between gap-2">
           <span>Fortune College of Nursing Integrated Search</span>
-          <span>Press ESC or Click Outside to Exit</span>
+          <span className="hidden sm:inline">Press ESC or Click Outside to Exit</span>
         </div>
       </div>
     </div>

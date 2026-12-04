@@ -28,25 +28,25 @@ export const ProgrammeDetailModal: React.FC<ProgrammeDetailModalProps> = ({
   if (!programme) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 animate-in fade-in duration-200">
-      <div className="bg-white w-full max-w-4xl rounded-2xl shadow-2xl border border-[#E5EAF0] overflow-hidden flex flex-col max-h-[90vh]">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 animate-in fade-in duration-200">
+      <div className="bg-white w-full max-w-4xl rounded-2xl shadow-2xl border border-[#E5EAF0] overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header Bar */}
-        <div className="bg-[#0A2540] text-white p-6 sm:p-8 relative">
+        <div className="bg-[#0A2540] text-white p-5 sm:p-8 relative">
           <button
             onClick={onClose}
             aria-label="Close modal"
-            className="absolute top-5 right-5 text-slate-300 hover:text-white p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors"
+            className="absolute top-4 right-4 sm:top-5 sm:right-5 text-slate-300 hover:text-white p-2 rounded-lg bg-white/10 hover:bg-white/20 transition-colors cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
 
-          <div className="flex flex-wrap items-center gap-3 text-xs text-[#00A8B5] font-semibold uppercase tracking-wider mb-2">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 text-xs text-[#00A8B5] font-semibold uppercase tracking-wider mb-2 pr-12">
             <span>{programme.department}</span>
             <span>•</span>
             <span>{programme.category} Track</span>
           </div>
 
-          <h2 className="text-2xl sm:text-3xl font-extrabold text-white tracking-tight">
+          <h2 className="text-xl sm:text-3xl font-extrabold text-white tracking-tight pr-10">
             {programme.name}
           </h2>
 
@@ -67,7 +67,7 @@ export const ProgrammeDetailModal: React.FC<ProgrammeDetailModalProps> = ({
         </div>
 
         {/* Modal Scrollable Body */}
-        <div className="p-6 sm:p-8 overflow-y-auto space-y-8 text-sm text-[#172B4D]">
+        <div className="p-5 sm:p-8 overflow-y-auto space-y-6 sm:space-y-8 text-sm text-[#172B4D]">
           
           {/* Overview */}
           <div>
@@ -154,11 +154,11 @@ export const ProgrammeDetailModal: React.FC<ProgrammeDetailModalProps> = ({
         </div>
 
         {/* Footer Actions */}
-        <div className="bg-slate-50 border-t border-[#E5EAF0] p-4 sm:p-6 flex flex-wrap items-center justify-between gap-4">
-          <div className="text-xs text-[#667085]">
+        <div className="bg-slate-50 border-t border-[#E5EAF0] p-4 sm:p-6 flex flex-wrap items-center justify-between gap-3 sm:gap-4">
+          <div className="text-xs text-[#667085] break-all sm:break-normal">
             Need advice? Contact Admissions: <a href="mailto:admissions@fortunecollege.edu" className="text-[#00A8B5] font-semibold hover:underline">admissions@fortunecollege.edu</a>
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto justify-end">
             <button
               onClick={onClose}
               className="px-4 py-2.5 rounded-lg border border-[#E5EAF0] text-sm font-semibold text-[#172B4D] hover:bg-white cursor-pointer"

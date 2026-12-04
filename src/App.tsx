@@ -47,6 +47,7 @@ import { ApplicationFlowModal } from './components/portals/ApplicationFlowModal'
 import { FloatingWhatsApp } from './components/FloatingWhatsApp';
 import { AuthModal } from './components/AuthModal';
 import { PasswordSettingsModal } from './components/PasswordSettingsModal';
+import { AdmissionsClosedModal } from './components/AdmissionsClosedModal';
 
 // Dedicated Role-Based User Portals & Dashboards
 import { ApplicantPortal } from './components/portals/ApplicantPortal';
@@ -87,6 +88,7 @@ export default function App() {
   const [isAuthModalOpen, setIsAuthModalOpen] = useState(false);
   const [authTargetRole, setAuthTargetRole] = useState<UserRole | null>(null);
   const [isPasswordModalOpen, setIsPasswordModalOpen] = useState(false);
+  const [isAdmissionsClosedModalOpen, setIsAdmissionsClosedModalOpen] = useState(false);
 
   // Global Notification Banner
   const [notification, setNotification] = useState<string | null>(null);
@@ -132,6 +134,10 @@ export default function App() {
   };
 
   const handleOpenApply = (programme?: Programme) => {
+    if (settings.admissionsOpen === false) {
+      setIsAdmissionsClosedModalOpen(true);
+      return;
+    }
     if (programme) {
       setSelectedProgrammeForApply(programme);
     } else {
@@ -159,7 +165,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F5F8FA] text-[#172B4D] font-sans antialiased selection:bg-[#00A8B5]/20 selection:text-[#0A2540]">
+    <div className="min-h-screen flex flex-col overflow-x-clip bg-[#F5F8FA] text-[#172B4D] font-sans antialiased selection:bg-[#00A8B5]/20 selection:text-[#0A2540]">
       {/* Global Notification Banner */}
       {notification && (
         <div className="bg-[#00A8B5] text-white px-4 py-2.5 text-center text-xs font-semibold shadow-md animate-in slide-in-from-top-2 z-50">
@@ -196,7 +202,7 @@ export default function App() {
       />
 
       {/* VIEW ROUTER */}
-      <main className="flex-1">
+      <main className="flex-1 min-w-0">
         {/* ================= PUBLIC WEBSITE VIEWS ================= */}
         {activeView === 'home' && (
           <>
@@ -436,6 +442,13 @@ export default function App() {
             `Admission application (${app.id}) recorded! Check the Applicant Portal to track review.`
           );
         }}
+      />
+
+      <AdmissionsClosedModal
+        isOpen={isAdmissionsClosedModalOpen}
+        settings={settings}
+        onClose={() => setIsAdmissionsClosedModalOpen(false)}
+        onGoToInquiryForm={() => handleNavigateSection('request-programme-info')}
       />
 
       <AuthModal

@@ -105,22 +105,22 @@ export const ApplicationFlowModal: React.FC<ApplicationFlowModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 animate-in fade-in">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 animate-in fade-in">
       <div className="bg-white w-full max-w-2xl rounded-2xl shadow-2xl border border-[#E5EAF0] overflow-hidden flex flex-col max-h-[92vh]">
         {/* Header */}
-        <div className="bg-[#0A2540] text-white p-5 px-6 flex items-center justify-between">
-          <div>
+        <div className="bg-[#0A2540] text-white p-4 sm:p-5 sm:px-6 flex items-center justify-between gap-3">
+          <div className="min-w-0">
             <span className="text-[11px] font-bold text-[#00A8B5] uppercase tracking-wider">
               Admissions Application Portal
             </span>
-            <h3 className="font-bold text-base sm:text-lg">
+            <h3 className="font-bold text-sm sm:text-lg leading-snug">
               Fortune College Official Application (2026/2027)
             </h3>
           </div>
           <button
             onClick={onClose}
             aria-label="Close application form"
-            className="text-slate-300 hover:text-white p-1.5 rounded-lg bg-white/10 hover:bg-white/20"
+            className="text-slate-300 hover:text-white p-1.5 rounded-lg bg-white/10 hover:bg-white/20 shrink-0 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
@@ -128,14 +128,14 @@ export const ApplicationFlowModal: React.FC<ApplicationFlowModalProps> = ({
 
         {/* Step Progress Bar */}
         {!completedApp && (
-          <div className="bg-slate-50 border-b border-[#E5EAF0] px-6 py-3 flex items-center justify-between text-xs">
+          <div className="bg-slate-50 border-b border-[#E5EAF0] px-4 sm:px-6 py-3 flex items-center justify-between gap-2 text-xs">
             {['Personal Profile', 'Programme Selection', 'Academic Records', 'Review & Submit'].map(
               (label, i) => {
                 const s = i + 1;
                 return (
                   <div key={s} className="flex items-center gap-2">
                     <span
-                      className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs ${
+                      className={`w-6 h-6 rounded-full flex items-center justify-center font-bold text-xs shrink-0 ${
                         step === s
                           ? 'bg-[#00A8B5] text-white'
                           : step > s
@@ -154,7 +154,7 @@ export const ApplicationFlowModal: React.FC<ApplicationFlowModalProps> = ({
         )}
 
         {/* Content Body */}
-        <div className="p-6 overflow-y-auto flex-1">
+        <div className="p-4 sm:p-6 overflow-y-auto flex-1">
           {completedApp ? (
             /* Submission Success State */
             <div className="text-center py-6 space-y-4">
@@ -167,19 +167,19 @@ export const ApplicationFlowModal: React.FC<ApplicationFlowModalProps> = ({
               </p>
 
               <div className="bg-slate-50 border border-slate-200 rounded-xl p-4 text-left max-w-md mx-auto text-xs space-y-2">
-                <div className="flex justify-between pb-2 border-b border-slate-200">
+                <div className="flex flex-wrap justify-between gap-2 pb-2 border-b border-slate-200">
                   <span className="text-slate-500">Tracking Reference:</span>
                   <span className="font-mono font-bold text-[#00A8B5]">{completedApp.id}</span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex flex-wrap justify-between gap-2">
                   <span className="text-slate-500">Applicant:</span>
                   <span className="font-semibold text-slate-800">{completedApp.applicantName}</span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex flex-wrap justify-between gap-2">
                   <span className="text-slate-500">Selected Programme:</span>
-                  <span className="font-semibold text-slate-800">{completedApp.programmeName}</span>
+                  <span className="font-semibold text-slate-800 sm:text-right">{completedApp.programmeName}</span>
                 </div>
-                <div className="flex justify-between">
+                <div className="flex flex-wrap justify-between items-center gap-2">
                   <span className="text-slate-500">Admission Status:</span>
                   <span className="font-semibold text-amber-600 bg-amber-50 px-2 py-0.5 rounded border border-amber-200">
                     {completedApp.status}
@@ -370,10 +370,10 @@ export const ApplicationFlowModal: React.FC<ApplicationFlowModalProps> = ({
                           key={idx}
                           className="flex flex-wrap items-center justify-between gap-2 p-3 rounded-xl bg-slate-50 border border-slate-200 text-xs"
                         >
-                          <div className="flex items-center gap-2">
-                            <FileCheck className="w-4 h-4 text-[#00A8B5]" />
-                            <div>
-                              <span className="font-semibold text-slate-800 block">{doc.name}</span>
+                          <div className="flex items-center gap-2 min-w-0 flex-1">
+                            <FileCheck className="w-4 h-4 text-[#00A8B5] shrink-0" />
+                            <div className="min-w-0">
+                              <span className="font-semibold text-slate-800 block break-all">{doc.name}</span>
                               <span className="text-[10px] text-slate-500">{doc.type}</span>
                             </div>
                           </div>
@@ -461,7 +461,7 @@ export const ApplicationFlowModal: React.FC<ApplicationFlowModalProps> = ({
 
         {/* Footer Navigation Buttons */}
         {!completedApp && (
-          <div className="bg-slate-50 border-t border-[#E5EAF0] p-4 px-6 flex items-center justify-between">
+          <div className="bg-slate-50 border-t border-[#E5EAF0] p-4 px-4 sm:px-6 flex flex-wrap items-center justify-between gap-2">
             {step > 1 ? (
               <button
                 onClick={() => setStep(step - 1)}

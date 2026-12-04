@@ -165,13 +165,13 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onOpenPortal }) => {
 
         {/* Resources Table */}
         <div className="bg-white rounded-2xl border border-[#E5EAF0] shadow-sm mt-6 overflow-hidden">
-          <div className="p-5 border-b border-[#E5EAF0] flex items-center justify-between">
+          <div className="p-4 sm:p-5 border-b border-[#E5EAF0] flex flex-wrap items-center justify-between gap-2">
             <h3 className="text-base font-bold text-[#0A2540]">{holdingsCard.title}</h3>
             <span className="text-xs text-slate-500">Showing {filtered.length} titles</span>
           </div>
 
           <div className="overflow-x-auto">
-            <table className="w-full text-left text-xs sm:text-sm">
+            <table className="w-full min-w-[680px] text-left text-xs sm:text-sm">
               <thead className="bg-[#F5F8FA] text-slate-600 uppercase text-[10px] font-bold tracking-wider border-b border-[#E5EAF0]">
                 <tr>
                   <th className="py-3 px-4">Title &amp; Author</th>
@@ -189,14 +189,14 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onOpenPortal }) => {
                       <div className="font-bold text-[#0A2540]">{item.title}</div>
                       <div className="text-[11px] text-slate-500">{item.authors} • ISBN: {item.isbn}</div>
                     </td>
-                    <td className="py-3 px-4">
+                    <td className="py-3 px-4 whitespace-nowrap">
                       <span className="bg-teal-50 text-[#00A8B5] px-2 py-0.5 rounded text-[10px] font-bold">
                         {item.category}
                       </span>
                     </td>
-                    <td className="py-3 px-4 font-mono text-slate-700 text-xs">{item.shelfLocation}</td>
-                    <td className="py-3 px-4 text-slate-600 text-xs">{item.accessType}</td>
-                    <td className="py-3 px-4">
+                    <td className="py-3 px-4 font-mono text-slate-700 text-xs whitespace-nowrap">{item.shelfLocation}</td>
+                    <td className="py-3 px-4 text-slate-600 text-xs whitespace-nowrap">{item.accessType}</td>
+                    <td className="py-3 px-4 whitespace-nowrap">
                       <span
                         className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
                           item.availableCopies > 0
@@ -207,7 +207,7 @@ export const LibraryPage: React.FC<LibraryPageProps> = ({ onOpenPortal }) => {
                         {item.availableCopies} of {item.totalCopies} Available
                       </span>
                     </td>
-                    <td className="py-3 px-4 text-right">
+                    <td className="py-3 px-4 text-right whitespace-nowrap">
                       {item.accessType === 'E-Resource' ? (
                         <a
                           href={item.databaseUrl || '#'}

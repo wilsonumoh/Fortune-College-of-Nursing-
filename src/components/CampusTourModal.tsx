@@ -52,33 +52,33 @@ export const CampusTourModal: React.FC<CampusTourModalProps> = ({
   if (!current) return null;
 
   return (
-    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-xs flex items-center justify-center p-4 sm:p-6 animate-in fade-in">
-      <div className="bg-white w-full max-w-4xl rounded-2xl shadow-2xl border border-[#E5EAF0] overflow-hidden flex flex-col">
+    <div className="fixed inset-0 z-50 overflow-y-auto bg-black/75 backdrop-blur-xs flex items-center justify-center p-3 sm:p-6 animate-in fade-in">
+      <div className="bg-white w-full max-w-4xl rounded-2xl shadow-2xl border border-[#E5EAF0] overflow-hidden flex flex-col max-h-[92vh] overflow-y-auto my-auto">
         {/* Top Header */}
-        <div className="bg-[#0A2540] text-white p-5 px-6 flex items-center justify-between">
-          <div className="flex items-center gap-2">
-            <span className="w-2.5 h-2.5 rounded-full bg-[#00A8B5] animate-pulse" />
-            <h3 className="font-bold text-base sm:text-lg">Fortune Campus Virtual Exploration</h3>
+        <div className="bg-[#0A2540] text-white p-4 sm:p-5 sm:px-6 flex items-center justify-between gap-2 shrink-0">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="w-2.5 h-2.5 rounded-full bg-[#00A8B5] animate-pulse shrink-0" />
+            <h3 className="font-bold text-sm sm:text-lg truncate">Fortune Campus Virtual Exploration</h3>
           </div>
           <button
             onClick={onClose}
             aria-label="Close tour modal"
-            className="text-slate-300 hover:text-white p-1.5 rounded-lg bg-white/10 hover:bg-white/20"
+            className="text-slate-300 hover:text-white p-1.5 rounded-lg bg-white/10 hover:bg-white/20 shrink-0 cursor-pointer"
           >
             <X className="w-5 h-5" />
           </button>
         </div>
 
         {/* Spot Viewer */}
-        <div className="relative aspect-16/9 bg-black">
+        <div className="relative aspect-16/9 bg-black shrink-0">
           <img
             src={current.image}
             alt={current.title}
             className="w-full h-full object-cover opacity-95 transition-all duration-700"
           />
-          <div className="absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
+          <div className="hidden sm:block absolute inset-0 bg-gradient-to-t from-black/80 via-black/20 to-transparent" />
           
-          <div className="absolute bottom-6 left-6 right-6 text-white space-y-2">
+          <div className="hidden sm:block absolute bottom-6 left-6 right-6 text-white space-y-2">
             <span className="text-[11px] font-bold uppercase tracking-wider text-[#00A8B5] bg-black/50 px-2.5 py-1 rounded backdrop-blur-xs">
               {current.badge}
             </span>
@@ -101,13 +101,33 @@ export const CampusTourModal: React.FC<CampusTourModalProps> = ({
           </div>
         </div>
 
+        {/* Mobile Caption Block (prevents clipping inside 16:9 image on narrow screens) */}
+        <div className="sm:hidden bg-[#0A2540] text-white p-4 space-y-2">
+          <span className="inline-block text-[10px] font-bold uppercase tracking-wider text-[#00A8B5] bg-white/10 px-2 py-0.5 rounded">
+            {current.badge}
+          </span>
+          <h2 className="text-base font-extrabold leading-snug">{current.title}</h2>
+          <p className="text-xs text-slate-200 leading-relaxed">{current.description}</p>
+          <div className="flex flex-wrap gap-1.5 pt-1">
+            {current.specs.map((spec, idx) => (
+              <span
+                key={idx}
+                className="text-[11px] bg-white/15 px-2 py-0.5 rounded-md text-white border border-white/15 flex items-center gap-1"
+              >
+                <CheckCircle2 className="w-3 h-3 text-[#00A8B5] shrink-0" />
+                <span>{spec}</span>
+              </span>
+            ))}
+          </div>
+        </div>
+
         {/* Spot Selectors */}
-        <div className="p-4 sm:p-6 bg-slate-50 border-t border-[#E5EAF0] grid grid-cols-2 sm:grid-cols-4 gap-3">
+        <div className="p-4 sm:p-6 bg-slate-50 border-t border-[#E5EAF0] grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3">
           {tourSpots.map((spot, idx) => (
             <button
               key={idx}
               onClick={() => setSelectedSpot(idx)}
-              className={`p-2.5 rounded-xl text-left border transition-all cursor-pointer ${
+              className={`p-2.5 rounded-xl text-left border transition-all cursor-pointer min-w-0 ${
                 selectedSpot === idx
                   ? 'bg-white border-[#00A8B5] shadow-xs ring-2 ring-[#00A8B5]/20'
                   : 'bg-white border-slate-200 hover:bg-slate-100'
@@ -120,14 +140,14 @@ export const CampusTourModal: React.FC<CampusTourModalProps> = ({
         </div>
 
         {/* Footer */}
-        <div className="p-4 px-6 bg-white border-t border-[#E5EAF0] flex flex-wrap items-center justify-between gap-4">
+        <div className="p-4 sm:px-6 bg-white border-t border-[#E5EAF0] flex flex-wrap items-center justify-between gap-3 sm:gap-4">
           <div className="text-xs text-[#667085]">
             Want an in-person physical campus walkthrough? Visits available Monday–Friday.
           </div>
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-2 sm:gap-3 ml-auto">
             <button
               onClick={onClose}
-              className="text-xs font-semibold px-4 py-2 rounded-lg border border-slate-200 hover:bg-slate-50"
+              className="text-xs font-semibold px-4 py-2 rounded-lg border border-slate-200 hover:bg-slate-50 cursor-pointer"
             >
               Exit Tour
             </button>
@@ -136,7 +156,7 @@ export const CampusTourModal: React.FC<CampusTourModalProps> = ({
                 onClose();
                 onOpenApply();
               }}
-              className="bg-[#00A8B5] hover:bg-[#00929e] text-white text-xs font-semibold px-5 py-2 rounded-lg shadow-sm"
+              className="bg-[#00A8B5] hover:bg-[#00929e] text-white text-xs font-semibold px-5 py-2 rounded-lg shadow-sm cursor-pointer"
             >
               Apply to Fortune
             </button>

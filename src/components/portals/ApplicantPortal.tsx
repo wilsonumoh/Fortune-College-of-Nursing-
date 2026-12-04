@@ -56,7 +56,7 @@ export const ApplicantPortal: React.FC<ApplicantPortalProps> = ({ onBackToSite, 
             </div>
           </div>
 
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             <span className="text-xs text-slate-300">
               Welcome, <strong className="text-white">{activeApp?.applicantName || 'David Adebayo'}</strong>
             </span>
@@ -77,7 +77,7 @@ export const ApplicantPortal: React.FC<ApplicantPortalProps> = ({ onBackToSite, 
             {/* Left 2 Cols: Application Details & Journey Status */}
             <div className="lg:col-span-2 space-y-6">
               {/* Application Summary Card */}
-              <div className="bg-white rounded-2xl p-6 border border-[#E5EAF0] shadow-xs">
+              <div className="bg-white rounded-2xl p-4 sm:p-6 border border-[#E5EAF0] shadow-xs">
                 <div className="flex flex-wrap items-center justify-between gap-2 pb-4 border-b border-[#E5EAF0]">
                   <div>
                     <span className="text-[11px] font-mono text-slate-500">Ref: {activeApp.id}</span>
@@ -99,18 +99,18 @@ export const ApplicantPortal: React.FC<ApplicantPortalProps> = ({ onBackToSite, 
                 </div>
 
                 {/* Meta Grid */}
-                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 pt-4 text-xs text-slate-600">
-                  <div>
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 pt-4 text-xs text-slate-600">
+                  <div className="min-w-0">
                     <span className="text-slate-400 block text-[11px]">Submission Date</span>
                     <strong className="text-slate-800">{activeApp.submissionDate}</strong>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <span className="text-slate-400 block text-[11px]">Entry Route</span>
                     <strong className="text-slate-800">{activeApp.entryType}</strong>
                   </div>
-                  <div>
+                  <div className="min-w-0">
                     <span className="text-slate-400 block text-[11px]">Official Email</span>
-                    <strong className="text-slate-800">{activeApp.email}</strong>
+                    <strong className="text-slate-800 break-all">{activeApp.email}</strong>
                   </div>
                 </div>
 
@@ -127,7 +127,7 @@ export const ApplicantPortal: React.FC<ApplicantPortalProps> = ({ onBackToSite, 
 
                 {/* Offer Acceptance Action */}
                 {activeApp.status === 'Offered' && (
-                  <div className="mt-5 pt-4 border-t border-slate-100 flex items-center justify-between">
+                  <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3">
                     <div className="text-xs text-slate-600 font-medium">
                       Congratulations! You have received a formal offer of admission.
                     </div>
@@ -142,10 +142,10 @@ export const ApplicantPortal: React.FC<ApplicantPortalProps> = ({ onBackToSite, 
               </div>
 
               {/* Uploaded Documents Tracker */}
-              <div className="bg-white rounded-2xl p-6 border border-[#E5EAF0] shadow-xs">
-                <div className="flex items-center justify-between mb-4">
+              <div className="bg-white rounded-2xl p-4 sm:p-6 border border-[#E5EAF0] shadow-xs">
+                <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
                   <h3 className="font-bold text-base text-[#0A2540] flex items-center gap-2">
-                    <FileCheck className="w-5 h-5 text-[#00A8B5]" />
+                    <FileCheck className="w-5 h-5 text-[#00A8B5] shrink-0" />
                     <span>Uploaded Credentials &amp; Verification</span>
                   </h3>
                   <span className="text-xs text-slate-500">
@@ -158,14 +158,14 @@ export const ApplicantPortal: React.FC<ApplicantPortalProps> = ({ onBackToSite, 
                   {activeApp.uploadedDocuments.map((doc, idx) => (
                     <div
                       key={idx}
-                      className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex items-center justify-between text-xs"
+                      className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs"
                     >
-                      <div className="flex items-center gap-3">
-                        <div className="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-500">
+                      <div className="flex items-center gap-3 min-w-0 flex-1">
+                        <div className="w-8 h-8 rounded-lg bg-white border border-slate-200 flex items-center justify-center text-slate-500 shrink-0">
                           <FileText className="w-4 h-4 text-[#00A8B5]" />
                         </div>
-                        <div>
-                          <div className="font-semibold text-slate-800">{doc.name}</div>
+                        <div className="min-w-0">
+                          <div className="font-semibold text-slate-800 break-all">{doc.name}</div>
                           <div className="text-[11px] text-slate-400">
                             Type: {doc.type} · Uploaded: {doc.uploadedAt}
                           </div>
@@ -173,7 +173,7 @@ export const ApplicantPortal: React.FC<ApplicantPortalProps> = ({ onBackToSite, 
                       </div>
 
                       <span
-                        className={`px-2.5 py-1 rounded-md text-[11px] font-semibold ${
+                        className={`px-2.5 py-1 rounded-md text-[11px] font-semibold shrink-0 ${
                           doc.status === 'Verified'
                             ? 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                             : 'bg-amber-50 text-amber-700 border border-amber-200'
@@ -219,7 +219,7 @@ export const ApplicantPortal: React.FC<ApplicantPortalProps> = ({ onBackToSite, 
                   Admissions counselors are available Monday–Friday to review prerequisite credits and provide financial aid counseling.
                 </p>
                 <div className="pt-2 text-slate-200">
-                  <div><strong>Email:</strong> admissions@fortunecollege.edu.ng</div>
+                  <div className="break-all"><strong>Email:</strong> admissions@fortunecollege.edu.ng</div>
                   <div><strong>Hotline:</strong> +234 803 459 3220</div>
                 </div>
               </div>

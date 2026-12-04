@@ -241,9 +241,9 @@ export const PortalAccess: React.FC<PortalAccessProps> = ({ onSelectPortal, curr
                 key={portal.id}
                 className="bg-[#F5F8FA] rounded-2xl border border-[#E5EAF0] p-6 hover:shadow-lg transition-all duration-300 flex flex-col justify-between group hover:border-[#00A8B5]/50 hover:bg-white"
               >
-                <div>
-                  <div className="flex items-center justify-between mb-4">
-                    <div className="w-10 h-10 rounded-xl bg-white border border-[#E5EAF0] flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center justify-between gap-2 mb-4">
+                    <div className="w-10 h-10 rounded-xl bg-white border border-[#E5EAF0] flex items-center justify-center group-hover:scale-105 transition-transform shadow-2xs shrink-0">
                       {portal.icon}
                     </div>
                     <span className="text-[10px] font-semibold text-slate-500 bg-white px-2 py-0.5 rounded border border-slate-200">

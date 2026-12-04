@@ -112,7 +112,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ settings }) => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           
           {/* Left Form (7 cols) */}
-          <div className="lg:col-span-7 bg-white rounded-2xl p-8 sm:p-10 border border-[#E5EAF0] shadow-md">
+          <div className="lg:col-span-7 bg-white rounded-2xl p-5 sm:p-8 lg:p-10 border border-[#E5EAF0] shadow-md min-w-0">
             <h2 className="text-xl sm:text-2xl font-extrabold text-[#0A2540]">
               {formCard.title}
             </h2>
@@ -217,22 +217,22 @@ export const ContactPage: React.FC<ContactPageProps> = ({ settings }) => {
           </div>
 
           {/* Right Info Box (5 cols) */}
-          <div className="lg:col-span-5 space-y-6">
-            <div className="bg-[#0A2540] text-white rounded-2xl p-8 border border-slate-800 shadow-md">
+          <div className="lg:col-span-5 space-y-6 min-w-0">
+            <div className="bg-[#0A2540] text-white rounded-2xl p-6 sm:p-8 border border-slate-800 shadow-md">
               <h3 className="text-lg font-bold mb-4">{formCard.badge || 'Campus Headquarters'}</h3>
               
               <div className="space-y-4 text-xs sm:text-sm text-slate-300">
                 <div className="flex items-start gap-3">
                   <MapPin className="w-5 h-5 text-[#00A8B5] shrink-0 mt-0.5" />
-                  <div>
+                  <div className="min-w-0">
                     <strong className="text-white block">Main Campus Address</strong>
-                    <span>{settings.address}</span>
+                    <span className="break-words">{settings.address}</span>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
                   <Phone className="w-5 h-5 text-[#00A8B5] shrink-0 mt-0.5" />
-                  <div>
+                  <div className="min-w-0">
                     <strong className="text-white block">General Inquiries Line</strong>
                     <span>{settings.phone}</span>
                   </div>
@@ -240,15 +240,15 @@ export const ContactPage: React.FC<ContactPageProps> = ({ settings }) => {
 
                 <div className="flex items-start gap-3">
                   <Mail className="w-5 h-5 text-[#00A8B5] shrink-0 mt-0.5" />
-                  <div>
+                  <div className="min-w-0">
                     <strong className="text-white block">Official Email</strong>
-                    <span>{settings.admissionsEmail}</span>
+                    <span className="break-all">{settings.admissionsEmail}</span>
                   </div>
                 </div>
 
                 <div className="flex items-start gap-3">
                   <Clock className="w-5 h-5 text-[#00A8B5] shrink-0 mt-0.5" />
-                  <div>
+                  <div className="min-w-0">
                     <strong className="text-white block">Office Working Hours</strong>
                     <span>{settings.officeHours}</span>
                   </div>
@@ -257,17 +257,17 @@ export const ContactPage: React.FC<ContactPageProps> = ({ settings }) => {
                   <div className="w-8 h-8 rounded-full bg-[#25D366] text-white flex items-center justify-center shrink-0 mt-0.5 font-bold text-xs">
                     WA
                   </div>
-                  <div>
+                  <div className="min-w-0 flex-1">
                     <strong className="text-emerald-300 block font-bold">Official WhatsApp Admissions Desk</strong>
                     <span className="text-slate-300 block text-xs">Instant chat with our student admissions counsellors</span>
                     <a
                       href={`https://wa.me/${(settings.whatsappNumber || settings.phone || '2348034593220').replace(/\D/g, '')}?text=Hello%20Fortune%20College%20of%20Nursing!%20I%20am%20inquiring%20about%20admissions.`}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-xs transition-colors shadow-xs"
+                      className="inline-flex flex-wrap items-center gap-1.5 mt-2 px-3 py-1.5 rounded-lg bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-xs transition-colors shadow-xs max-w-full"
                     >
-                      <span>CHAT WITH US: {settings.whatsappNumber || settings.phone}</span>
-                      <ExternalLink className="w-3 h-3" />
+                      <span className="break-all">CHAT WITH US: {settings.whatsappNumber || settings.phone}</span>
+                      <ExternalLink className="w-3 h-3 shrink-0" />
                     </a>
                   </div>
                 </div>
@@ -277,7 +277,7 @@ export const ContactPage: React.FC<ContactPageProps> = ({ settings }) => {
                 <div className="text-[11px] uppercase tracking-wider text-rose-300 font-bold mb-1">
                   Emergency Medical / Urgent Contact:
                 </div>
-                <div className="text-xs text-white font-mono">{settings.emergencyContact}</div>
+                <div className="text-xs text-white font-mono break-words">{settings.emergencyContact}</div>
               </div>
             </div>
           </div>

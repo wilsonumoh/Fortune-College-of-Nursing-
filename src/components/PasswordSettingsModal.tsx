@@ -92,9 +92,9 @@ export const PasswordSettingsModal: React.FC<PasswordSettingsModalProps> = ({
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-4 animate-in fade-in">
-      <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-[#E5EAF0] overflow-hidden">
-        <div className="bg-[#0A2540] text-white px-6 py-4 flex items-start justify-between gap-4">
+    <div className="fixed inset-0 z-50 bg-black/65 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto animate-in fade-in">
+      <div className="bg-white w-full max-w-md rounded-2xl shadow-2xl border border-[#E5EAF0] overflow-hidden max-h-[92vh] overflow-y-auto my-auto">
+        <div className="bg-[#0A2540] text-white px-4 sm:px-6 py-4 flex items-start justify-between gap-3 sm:gap-4">
           <div className="min-w-0">
             <div className="flex items-center gap-1.5 text-[11px] font-bold text-[#00A8B5] uppercase tracking-wider">
               <ShieldCheck className="w-3.5 h-3.5 shrink-0" />
@@ -115,7 +115,7 @@ export const PasswordSettingsModal: React.FC<PasswordSettingsModalProps> = ({
           </button>
         </div>
 
-        <form onSubmit={handleSubmit} className="p-6 space-y-4 text-xs">
+        <form onSubmit={handleSubmit} className="p-4 sm:p-6 space-y-4 text-xs">
           <div className="p-3 rounded-xl bg-slate-50 border border-slate-200 text-slate-700 leading-relaxed">
             {hasPasswordProvider ? (
               <span>
@@ -221,7 +221,7 @@ export const PasswordSettingsModal: React.FC<PasswordSettingsModalProps> = ({
             submit a password reset request from the Login dialog for Super Admin approval.
           </p>
 
-          <div className="pt-2 border-t border-slate-100 flex items-center justify-end gap-2">
+          <div className="pt-2 border-t border-slate-100 flex flex-wrap items-center justify-end gap-2">
             <button
               type="button"
               onClick={onClose}

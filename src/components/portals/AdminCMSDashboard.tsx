@@ -33,6 +33,8 @@ import {
   EyeOff,
   Lock,
   UserCheck,
+  ToggleLeft,
+  ToggleRight,
 } from 'lucide-react';
 import {
   InstitutionSettings,
@@ -328,6 +330,18 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
     FirebaseService.updateSettings(settings);
     onRefreshGlobalData();
     showToast('Institution settings and contact info saved successfully!');
+  };
+
+  const handleToggleAdmissionsOpen = (nextState: boolean) => {
+    const updated: InstitutionSettings = { ...settings, admissionsOpen: nextState };
+    setSettings(updated);
+    FirebaseService.updateSettings(updated);
+    onRefreshGlobalData();
+    showToast(
+      nextState
+        ? 'Online admission application buttons are now ON (applicants go directly to the Admission Application Form).'
+        : 'Online admission application buttons are now OFF (applicants see the Admissions Closed Information Box with WhatsApp & Request Information Form options).'
+    );
   };
 
   const handleSaveHero = (e: React.FormEvent) => {
@@ -1002,8 +1016,8 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
     <div className="min-h-screen bg-[#F5F8FA] pb-24">
       {/* Toast Notification */}
       {toastMessage && (
-        <div className="fixed bottom-6 right-6 z-50 bg-[#0A2540] text-white px-5 py-3 rounded-xl shadow-xl border border-teal-500/40 text-xs font-semibold flex items-center gap-2 animate-in slide-in-from-bottom-2">
-          <CheckCircle2 className="w-4 h-4 text-[#00A8B5]" />
+        <div className="fixed bottom-4 left-4 right-4 sm:left-auto sm:bottom-6 sm:right-6 sm:max-w-md z-50 bg-[#0A2540] text-white px-5 py-3 rounded-xl shadow-xl border border-teal-500/40 text-xs font-semibold flex items-center gap-2 animate-in slide-in-from-bottom-2">
+          <CheckCircle2 className="w-4 h-4 text-[#00A8B5] shrink-0" />
           <span>{toastMessage}</span>
         </div>
       )}
@@ -1011,17 +1025,17 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
       {/* Admin Top Bar */}
       <div className="bg-[#0A2540] text-white py-6 px-4 sm:px-8 border-b border-slate-800">
         <div className="max-w-7xl mx-auto flex flex-wrap items-center justify-between gap-4">
-          <div className="flex items-center gap-3">
+          <div className="flex items-center gap-3 min-w-0">
             <button
               onClick={onBackToSite}
-              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer"
+              className="p-2 rounded-lg bg-white/10 hover:bg-white/20 text-white transition-colors cursor-pointer shrink-0"
               title="Return to Public Site"
             >
               <ArrowLeft className="w-4 h-4" />
             </button>
-            <div>
-              <div className="flex items-center gap-2">
-                <ShieldCheck className="w-5 h-5 text-[#00A8B5]" />
+            <div className="min-w-0">
+              <div className="flex flex-wrap items-center gap-2">
+                <ShieldCheck className="w-5 h-5 text-[#00A8B5] shrink-0" />
                 <h1 className="text-xl sm:text-2xl font-black tracking-tight">
                   Central Administration &amp; CMS
                 </h1>
@@ -1069,7 +1083,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
       {/* Quick Website Page Switcher Strip */}
       <div className="bg-[#081C30] text-slate-300 text-xs px-4 sm:px-8 py-2.5 border-b border-slate-800">
         <div className="max-w-7xl mx-auto flex items-center justify-between flex-wrap gap-2">
-          <div className="flex items-center gap-2 text-[11px] font-semibold text-slate-400">
+          <div className="flex flex-wrap items-center gap-2 text-[11px] font-semibold text-slate-400">
             <span>PREVIEW PAGES:</span>
             {[
               { id: 'home', label: 'Home' },
@@ -1159,8 +1173,8 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
             {isSuperAdmin && (
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
                 {/* Panel A: Staff & Governance Auth Provisioning */}
-                <div className="bg-white rounded-2xl p-6 border border-[#E5EAF0] shadow-xs space-y-4">
-                  <div className="flex items-start justify-between gap-3">
+                <div className="bg-white rounded-2xl p-4 sm:p-6 border border-[#E5EAF0] shadow-xs space-y-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <span className="text-[11px] font-bold text-[#00A8B5] uppercase tracking-wider flex items-center gap-1">
                         <UserCheck className="w-3.5 h-3.5" />
@@ -1255,8 +1269,8 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                 </div>
 
                 {/* Panel B: Forgotten Password Reset Queue (Super Admin Managed) */}
-                <div className="bg-white rounded-2xl p-6 border border-[#E5EAF0] shadow-xs space-y-4">
-                  <div className="flex items-start justify-between gap-3">
+                <div className="bg-white rounded-2xl p-4 sm:p-6 border border-[#E5EAF0] shadow-xs space-y-4">
+                  <div className="flex flex-wrap items-start justify-between gap-3">
                     <div>
                       <span className="text-[11px] font-bold text-[#00A8B5] uppercase tracking-wider flex items-center gap-1">
                         <KeyRound className="w-3.5 h-3.5" />
@@ -1286,9 +1300,9 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                           key={req.id}
                           className="p-3 rounded-xl border border-slate-200 bg-slate-50/70 flex flex-col gap-2 text-xs"
                         >
-                          <div className="flex items-start justify-between gap-2">
-                            <div className="min-w-0">
-                              <div className="font-bold text-[#0A2540] truncate">{req.email}</div>
+                          <div className="flex flex-wrap items-start justify-between gap-2">
+                            <div className="min-w-0 flex-1">
+                              <div className="font-bold text-[#0A2540] break-all">{req.email}</div>
                               <div className="text-[11px] text-slate-500">
                                 {req.portalRole
                                   ? `Portal: ${req.portalRole.replace('_', ' ')}`
@@ -1364,7 +1378,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
             )}
 
             {/* Top Toolbar */}
-            <div className="bg-white rounded-2xl p-6 border border-[#E5EAF0] shadow-xs">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-[#E5EAF0] shadow-xs">
               <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#E5EAF0]">
                 <div>
                   <span className="text-xs font-bold text-[#00A8B5] uppercase">
@@ -1401,7 +1415,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
 
               {/* Filters & Search */}
               <div className="pt-4 flex flex-wrap items-center justify-between gap-3">
-                <div className="flex items-center gap-2 flex-1 max-w-md">
+                <div className="flex items-center gap-2 w-full sm:flex-1 sm:max-w-md">
                   <div className="relative w-full">
                     <Search className="w-4 h-4 text-slate-400 absolute left-3 top-2.5" />
                     <input
@@ -1414,12 +1428,12 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                   </div>
                 </div>
 
-                <div className="flex items-center gap-3">
+                <div className="flex flex-wrap items-center gap-2 sm:gap-3 w-full sm:w-auto">
                   <span className="text-xs font-semibold text-slate-500">Filter Role:</span>
                   <select
                     value={roleFilter}
                     onChange={(e) => setRoleFilter(e.target.value)}
-                    className="px-3 py-2 bg-slate-50 border border-[#E5EAF0] rounded-xl text-xs font-medium focus:outline-hidden focus:border-[#00A8B5]"
+                    className="w-full sm:w-auto px-3 py-2 bg-slate-50 border border-[#E5EAF0] rounded-xl text-xs font-medium focus:outline-hidden focus:border-[#00A8B5]"
                   >
                     <option value="all">All Roles ({users.length})</option>
                     <option value="student">Students</option>
@@ -1442,7 +1456,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
             {/* Users Table */}
             <div className="bg-white rounded-2xl border border-[#E5EAF0] shadow-xs overflow-hidden">
               <div className="overflow-x-auto">
-                <table className="w-full text-left text-xs">
+                <table className="w-full min-w-[780px] text-left text-xs">
                   <thead className="bg-[#0A2540] text-white uppercase text-[10px] tracking-wider font-bold">
                     <tr>
                       <th className="py-3 px-4">User</th>
@@ -1543,7 +1557,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                           </td>
 
                           {/* Actions */}
-                          <td className="py-3 px-4 text-right">
+                          <td className="py-3 px-4 text-right whitespace-nowrap">
                             <div className="flex items-center justify-end gap-1.5">
                               {/* Impersonate / Test Portal Button */}
                               {onImpersonateUser && user.role !== 'admin' && (
@@ -1619,7 +1633,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
         {/* ========================================================= */}
         {activeTab === 'pages' && (
           <div className="space-y-6">
-            <div className="bg-white rounded-2xl p-6 border border-[#E5EAF0] shadow-xs">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-[#E5EAF0] shadow-xs">
               <div className="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#E5EAF0]">
                 <div>
                   <span className="text-xs font-bold text-[#00A8B5] uppercase">
@@ -1923,7 +1937,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                         Synced live to both the Home Page programmes section and the dedicated Programmes Page.
                       </p>
                     </div>
-                    <div className="flex items-center gap-2">
+                    <div className="flex flex-wrap items-center gap-2">
                       {onNavigatePageView && (
                         <button
                           type="button"
@@ -2043,7 +2057,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
               {/* Sub-section: News & Announcements */}
               {activePageSection === 'news' && (
                 <div className="space-y-4 mt-6">
-                  <div className="flex justify-between items-center">
+                  <div className="flex flex-wrap justify-between items-center gap-2">
                     <h3 className="font-bold text-sm text-[#0A2540]">
                       Published News &amp; Events ({newsEvents.length})
                     </h3>
@@ -2062,7 +2076,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                         key={item.id}
                         className="p-4 bg-white rounded-xl border border-slate-200 space-y-2 text-xs"
                       >
-                        <div className="flex justify-between items-start gap-2">
+                        <div className="flex flex-wrap justify-between items-start gap-2">
                           <div className="flex items-center gap-1.5">
                             <span className="bg-teal-50 text-[#00A8B5] font-bold px-2 py-0.5 rounded text-[10px]">
                               {item.category}
@@ -2077,7 +2091,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                           {item.title}
                         </h4>
                         <p className="text-slate-500 line-clamp-2">{item.summary}</p>
-                        <div className="pt-2 flex justify-between items-center border-t border-slate-100">
+                        <div className="pt-2 flex flex-wrap justify-between items-center gap-2 border-t border-slate-100">
                           <span className="text-[11px] text-slate-400">
                             {item.featured ? 'Featured on Home' : 'Standard Bulletin'}
                           </span>
@@ -2381,10 +2395,10 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
         {activeTab === 'media' && (
           <div className="space-y-6">
             {/* Top Toolbar */}
-            <div className="bg-white rounded-2xl p-6 border border-[#E5EAF0] shadow-xs">
+            <div className="bg-white rounded-2xl p-4 sm:p-6 border border-[#E5EAF0] shadow-xs">
               <div className="flex flex-wrap items-center justify-between gap-4 pb-5 border-b border-[#E5EAF0]">
-                <div>
-                  <div className="flex items-center gap-2">
+                <div className="min-w-0">
+                  <div className="flex flex-wrap items-center gap-2">
                     <span className="text-xs font-bold text-[#00A8B5] uppercase flex items-center gap-1.5">
                       <ImageIcon className="w-4 h-4" />
                       Visual Asset Management &amp; Media CMS
@@ -2458,7 +2472,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
               {/* Search & Category Filter Toolbar */}
               <div className="mt-5 pt-4 border-t border-slate-100 flex flex-wrap items-center justify-between gap-3 text-xs">
                 {/* Search */}
-                <div className="relative flex-1 min-w-[240px] max-w-md">
+                <div className="relative w-full sm:flex-1 sm:min-w-[240px] sm:max-w-md">
                   <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
@@ -2896,7 +2910,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                       </div>
                     </div>
 
-                    <div className="p-3 bg-slate-50 border-t border-slate-100 flex items-center justify-between text-xs">
+                    <div className="p-3 bg-slate-50 border-t border-slate-100 flex flex-wrap items-center justify-between gap-2 text-xs">
                       <span className="text-[11px] text-slate-400 flex items-center gap-1">
                         <CheckCircle2 className="w-3.5 h-3.5 text-emerald-500" /> Auto-synced
                       </span>
@@ -2918,8 +2932,8 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
         {/* TAB 3: LEAD ENQUIRIES                                     */}
         {/* ========================================================= */}
         {activeTab === 'enquiries' && (
-          <div className="bg-white rounded-2xl p-6 border border-[#E5EAF0] shadow-xs space-y-6">
-            <div className="flex items-center justify-between pb-4 border-b border-[#E5EAF0]">
+          <div className="bg-white rounded-2xl p-4 sm:p-6 border border-[#E5EAF0] shadow-xs space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E5EAF0]">
               <div>
                 <span className="text-xs font-bold text-[#00A8B5] uppercase">
                   Admissions Office → Programme Enquiries
@@ -2931,7 +2945,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                   Real submissions captured live from the homepage "Request Programme Information" card.
                 </p>
               </div>
-              <span className="text-xs bg-teal-50 text-[#00A8B5] font-bold px-3 py-1 rounded-full border border-teal-200">
+              <span className="text-xs bg-teal-50 text-[#00A8B5] font-bold px-3 py-1 rounded-full border border-teal-200 shrink-0">
                 {inquiries.length} Inquiries Logged
               </span>
             </div>
@@ -2989,8 +3003,8 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
         {/* TAB 4: ADMISSIONS APPLICATIONS                            */}
         {/* ========================================================= */}
         {activeTab === 'applications' && (
-          <div className="bg-white rounded-2xl p-6 border border-[#E5EAF0] shadow-xs space-y-6">
-            <div className="flex items-center justify-between pb-4 border-b border-[#E5EAF0]">
+          <div className="bg-white rounded-2xl p-4 sm:p-6 border border-[#E5EAF0] shadow-xs space-y-6">
+            <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#E5EAF0]">
               <div>
                 <span className="text-xs font-bold text-[#00A8B5] uppercase">
                   Registrar &amp; Admissions Board
@@ -3002,24 +3016,78 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                   Manage applicant evaluation, interview scheduling, offer letters, and enrollment.
                 </p>
               </div>
-              <span className="text-xs bg-teal-50 text-[#00A8B5] font-bold px-3 py-1 rounded-full border border-teal-200">
+              <span className="text-xs bg-teal-50 text-[#00A8B5] font-bold px-3 py-1 rounded-full border border-teal-200 shrink-0">
                 {applications.length} Active Dossiers
               </span>
+            </div>
+
+            {/* ADMISSION APPLICATION BUTTONS ON / OFF MASTER SWITCH */}
+            <div
+              className={`p-4 sm:p-5 rounded-2xl border transition-colors flex flex-col sm:flex-row sm:items-center justify-between gap-4 ${
+                settings.admissionsOpen !== false
+                  ? 'bg-emerald-50/70 border-emerald-200'
+                  : 'bg-amber-50/80 border-amber-300'
+              }`}
+            >
+              <div className="space-y-1">
+                <div className="flex items-center gap-2">
+                  <span
+                    className={`inline-flex items-center gap-1.5 text-[11px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
+                      settings.admissionsOpen !== false
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-amber-600 text-white'
+                    }`}
+                  >
+                    {settings.admissionsOpen !== false ? 'ON — Admissions Open' : 'OFF — Admissions Closed'}
+                  </span>
+                  <span className="text-xs font-bold text-[#0A2540]">
+                    Website Admission Application Buttons
+                  </span>
+                </div>
+                <p className="text-xs text-slate-600 leading-relaxed">
+                  {settings.admissionsOpen !== false
+                    ? 'All "Apply Now" and "Apply Online" buttons currently open the Admission Application Form directly.'
+                    : 'All "Apply Now" and "Apply Online" buttons now display the Information Box stating that admission is not ongoing presently, directing applicants to WhatsApp or the Request Programme Information form.'}
+                </p>
+              </div>
+              <div className="flex items-center gap-2 shrink-0">
+                <button
+                  type="button"
+                  onClick={() => handleToggleAdmissionsOpen(settings.admissionsOpen === false)}
+                  className={`inline-flex items-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold shadow-xs transition-all cursor-pointer ${
+                    settings.admissionsOpen !== false
+                      ? 'bg-emerald-600 hover:bg-emerald-700 text-white'
+                      : 'bg-amber-600 hover:bg-amber-700 text-white'
+                  }`}
+                >
+                  {settings.admissionsOpen !== false ? (
+                    <>
+                      <ToggleRight className="w-5 h-5" />
+                      <span>ON (Click to Disable)</span>
+                    </>
+                  ) : (
+                    <>
+                      <ToggleLeft className="w-5 h-5" />
+                      <span>OFF (Click to Enable)</span>
+                    </>
+                  )}
+                </button>
+              </div>
             </div>
 
             <div className="space-y-4">
               {applications.map((app) => (
                 <div
                   key={app.id}
-                  className="p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-3 text-xs"
+                  className="p-4 sm:p-5 rounded-xl border border-slate-200 bg-slate-50 space-y-3 text-xs"
                 >
                   <div className="flex flex-wrap items-center justify-between gap-2">
-                    <div>
+                    <div className="min-w-0">
                       <span className="font-mono text-[11px] text-[#00A8B5] font-bold">
                         {app.id}
                       </span>
                       <h3 className="font-bold text-sm text-[#0A2540]">{app.applicantName}</h3>
-                      <div className="text-slate-500">
+                      <div className="text-slate-500 break-words">
                         {app.programmeName} · Submitted: {app.submissionDate} · {app.email}
                       </div>
                     </div>
@@ -3043,11 +3111,11 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                   </div>
 
                   <div className="bg-white p-3 rounded-lg border border-slate-200 flex flex-wrap items-center justify-between gap-2">
-                    <span className="text-slate-600">
+                    <span className="text-slate-600 break-words">
                       <strong>Documents Attached:</strong>{' '}
                       {app.uploadedDocuments.map((d) => d.name).join(', ')}
                     </span>
-                    <span className="text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded">
+                    <span className="text-emerald-700 font-semibold bg-emerald-50 px-2 py-0.5 rounded shrink-0">
                       Verified Credentials
                     </span>
                   </div>
@@ -3063,7 +3131,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
         {activeTab === 'settings' && (
           <form
             onSubmit={handleSaveSettings}
-            className="bg-white rounded-2xl p-6 sm:p-8 border border-[#E5EAF0] shadow-xs space-y-8"
+            className="bg-white rounded-2xl p-4 sm:p-8 border border-[#E5EAF0] shadow-xs space-y-8"
           >
             <div>
               <span className="text-xs font-bold text-[#00A8B5] uppercase">
@@ -3078,7 +3146,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
             </div>
 
             {/* BRANDING SECTION 1: COLLEGE LOGO MANAGEMENT */}
-            <div className="p-5 sm:p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
+            <div className="p-4 sm:p-6 rounded-2xl bg-slate-50 border border-slate-200 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-200 pb-3">
                 <div className="flex items-center gap-2">
                   <div className="w-8 h-8 rounded-lg bg-[#0A2540] text-white flex items-center justify-center">
@@ -3113,7 +3181,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
               {/* Live Preview row: Light navbar vs Dark footer */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div className="p-3.5 rounded-xl bg-white border border-slate-200 shadow-2xs">
-                  <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2 flex items-center justify-between">
+                  <div className="text-[11px] font-bold text-slate-500 uppercase tracking-wider mb-2 flex flex-wrap items-center justify-between gap-1.5">
                     <span>Preview: White Surface (Header Navbar)</span>
                     <span className="text-[10px] text-emerald-600 bg-emerald-50 px-1.5 py-0.5 rounded font-semibold">Live Preview</span>
                   </div>
@@ -3137,7 +3205,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                         </div>
                       </div>
                     )}
-                    <div>
+                    <div className="min-w-0">
                       <div className="font-bold text-sm text-[#0A2540] leading-tight">{settings.name}</div>
                       <div className="text-[11px] text-[#667085] font-medium uppercase tracking-wide">Nursing &amp; Healthcare Sciences</div>
                     </div>
@@ -3145,7 +3213,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                 </div>
 
                 <div className="p-3.5 rounded-xl bg-[#0A2540] border border-slate-800 shadow-2xs text-white">
-                  <div className="text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-2 flex items-center justify-between">
+                  <div className="text-[11px] font-bold text-slate-300 uppercase tracking-wider mb-2 flex flex-wrap items-center justify-between gap-1.5">
                     <span>Preview: Dark Navy Surface (Footer &amp; Top Bar)</span>
                     <span className="text-[10px] text-teal-300 bg-teal-950/60 px-1.5 py-0.5 rounded font-semibold">Live Preview</span>
                   </div>
@@ -3163,7 +3231,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                         <GraduationCap className="w-6 h-6" />
                       </div>
                     )}
-                    <div>
+                    <div className="min-w-0">
                       <div className="font-bold text-sm text-white leading-tight">{settings.name}</div>
                       <div className="text-[11px] text-teal-300/80 font-medium">{settings.motto}</div>
                     </div>
@@ -3210,13 +3278,13 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                     />
                   </label>
                 </div>
-                <div className="flex gap-2">
+                <div className="flex flex-wrap sm:flex-nowrap gap-2">
                   <input
                     type="url"
                     value={settings.logoUrl || ''}
                     onChange={(e) => setSettings({ ...settings, logoUrl: e.target.value })}
                     placeholder="https://... (paste direct image URL, upload a file, or select a preset below)"
-                    className="flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-hidden focus:border-[#00A8B5]"
+                    className="w-full sm:flex-1 px-3.5 py-2 rounded-xl border border-slate-200 text-xs bg-white focus:outline-hidden focus:border-[#00A8B5]"
                   />
                   {settings.logoUrl && (
                     <button
@@ -3227,7 +3295,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                         FirebaseService.updateSettings(next);
                         onRefreshGlobalData();
                       }}
-                      className="px-3 py-2 bg-slate-200 hover:bg-slate-300 rounded-xl text-xs font-semibold text-slate-700 cursor-pointer"
+                      className="px-3 py-2 bg-slate-200 hover:bg-slate-300 rounded-xl text-xs font-semibold text-slate-700 cursor-pointer shrink-0"
                     >
                       Clear
                     </button>
@@ -3240,7 +3308,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                 <span className="text-[11px] font-bold text-slate-600 block mb-1.5">
                   Or select a curated College Logo / Crest preset:
                 </span>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                <div className="grid grid-cols-1 min-[380px]:grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
                   {[
                     {
                       label: 'Academic Gold Shield',
@@ -3288,10 +3356,10 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
             </div>
 
             {/* BRANDING SECTION 2: OFFICIAL WHATSAPP HOTLINE */}
-            <div className="p-5 sm:p-6 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-4">
+            <div className="p-4 sm:p-6 rounded-2xl bg-emerald-50/60 border border-emerald-200 space-y-4">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-emerald-200 pb-3">
                 <div className="flex items-center gap-2">
-                  <div className="w-8 h-8 rounded-lg bg-[#25D366] text-white flex items-center justify-center font-bold text-xs shadow-xs">
+                  <div className="w-8 h-8 rounded-lg bg-[#25D366] text-white flex items-center justify-center font-bold text-xs shadow-xs shrink-0">
                     WA
                   </div>
                   <div>
@@ -3305,7 +3373,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                   href={`https://wa.me/${(settings.whatsappNumber || settings.phone || '2348034593220').replace(/\D/g, '')}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-xs transition-colors shadow-2xs self-start sm:self-auto"
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#25D366] hover:bg-[#20ba5a] text-white font-bold text-xs transition-colors shadow-2xs self-start sm:self-auto shrink-0"
                 >
                   <span>Test Live WhatsApp</span>
                   <ExternalLink className="w-3.5 h-3.5" />
@@ -3324,20 +3392,76 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                     placeholder="+234 803 459 3220"
                     className="w-full px-3.5 py-2 rounded-xl border border-emerald-300 bg-white text-xs font-semibold text-slate-800 focus:outline-hidden focus:border-emerald-600"
                   />
-                  <p className="text-[11px] text-slate-500 mt-1">
+                  <p className="text-[11px] text-slate-500 mt-1 break-all">
                     Direct wa.me destination: <span className="font-mono text-emerald-800 font-bold">https://wa.me/{(settings.whatsappNumber || settings.phone || '2348034593220').replace(/\D/g, '')}</span>
                   </p>
                 </div>
 
                 <div className="p-3 bg-white rounded-xl border border-emerald-100 text-[11px] text-slate-600 space-y-1">
                   <div className="font-bold text-slate-800 flex items-center gap-1">
-                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600" />
+                    <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                     <span>Synchronized Touchpoints Across College Site</span>
                   </div>
                   <div>• <strong>Floating Icon:</strong> Opens instant pop-up chat drawer on every page</div>
                   <div>• <strong>Notification Bar:</strong> Direct link in top sticky info bar</div>
                   <div>• <strong>Contact Us:</strong> Dedicated WhatsApp admissions desk block</div>
                   <div>• <strong>Footer:</strong> One-tap WhatsApp chat channel</div>
+                </div>
+              </div>
+            </div>
+
+            {/* BRANDING SECTION 3: ADMISSION APPLICATION BUTTONS MASTER SWITCH */}
+            <div
+              className={`p-4 sm:p-6 rounded-2xl border space-y-3 ${
+                settings.admissionsOpen !== false
+                  ? 'bg-teal-50/50 border-teal-200'
+                  : 'bg-amber-50/70 border-amber-300'
+              }`}
+            >
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+                <div className="space-y-1">
+                  <div className="flex items-center gap-2 flex-wrap">
+                    <h3 className="font-bold text-sm text-[#0A2540]">
+                      Admission Application Buttons (Portal Status)
+                    </h3>
+                    <span
+                      className={`text-[10px] font-bold uppercase tracking-wider px-2.5 py-0.5 rounded-full ${
+                        settings.admissionsOpen !== false
+                          ? 'bg-emerald-100 text-emerald-800 border border-emerald-200'
+                          : 'bg-amber-100 text-amber-800 border border-amber-300'
+                      }`}
+                    >
+                      {settings.admissionsOpen !== false ? 'Active (ON)' : 'Paused (OFF)'}
+                    </span>
+                  </div>
+                  <p className="text-xs text-slate-600 leading-relaxed">
+                    When <strong>ON</strong>, all Apply Now / Apply Online buttons across the site open the Admission Application Form. When <strong>OFF</strong>, clicking any admission button displays an Information Box stating that admission into the College is not ongoing presently and directs applicants to WhatsApp or the Request Programme Information form.
+                  </p>
+                </div>
+
+                <div className="flex flex-wrap items-center gap-2 shrink-0">
+                  <button
+                    type="button"
+                    onClick={() => handleToggleAdmissionsOpen(true)}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+                      settings.admissionsOpen !== false
+                        ? 'bg-[#00A8B5] text-white border-[#00A8B5] shadow-xs'
+                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                    }`}
+                  >
+                    ON (Open Admissions)
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => handleToggleAdmissionsOpen(false)}
+                    className={`px-3.5 py-2 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
+                      settings.admissionsOpen === false
+                        ? 'bg-amber-600 text-white border-amber-600 shadow-xs'
+                        : 'bg-white text-slate-600 border-slate-200 hover:bg-slate-50'
+                    }`}
+                  >
+                    OFF (Show Closed Notice)
+                  </button>
                 </div>
               </div>
             </div>
@@ -3467,7 +3591,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
         {/* TAB 6: STATISTICS & METRICS                               */}
         {/* ========================================================= */}
         {activeTab === 'metrics' && (
-          <div className="bg-white rounded-2xl p-6 sm:p-8 border border-[#E5EAF0] shadow-xs space-y-6">
+          <div className="bg-white rounded-2xl p-4 sm:p-8 border border-[#E5EAF0] shadow-xs space-y-6">
             <div>
               <span className="text-xs font-bold text-[#00A8B5] uppercase">
                 Impact &amp; Performance
@@ -3546,8 +3670,8 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
       {/* MODAL: ADD / EDIT USER                                    */}
       {/* ========================================================= */}
       {userModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-2xl border border-slate-200 animate-in fade-in zoom-in-95 max-h-[92vh] overflow-y-auto my-auto">
             <div className="flex justify-between items-center pb-4 border-b border-slate-100">
               <div className="flex items-center gap-2">
                 <UserPlus className="w-5 h-5 text-[#00A8B5]" />
@@ -3596,7 +3720,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">Role *</label>
                   <select
@@ -3687,7 +3811,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">Matric / Student ID</label>
                   <input
@@ -3710,7 +3834,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
+              <div className="pt-3 border-t border-slate-100 flex flex-wrap justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setUserModalOpen(false)}
@@ -3741,8 +3865,8 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
       {/* MODAL: ADD / EDIT QUICK HIGHLIGHT                         */}
       {/* ========================================================= */}
       {highlightModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto my-auto">
             <div className="flex justify-between items-center pb-4 border-b border-slate-100">
               <h3 className="font-bold text-base text-[#0A2540]">
                 {editingHighlight ? 'Edit Quick Highlight Card' : 'Add Quick Highlight Card'}
@@ -3803,7 +3927,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                   className="w-full px-3 py-2 rounded-lg border border-slate-200"
                 />
               </div>
-              <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
+              <div className="pt-3 border-t border-slate-100 flex flex-wrap justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setHighlightModalOpen(false)}
@@ -3845,8 +3969,8 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
       {/* MODAL: POST / EDIT NEWS OR EVENT                          */}
       {/* ========================================================= */}
       {newsModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 my-8 animate-in fade-in zoom-in-95">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-2xl border border-slate-200 my-auto max-h-[92vh] overflow-y-auto animate-in fade-in zoom-in-95">
             <div className="flex justify-between items-center pb-4 border-b border-slate-100">
               <h3 className="font-bold text-base text-[#0A2540]">
                 {editingNews ? 'Edit News or Event' : 'Publish News or Announcement'}
@@ -3872,7 +3996,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                 />
               </div>
 
-              <div className="grid grid-cols-3 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">Type</label>
                   <select
@@ -3917,7 +4041,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                 </div>
               </div>
 
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">Time (Events)</label>
                   <input
@@ -3978,7 +4102,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                 </label>
               </div>
 
-              <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
+              <div className="pt-3 border-t border-slate-100 flex flex-wrap justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setNewsModalOpen(false)}
@@ -4002,8 +4126,8 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
       {/* MODAL: ADD / EDIT GALLERY CARD                            */}
       {/* ========================================================= */}
       {galleryModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-2xl border border-slate-200 max-h-[92vh] overflow-y-auto my-auto">
             <div className="flex justify-between items-center pb-4 border-b border-slate-100">
               <h3 className="font-bold text-base text-[#0A2540]">
                 {editingGallery ? 'Edit Campus Gallery Card' : 'Add Campus Gallery Card'}
@@ -4091,7 +4215,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                   className="w-full px-3 py-2 rounded-lg border border-slate-200 font-mono"
                 />
               </div>
-              <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
+              <div className="pt-3 border-t border-slate-100 flex flex-wrap justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setGalleryModalOpen(false)}
@@ -4115,8 +4239,8 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
       {/* MODAL: ADD / EDIT TESTIMONIAL                             */}
       {/* ========================================================= */}
       {testimonialModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 my-8">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-2xl border border-slate-200 my-auto max-h-[92vh] overflow-y-auto">
             <div className="flex justify-between items-center pb-4 border-b border-slate-100">
               <h3 className="font-bold text-base text-[#0A2540]">
                 {editingTestimonial ? 'Edit Graduate Testimonial' : 'Add Graduate Testimonial'}
@@ -4130,7 +4254,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
               </button>
             </div>
             <form onSubmit={handleSaveTestimonial} className="space-y-3 mt-4 text-xs">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">Full Name *</label>
                   <input
@@ -4171,7 +4295,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                   className="w-full px-3 py-2 rounded-lg border border-slate-200"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">Current Role *</label>
                   <input
@@ -4245,7 +4369,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                   className="w-full px-3 py-2 rounded-lg border border-slate-200 font-mono"
                 />
               </div>
-              <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
+              <div className="pt-3 border-t border-slate-100 flex flex-wrap justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setTestimonialModalOpen(false)}
@@ -4269,8 +4393,8 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
       {/* MODAL: ADD / EDIT DEPARTMENT                              */}
       {/* ========================================================= */}
       {deptModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 my-8">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-2xl border border-slate-200 my-auto max-h-[92vh] overflow-y-auto">
             <div className="flex justify-between items-center pb-4 border-b border-slate-100">
               <h3 className="font-bold text-base text-[#0A2540]">
                 {editingDept ? 'Edit Academic Department' : 'Add Academic Department'}
@@ -4284,8 +4408,8 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
               </button>
             </div>
             <form onSubmit={handleSaveDepartment} className="space-y-3 mt-4 text-xs">
-              <div className="grid grid-cols-3 gap-3">
-                <div className="col-span-2">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="sm:col-span-2">
                   <label className="block font-semibold text-slate-700 mb-1">Department Name *</label>
                   <input
                     type="text"
@@ -4307,7 +4431,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">HOD Name *</label>
                   <input
@@ -4341,7 +4465,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                   className="w-full px-3 py-2 rounded-lg border border-slate-200"
                 />
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">Faculty Count</label>
                   <input
@@ -4389,7 +4513,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                   className="w-full px-3 py-2 rounded-lg border border-slate-200"
                 />
               </div>
-              <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
+              <div className="pt-3 border-t border-slate-100 flex flex-wrap justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setDeptModalOpen(false)}
@@ -4413,8 +4537,8 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
       {/* MODAL: ADD / EDIT FACULTY MEMBER                          */}
       {/* ========================================================= */}
       {facultyModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 my-8">
+        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-white rounded-2xl max-w-lg w-full p-4 sm:p-6 shadow-2xl border border-slate-200 my-auto max-h-[92vh] overflow-y-auto">
             <div className="flex justify-between items-center pb-4 border-b border-slate-100">
               <h3 className="font-bold text-base text-[#0A2540]">
                 {editingFaculty ? 'Edit Faculty Member' : 'Add Faculty Member'}
@@ -4428,7 +4552,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
               </button>
             </div>
             <form onSubmit={handleSaveFaculty} className="space-y-3 mt-4 text-xs">
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">Full Name *</label>
                   <input
@@ -4454,7 +4578,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">Designation *</label>
                   <input
@@ -4480,7 +4604,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">Qualifications *</label>
                   <input
@@ -4506,7 +4630,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                   />
                 </div>
               </div>
-              <div className="grid grid-cols-2 gap-3">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                   <label className="block font-semibold text-slate-700 mb-1">Office *</label>
                   <input
@@ -4592,7 +4716,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                   className="w-full px-3 py-2 rounded-lg border border-slate-200 font-mono"
                 />
               </div>
-              <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
+              <div className="pt-3 border-t border-slate-100 flex flex-wrap justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setFacultyModalOpen(false)}
