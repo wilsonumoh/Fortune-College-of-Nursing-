@@ -878,7 +878,7 @@ service cloud.firestore {
 
     match /clinical_competencies/{competencyId} {
       allow get: if isAuthorizedUser();
-      allow list: if isSignedIn() && resource.data.id is string;
+      allow list: if isSignedIn() && (isBootstrapAdmin() || resource.data.id >= '');
       allow create: if isValidId(competencyId) && isStaffRole(['admin', 'clinical_instructor']) && isValidClinicalCompetency(incoming()) &&
         incoming().keys().hasAll(['id', 'code', 'title', 'category', 'requiredCount', 'completedCount', 'status', 'updatedAt']) &&
         incoming().keys().hasOnly(['id', 'code', 'title', 'category', 'requiredCount', 'completedCount', 'status', 'verifiedDate', 'verifiedBy', 'updatedAt']);

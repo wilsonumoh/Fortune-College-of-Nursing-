@@ -3257,7 +3257,8 @@ export const FirebaseService = {
       onSnapshot(
         collection(db, 'programmes'),
         (snap) => {
-          if (!snap.empty) {
+          if (!snap.empty || seededCollections.has('programmes')) {
+            if (!snap.empty) seededCollections.add('programmes');
             const mapped: Programme[] = snap.docs.map((d) => {
               const p = d.data() as Record<string, unknown>;
               return {
@@ -3768,6 +3769,7 @@ export const FirebaseService = {
         librarySnap,
         alumniSnap,
         siteCardsSnap,
+        programmesSnap,
       ] = await Promise.all([
         getDocs(collection(db, 'site_assets')).catch((e) => {
           handleFirestoreError(e, OperationType.LIST, 'site_assets');
@@ -3796,7 +3798,39 @@ export const FirebaseService = {
         getDocs(collection(db, 'site_cards')).catch((e) => {
           handleFirestoreError(e, OperationType.LIST, 'site_cards');
         }),
+        getDocs(collection(db, 'programmes')).catch((e) => {
+          handleFirestoreError(e, OperationType.LIST, 'programmes');
+        }),
       ]);
+
+      if (programmesSnap && (!programmesSnap.empty || seededCollections.has('programmes'))) {
+        if (!programmesSnap.empty) seededCollections.add('programmes');
+        const mappedProgrammes: Programme[] = programmesSnap.docs.map((d) => {
+          const p = d.data() as Record<string, unknown>;
+          return {
+            id: String(p.id || d.id),
+            slug: String(p.slug || d.id),
+            name: String(p.name || ''),
+            category: (p.category as Programme['category']) || 'Undergraduate',
+            department: String(p.department || ''),
+            duration: String(p.duration || ''),
+            entryType: String(p.entryType || ''),
+            qualification: String(p.qualification || ''),
+            clinicalHours: Number(p.clinicalHours) || 0,
+            description: String(p.description || ''),
+            entryRequirements: (p.entryRequirements as string[]) || [],
+            curriculumOverview: (p.curriculumOverview as string[]) || [],
+            learningOutcomes: (p.learningOutcomes as string[]) || [],
+            careerPathways: (p.careerPathways as string[]) || [],
+            certification: String(p.certification || ''),
+            isPopular: Boolean(p.isPopular),
+            code: typeof p.code === 'string' ? p.code : undefined,
+            tuition: typeof p.tuition === 'string' ? p.tuition : undefined,
+            imageUrl: typeof p.imageUrl === 'string' ? p.imageUrl : undefined,
+          };
+        });
+        localStorage.setItem(STORAGE_KEYS.PROGRAMMES, JSON.stringify(mappedProgrammes));
+      }
 
       if (siteCardsSnap && !siteCardsSnap.empty) {
         seededCollections.add('site_cards');
@@ -3989,6 +4023,10 @@ export const FirebaseService = {
           ? collection(db, 'hostel_allocations')
           : query(collection(db, 'hostel_allocations'), where('studentUserId', '==', uid));
 
+        const competenciesQ = isBootstrap
+          ? collection(db, 'clinical_competencies')
+          : query(collection(db, 'clinical_competencies'), where('id', '>=', ''));
+
         const [profilesSnap, contactsSnap, compSnap, examsSnap, invoicesSnap, hostelsSnap] =
           await Promise.all([
             getDocs(profilesQ).catch((e) => {
@@ -3997,7 +4035,7 @@ export const FirebaseService = {
             getDocs(contactsQ).catch((e) => {
               handleFirestoreError(e, OperationType.LIST, 'contact_messages');
             }),
-            getDocs(collection(db, 'clinical_competencies')).catch((e) => {
+            getDocs(competenciesQ).catch((e) => {
               handleFirestoreError(e, OperationType.LIST, 'clinical_competencies');
             }),
             getDocs(examsQ).catch((e) => {
@@ -4895,7 +4933,8 @@ export const FirebaseService = {
   saveProgramme(programme: Programme): void {
     const itemToSave: Programme = { ...programme, id: sanitizeId(programme.id) };
     delete itemToSave.imageKey;
-    const programmes = this.getProgrammes();
+    const prevProgrammes = this.getProgrammes();
+    const programmes = [...prevProgrammes];
     const index = programmes.findIndex((p) => p.id === itemToSave.id);
     if (index >= 0) {
       programmes[index] = itemToSave;
@@ -4906,18 +4945,35 @@ export const FirebaseService = {
     notifyListeners();
 
     if (isAdminSession()) {
-      void writeDocument('programmes', itemToSave.id, buildProgrammePayload(itemToSave));
+      void (async () => {
+        await seedCollectionIfEmpty(
+          'programmes',
+          prevProgrammes.map((entry) => ({
+            id: entry.id,
+            payload: buildProgrammePayload(entry),
+          }))
+        );
+        await writeDocument('programmes', itemToSave.id, buildProgrammePayload(itemToSave));
+      })();
     }
   },
 
   deleteProgramme(id: string): void {
     const safeId = sanitizeId(id);
-    const programmes = this.getProgrammes().filter((p) => p.id !== safeId);
+    const prevProgrammes = this.getProgrammes();
+    const programmes = prevProgrammes.filter((p) => p.id !== safeId);
     localStorage.setItem(STORAGE_KEYS.PROGRAMMES, JSON.stringify(programmes));
     notifyListeners();
 
     if (isAdminSession()) {
       void (async () => {
+        await seedCollectionIfEmpty(
+          'programmes',
+          prevProgrammes.map((entry) => ({
+            id: entry.id,
+            payload: buildProgrammePayload(entry),
+          }))
+        );
         try {
           await deleteDoc(doc(db, 'programmes', safeId));
         } catch (err) {

@@ -56,6 +56,7 @@ import {
 import { FirebaseService } from '../../services/firebaseService';
 import { useSiteCards } from '../../lib/useSiteCards';
 import { SiteCardsCMSPanel } from './SiteCardsCMSPanel';
+import { ProgrammeEditorModal } from '../ProgrammeEditorModal';
 
 interface AdminCMSDashboardProps {
   currentUser?: User;
@@ -150,19 +151,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
   // Programme Modal State
   const [progModalOpen, setProgModalOpen] = useState(false);
   const [editingProg, setEditingProg] = useState<Programme | null>(null);
-  const [progFormData, setProgFormData] = useState<Partial<Programme>>({
-    name: '',
-    code: '',
-    qualification: 'B.N.Sc.',
-    duration: '4 Years',
-    category: 'Undergraduate',
-    clinicalHours: 1200,
-    department: 'Department of Nursing Science',
-    tuition: '$4,200 / ₦3,800,000 per session',
-    description: '',
-    entryType: 'Direct Entry / UTME',
-    isPopular: false,
-  });
+  const [confirmDeleteProgId, setConfirmDeleteProgId] = useState<string | null>(null);
 
   // News Modal State
   const [newsModalOpen, setNewsModalOpen] = useState(false);
@@ -683,87 +672,20 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
   // --- Handlers: Programme Management ---
   const handleOpenAddProgramme = () => {
     setEditingProg(null);
-    setProgFormData({
-      name: '',
-      code: '',
-      qualification: 'B.N.Sc.',
-      duration: '4 Years',
-      category: 'Undergraduate',
-      clinicalHours: 1200,
-      department: 'Department of Nursing Science',
-      tuition: '$4,200 / ₦3,800,000 per session',
-      description: '',
-      entryType: 'Direct Entry / UTME',
-      isPopular: false,
-    });
     setProgModalOpen(true);
   };
 
   const handleOpenEditProgramme = (prog: Programme) => {
     setEditingProg(prog);
-    setProgFormData({ ...prog });
     setProgModalOpen(true);
-  };
-
-  const handleSaveProgramme = (e: React.FormEvent) => {
-    e.preventDefault();
-    if (!progFormData.name?.trim()) return;
-
-    const cleanName = progFormData.name.trim();
-    const savedProg: Programme = {
-      id: editingProg ? editingProg.id : `prog-${Date.now()}`,
-      name: cleanName,
-      code: progFormData.code?.trim() || 'NUR-GEN',
-      slug: editingProg
-        ? editingProg.slug
-        : cleanName.toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-      qualification: progFormData.qualification?.trim() || 'B.N.Sc.',
-      duration: progFormData.duration?.trim() || '4 Years',
-      category: (progFormData.category as Programme['category']) || 'Undergraduate',
-      clinicalHours: Number(progFormData.clinicalHours) || 1200,
-      department: progFormData.department?.trim() || 'Department of Nursing Science',
-      tuition: progFormData.tuition?.trim() || '₦3,800,000 per session',
-      description: progFormData.description?.trim() || '',
-      certification: editingProg?.certification || 'Registered Nurse (RN) / NMCN Licensure',
-      curriculumOverview: editingProg?.curriculumOverview || [
-        'Advanced Anatomy & Physiology',
-        'Clinical Pharmacology',
-        'Medical-Surgical Nursing I & II',
-        'Community Health Practicum',
-      ],
-      learningOutcomes: editingProg?.learningOutcomes || [
-        'Perform advanced clinical diagnostics',
-        'Execute nursing interventions with empathy',
-      ],
-      entryRequirements: editingProg?.entryRequirements || [
-        '5 Credit passes in SSCE/WAEC/NECO including English, Math, Biology, Chem, Physics',
-      ],
-      careerPathways: editingProg?.careerPathways || [
-        'Registered Nurse (RN)',
-        'Clinical Nurse Specialist',
-        'Hospital Supervisor',
-      ],
-      entryType: progFormData.entryType?.trim() || 'UTME / Direct Entry',
-      isPopular: Boolean(progFormData.isPopular),
-      imageUrl: editingProg?.imageUrl,
-    };
-
-    FirebaseService.saveProgramme(savedProg);
-    setProgrammes(FirebaseService.getProgrammes());
-    onRefreshGlobalData();
-    setProgModalOpen(false);
-    showToast(
-      editingProg
-        ? `Programme "${savedProg.name}" updated on website!`
-        : 'New academic programme added to public catalogue!'
-    );
   };
 
   const handleDeleteProgramme = (id: string, name: string) => {
     FirebaseService.deleteProgramme(id);
     setProgrammes(FirebaseService.getProgrammes());
+    setConfirmDeleteProgId(null);
     onRefreshGlobalData();
-    showToast(`Programme "${name}" deleted.`);
+    showToast(`Course/Programme "${name}" deleted from Home & Programmes pages.`);
   };
 
   // --- Handlers: News Events ---
@@ -1717,7 +1639,7 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                     { id: 'hero', label: 'Home Hero & Cards' },
                     { id: 'highlights', label: `Quick Highlights (${highlights.length})` },
                     { id: 'about', label: 'About Us Cards' },
-                    { id: 'programmes', label: `Programmes (${programmes.length})` },
+                    { id: 'programmes', label: `Courses & Programmes (${programmes.length})` },
                     { id: 'news', label: `News & Events (${newsEvents.length})` },
                     { id: 'gallery', label: `Campus Gallery (${gallery.length})` },
                     { id: 'testimonials', label: `Testimonials (${testimonials.length})` },
@@ -1989,65 +1911,132 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
                 </div>
               )}
 
-              {/* Sub-section: Programmes */}
+              {/* Sub-section: Courses & Programmes */}
               {activePageSection === 'programmes' && (
                 <div className="space-y-4 mt-6">
-                  <div className="flex justify-between items-center">
-                    <h3 className="font-bold text-sm text-[#0A2540]">
-                      Academic Programmes ({programmes.length})
-                    </h3>
-                    <button
-                      onClick={handleOpenAddProgramme}
-                      className="px-3.5 py-1.5 text-xs font-bold text-white bg-[#00A8B5] hover:bg-[#00929e] rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
-                    >
-                      <Plus className="w-3.5 h-3.5" />
-                      <span>Add Programme</span>
-                    </button>
-                  </div>
-
-                  <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
-                    {programmes.map((p) => (
-                      <div
-                        key={p.id}
-                        className="p-4 bg-white hover:bg-slate-50 flex flex-wrap items-center justify-between gap-4 text-xs transition-colors"
+                  <div className="flex flex-wrap justify-between items-center gap-3">
+                    <div>
+                      <h3 className="font-bold text-sm text-[#0A2540]">
+                        Courses &amp; Academic Programmes ({programmes.length})
+                      </h3>
+                      <p className="text-[11px] text-slate-500 mt-0.5">
+                        Synced live to both the Home Page programmes section and the dedicated Programmes Page.
+                      </p>
+                    </div>
+                    <div className="flex items-center gap-2">
+                      {onNavigatePageView && (
+                        <button
+                          type="button"
+                          onClick={() => onNavigatePageView('programmes')}
+                          className="px-3 py-1.5 text-xs font-semibold text-[#0A2540] bg-slate-100 hover:bg-slate-200 rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
+                        >
+                          <Eye className="w-3.5 h-3.5 text-[#00A8B5]" />
+                          <span>View Programmes Page</span>
+                        </button>
+                      )}
+                      <button
+                        type="button"
+                        onClick={handleOpenAddProgramme}
+                        className="px-3.5 py-1.5 text-xs font-bold text-white bg-[#00A8B5] hover:bg-[#00929e] rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
                       >
-                        <div>
-                          <div className="flex items-center gap-2">
-                            <span className="bg-teal-50 text-[#00A8B5] font-bold px-2 py-0.5 rounded text-[10px]">
-                              {p.code || p.qualification || 'NUR'}
-                            </span>
-                            <span className="bg-slate-100 text-slate-600 font-semibold px-2 py-0.5 rounded text-[10px]">
-                              {p.category}
-                            </span>
-                            <h4 className="font-bold text-sm text-[#0A2540]">{p.name}</h4>
-                          </div>
-                          <div className="text-slate-500 mt-1">
-                            {p.qualification} · {p.duration} · {p.clinicalHours} Clinical Hours ·{' '}
-                            {p.tuition || 'Accredited Curriculum'}
-                          </div>
-                        </div>
-
-                        <div className="flex items-center gap-2">
-                          <button
-                            type="button"
-                            onClick={() => handleOpenEditProgramme(p)}
-                            className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold flex items-center gap-1 transition-colors cursor-pointer"
-                            title="Edit Programme"
-                          >
-                            <Edit className="w-3.5 h-3.5" />
-                            <span>Edit</span>
-                          </button>
-                          <button
-                            onClick={() => handleDeleteProgramme(p.id, p.name)}
-                            className="p-1.5 rounded hover:bg-rose-50 text-rose-500 transition-colors cursor-pointer"
-                            title="Delete Programme"
-                          >
-                            <Trash2 className="w-4 h-4" />
-                          </button>
-                        </div>
-                      </div>
-                    ))}
+                        <Plus className="w-3.5 h-3.5" />
+                        <span>Add Course / Programme</span>
+                      </button>
+                    </div>
                   </div>
+
+                  {programmes.length === 0 ? (
+                    <div className="p-8 rounded-xl border border-dashed border-slate-300 bg-slate-50 text-center space-y-2 text-xs">
+                      <p className="font-semibold text-[#0A2540]">
+                        No courses or programmes are currently listed.
+                      </p>
+                      <button
+                        type="button"
+                        onClick={handleOpenAddProgramme}
+                        className="px-4 py-2 rounded-lg bg-[#00A8B5] text-white font-bold cursor-pointer"
+                      >
+                        + Add First Course / Programme
+                      </button>
+                    </div>
+                  ) : (
+                    <div className="divide-y divide-slate-100 border border-slate-200 rounded-xl overflow-hidden">
+                      {programmes.map((p) => (
+                        <div
+                          key={p.id}
+                          className="p-4 bg-white hover:bg-slate-50 flex flex-wrap items-center justify-between gap-4 text-xs transition-colors"
+                        >
+                          <div className="flex items-center gap-3 min-w-0">
+                            {p.imageUrl && (
+                              <img
+                                src={p.imageUrl}
+                                alt={p.name}
+                                className="w-12 h-10 rounded-lg object-cover border border-slate-200 shrink-0"
+                              />
+                            )}
+                            <div className="min-w-0">
+                              <div className="flex flex-wrap items-center gap-2">
+                                <span className="bg-teal-50 text-[#00A8B5] font-bold px-2 py-0.5 rounded text-[10px]">
+                                  {p.code || p.qualification || 'NUR'}
+                                </span>
+                                <span className="bg-slate-100 text-slate-600 font-semibold px-2 py-0.5 rounded text-[10px]">
+                                  {p.category}
+                                </span>
+                                {p.isPopular && (
+                                  <span className="bg-amber-50 text-amber-700 border border-amber-200 font-bold px-2 py-0.5 rounded text-[10px]">
+                                    Popular
+                                  </span>
+                                )}
+                                <h4 className="font-bold text-sm text-[#0A2540]">{p.name}</h4>
+                              </div>
+                              <div className="text-slate-500 mt-1">
+                                {p.qualification} · {p.duration} · {p.clinicalHours} Clinical Hours ·{' '}
+                                {p.tuition || 'Accredited Curriculum'}
+                              </div>
+                            </div>
+                          </div>
+
+                          <div className="flex items-center gap-2 shrink-0">
+                            <button
+                              type="button"
+                              onClick={() => handleOpenEditProgramme(p)}
+                              className="px-2.5 py-1.5 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-700 font-semibold flex items-center gap-1 transition-colors cursor-pointer"
+                              title="Edit Course / Programme"
+                            >
+                              <Edit className="w-3.5 h-3.5" />
+                              <span>Edit</span>
+                            </button>
+                            {confirmDeleteProgId === p.id ? (
+                              <div className="flex items-center gap-1">
+                                <button
+                                  type="button"
+                                  onClick={() => handleDeleteProgramme(p.id, p.name)}
+                                  className="px-2.5 py-1.5 rounded-lg bg-red-600 hover:bg-red-700 text-white font-bold cursor-pointer"
+                                >
+                                  Confirm
+                                </button>
+                                <button
+                                  type="button"
+                                  onClick={() => setConfirmDeleteProgId(null)}
+                                  className="px-2 py-1.5 rounded-lg bg-slate-100 text-slate-600 font-semibold cursor-pointer"
+                                >
+                                  Cancel
+                                </button>
+                              </div>
+                            ) : (
+                              <button
+                                type="button"
+                                onClick={() => setConfirmDeleteProgId(p.id)}
+                                className="p-1.5 rounded hover:bg-rose-50 text-rose-500 transition-colors cursor-pointer"
+                                title="Delete Course / Programme"
+                              >
+                                <Trash2 className="w-4 h-4" />
+                              </button>
+                            )}
+                          </div>
+                        </div>
+                      ))}
+                    </div>
+                  )}
                 </div>
               )}
 
@@ -3837,190 +3826,20 @@ export const AdminCMSDashboard: React.FC<AdminCMSDashboardProps> = ({
       {/* ========================================================= */}
       {/* MODAL: ADD / EDIT PROGRAMME                               */}
       {/* ========================================================= */}
-      {progModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/60 backdrop-blur-xs flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-white rounded-2xl max-w-lg w-full p-6 shadow-2xl border border-slate-200 my-8 animate-in fade-in zoom-in-95">
-            <div className="flex justify-between items-center pb-4 border-b border-slate-100">
-              <h3 className="font-bold text-base text-[#0A2540]">
-                {editingProg ? 'Edit Academic Programme' : 'Add Academic Programme'}
-              </h3>
-              <button
-                onClick={() => setProgModalOpen(false)}
-                className="p-1 text-slate-400 hover:text-slate-600 rounded-lg cursor-pointer"
-              >
-                <X className="w-5 h-5" />
-              </button>
-            </div>
-
-            <form onSubmit={handleSaveProgramme} className="space-y-4 mt-4 text-xs">
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Programme Title *</label>
-                <input
-                  type="text"
-                  required
-                  value={progFormData.name || ''}
-                  onChange={(e) => setProgFormData({ ...progFormData, name: e.target.value })}
-                  placeholder="e.g. Master of Science in Nursing Education (M.Sc.)"
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200"
-                />
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Course Code *</label>
-                  <input
-                    type="text"
-                    required
-                    value={progFormData.code || ''}
-                    onChange={(e) => setProgFormData({ ...progFormData, code: e.target.value })}
-                    placeholder="MSN-EDU"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Category *</label>
-                  <select
-                    value={progFormData.category || 'Undergraduate'}
-                    onChange={(e) =>
-                      setProgFormData({
-                        ...progFormData,
-                        category: e.target.value as Programme['category'],
-                      })
-                    }
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
-                  >
-                    <option value="Undergraduate">Undergraduate</option>
-                    <option value="Post-Basic">Post-Basic</option>
-                    <option value="Midwifery">Midwifery</option>
-                    <option value="Advanced Practice">Advanced Practice</option>
-                    <option value="Certificate">Certificate</option>
-                  </select>
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Degree / Qualification</label>
-                  <input
-                    type="text"
-                    value={progFormData.qualification || ''}
-                    onChange={(e) =>
-                      setProgFormData({ ...progFormData, qualification: e.target.value })
-                    }
-                    placeholder="M.Sc. / B.N.Sc. / RN"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Department</label>
-                  <input
-                    type="text"
-                    value={progFormData.department || ''}
-                    onChange={(e) =>
-                      setProgFormData({ ...progFormData, department: e.target.value })
-                    }
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Duration</label>
-                  <input
-                    type="text"
-                    value={progFormData.duration || ''}
-                    onChange={(e) => setProgFormData({ ...progFormData, duration: e.target.value })}
-                    placeholder="2 Years / 4 Years"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Clinical Hours</label>
-                  <input
-                    type="number"
-                    value={progFormData.clinicalHours ?? 1200}
-                    onChange={(e) =>
-                      setProgFormData({ ...progFormData, clinicalHours: Number(e.target.value) })
-                    }
-                    placeholder="1200"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
-                  />
-                </div>
-              </div>
-
-              <div className="grid grid-cols-2 gap-3">
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Entry Pathway</label>
-                  <input
-                    type="text"
-                    value={progFormData.entryType || ''}
-                    onChange={(e) =>
-                      setProgFormData({ ...progFormData, entryType: e.target.value })
-                    }
-                    placeholder="UTME / Direct Entry"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
-                  />
-                </div>
-                <div>
-                  <label className="block font-semibold text-slate-700 mb-1">Tuition / Levy</label>
-                  <input
-                    type="text"
-                    value={progFormData.tuition || ''}
-                    onChange={(e) => setProgFormData({ ...progFormData, tuition: e.target.value })}
-                    placeholder="₦3,800,000 per academic session"
-                    className="w-full px-3 py-2 rounded-lg border border-slate-200"
-                  />
-                </div>
-              </div>
-
-              <div>
-                <label className="block font-semibold text-slate-700 mb-1">Overview Description</label>
-                <textarea
-                  rows={3}
-                  value={progFormData.description || ''}
-                  onChange={(e) =>
-                    setProgFormData({ ...progFormData, description: e.target.value })
-                  }
-                  placeholder="Brief summary of syllabus and clinical competency outcomes..."
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200"
-                />
-              </div>
-
-              <div className="flex items-center gap-2">
-                <input
-                  type="checkbox"
-                  id="popularProg"
-                  checked={Boolean(progFormData.isPopular)}
-                  onChange={(e) =>
-                    setProgFormData({ ...progFormData, isPopular: e.target.checked })
-                  }
-                  className="rounded text-[#00A8B5]"
-                />
-                <label htmlFor="popularProg" className="font-semibold text-slate-700">
-                  Highlight as Popular / Flagship Programme
-                </label>
-              </div>
-
-              <div className="pt-3 border-t border-slate-100 flex justify-end gap-2">
-                <button
-                  type="button"
-                  onClick={() => setProgModalOpen(false)}
-                  className="px-4 py-2 rounded-lg text-slate-600 bg-slate-100 hover:bg-slate-200 font-semibold cursor-pointer"
-                >
-                  Cancel
-                </button>
-                <button
-                  type="submit"
-                  className="px-5 py-2 rounded-lg bg-[#00A8B5] hover:bg-[#00929e] text-white font-bold cursor-pointer"
-                >
-                  {editingProg ? 'Update Programme' : 'Save Programme'}
-                </button>
-              </div>
-            </form>
-          </div>
-        </div>
-      )}
+      <ProgrammeEditorModal
+        isOpen={progModalOpen}
+        editingProgramme={editingProg}
+        onClose={() => setProgModalOpen(false)}
+        onSaved={(savedProg, isEdit) => {
+          setProgrammes(FirebaseService.getProgrammes());
+          onRefreshGlobalData();
+          showToast(
+            isEdit
+              ? `Course/Programme "${savedProg.name}" updated across Home & Programmes pages!`
+              : `New Course/Programme "${savedProg.name}" added to Home & Programmes pages!`
+          );
+        }}
+      />
 
       {/* ========================================================= */}
       {/* MODAL: POST / EDIT NEWS OR EVENT                          */}

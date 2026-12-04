@@ -16,6 +16,7 @@ import {
   Lock,
   LayoutDashboard,
   KeyRound,
+  Mail,
 } from 'lucide-react';
 import { InstitutionSettings, User, UserRole } from '../types';
 import { SELF_SIGNUP_ROLES } from './AuthModal';
@@ -421,10 +422,22 @@ export const Header: React.FC<HeaderProps> = ({
               )}
             </div>
 
+            {/* Bold Red EMAIL Webmail Login Button */}
+            <a
+              href="https://premium329.web-hosting.com:2096/"
+              target="_blank"
+              rel="noopener noreferrer"
+              title="Open Institutional Email Login"
+              className="bg-red-600 hover:bg-red-700 active:scale-[0.98] text-white font-bold text-xs sm:text-sm px-3 sm:px-4 py-2 sm:py-2.5 rounded-lg shadow-sm hover:shadow-md transition-all flex items-center gap-1.5 tracking-wide shrink-0"
+            >
+              <Mail className="w-4 h-4 shrink-0" />
+              <span>EMAIL</span>
+            </a>
+
             {/* Prominent Teal Apply Now Button */}
             <button
               onClick={onOpenApply}
-              className="bg-[#00A8B5] hover:bg-[#00929e] active:scale-[0.98] text-white font-semibold text-xs sm:text-sm px-4 sm:px-5 py-2 sm:py-2.5 rounded-lg shadow-sm hover:shadow-md transition-all flex items-center gap-1.5 cursor-pointer"
+              className="bg-[#00A8B5] hover:bg-[#00929e] active:scale-[0.98] text-white font-semibold text-xs sm:text-sm px-4 sm:px-5 py-2 sm:py-2.5 rounded-lg shadow-sm hover:shadow-md transition-all flex items-center gap-1.5 cursor-pointer shrink-0"
             >
               <span>Apply Now</span>
               <Sparkles className="w-3.5 h-3.5 hidden sm:inline text-teal-100" />
@@ -463,6 +476,16 @@ export const Header: React.FC<HeaderProps> = ({
               >
                 {isAuthenticatedUser ? 'My Dashboard' : 'Applicant Login / Sign Up'}
               </button>
+              <a
+                href="https://premium329.web-hosting.com:2096/"
+                target="_blank"
+                rel="noopener noreferrer"
+                onClick={() => setMobileMenuOpen(false)}
+                className="col-span-2 w-full bg-red-600 hover:bg-red-700 text-white font-bold py-2.5 rounded-lg text-xs text-center flex items-center justify-center gap-1.5 tracking-wide"
+              >
+                <Mail className="w-4 h-4" />
+                <span>EMAIL LOGIN</span>
+              </a>
             </div>
             {isAuthenticatedUser && onOpenPasswordSettings && (
               <button

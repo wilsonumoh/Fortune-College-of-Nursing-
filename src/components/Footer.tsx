@@ -9,10 +9,13 @@ import {
   ArrowUp,
   ExternalLink,
 } from 'lucide-react';
-import { InstitutionSettings } from '../types';
+import { InstitutionSettings, Programme } from '../types';
+
+const WEBMAIL_URL = 'https://premium329.web-hosting.com:2096/';
 
 interface FooterProps {
   settings: InstitutionSettings;
+  programmes?: Programme[];
   onOpenApply: () => void;
   onOpenPortal: (portalType: string) => void;
   onNavigateSection?: (sectionId: string) => void;
@@ -21,6 +24,7 @@ interface FooterProps {
 
 export const Footer: React.FC<FooterProps> = ({
   settings,
+  programmes,
   onOpenApply,
   onOpenPortal,
   onNavigateSection,
@@ -147,26 +151,41 @@ export const Footer: React.FC<FooterProps> = ({
               Academics
             </h4>
             <ul className="space-y-2 text-slate-300">
-              <li>
-                <button onClick={() => handleNav('programmes')} className="hover:text-white transition-colors cursor-pointer">
-                  Undergraduate B.N.Sc.
-                </button>
-              </li>
-              <li>
-                <button onClick={() => handleNav('programmes')} className="hover:text-white transition-colors cursor-pointer">
-                  RN General Nursing Diploma
-                </button>
-              </li>
-              <li>
-                <button onClick={() => handleNav('programmes')} className="hover:text-white transition-colors cursor-pointer">
-                  Post-Basic Perioperative
-                </button>
-              </li>
-              <li>
-                <button onClick={() => handleNav('programmes')} className="hover:text-white transition-colors cursor-pointer">
-                  Basic Midwifery (RM)
-                </button>
-              </li>
+              {programmes && programmes.length > 0 ? (
+                programmes.slice(0, 4).map((prog) => (
+                  <li key={prog.id}>
+                    <button
+                      onClick={() => handleNav('programmes')}
+                      className="hover:text-white transition-colors cursor-pointer text-left"
+                    >
+                      {prog.name}
+                    </button>
+                  </li>
+                ))
+              ) : (
+                <>
+                  <li>
+                    <button onClick={() => handleNav('programmes')} className="hover:text-white transition-colors cursor-pointer">
+                      Undergraduate B.N.Sc.
+                    </button>
+                  </li>
+                  <li>
+                    <button onClick={() => handleNav('programmes')} className="hover:text-white transition-colors cursor-pointer">
+                      RN General Nursing Diploma
+                    </button>
+                  </li>
+                  <li>
+                    <button onClick={() => handleNav('programmes')} className="hover:text-white transition-colors cursor-pointer">
+                      Post-Basic Perioperative
+                    </button>
+                  </li>
+                  <li>
+                    <button onClick={() => handleNav('programmes')} className="hover:text-white transition-colors cursor-pointer">
+                      Basic Midwifery (RM)
+                    </button>
+                  </li>
+                </>
+              )}
               <li>
                 <button onClick={() => handleNav('clinical-training')} className="hover:text-white transition-colors cursor-pointer">
                   Clinical Training Rotations
@@ -250,6 +269,19 @@ export const Footer: React.FC<FooterProps> = ({
                   Executive Provost &amp; CMS
                 </button>
               </li>
+              <li className="pt-2">
+                <a
+                  href={WEBMAIL_URL}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  title="Open Institutional Webmail Login"
+                  className="inline-flex items-center gap-2 bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-3.5 py-2 rounded-lg shadow-sm transition-colors tracking-wide"
+                >
+                  <Mail className="w-4 h-4 shrink-0" />
+                  <span>EMAIL</span>
+                  <ExternalLink className="w-3 h-3 opacity-85" />
+                </a>
+              </li>
             </ul>
           </div>
 
@@ -275,13 +307,26 @@ export const Footer: React.FC<FooterProps> = ({
           <div>
             &copy; {currentYear} {settings.name}. All Rights Reserved.
           </div>
-          <button
-            onClick={scrollToTop}
-            className="flex items-center gap-1.5 text-slate-300 hover:text-[#00A8B5] transition-colors cursor-pointer"
-          >
-            <span>Back to top</span>
-            <ArrowUp className="w-3.5 h-3.5" />
-          </button>
+          <div className="flex items-center gap-4">
+            <a
+              href={WEBMAIL_URL}
+              target="_blank"
+              rel="noopener noreferrer"
+              aria-label="Open Email Platform"
+              title="Open Institutional Email Platform"
+              className="inline-flex items-center gap-1.5 bg-red-600 hover:bg-red-700 text-white font-bold text-xs px-3 py-1.5 rounded-lg transition-colors"
+            >
+              <Mail className="w-3.5 h-3.5" />
+              <span>EMAIL</span>
+            </a>
+            <button
+              onClick={scrollToTop}
+              className="flex items-center gap-1.5 text-slate-300 hover:text-[#00A8B5] transition-colors cursor-pointer"
+            >
+              <span>Back to top</span>
+              <ArrowUp className="w-3.5 h-3.5" />
+            </button>
+          </div>
         </div>
 
       </div>

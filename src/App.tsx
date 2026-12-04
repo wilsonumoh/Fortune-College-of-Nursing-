@@ -219,7 +219,13 @@ export default function App() {
             {/* 3. Academic Programmes Section */}
             <ProgrammesSection
               programmes={programmes}
+              currentUser={currentUser}
               onOpenApply={(prog) => handleOpenApply(prog)}
+              onProgrammeChanged={(msg) => {
+                refreshGlobalData();
+                triggerNotification(msg);
+              }}
+              onOpenAdminCMS={() => handleOpenPortal('admin')}
             />
 
             {/* 4. Why Choose Fortune */}
@@ -268,7 +274,13 @@ export default function App() {
         {activeView === 'programmes' && (
           <ProgrammesPage
             programmes={programmes}
+            currentUser={currentUser}
             onOpenApply={(prog) => handleOpenApply(prog)}
+            onProgrammeChanged={(msg) => {
+              refreshGlobalData();
+              triggerNotification(msg);
+            }}
+            onOpenAdminCMS={() => handleOpenPortal('admin')}
           />
         )}
 
@@ -382,6 +394,7 @@ export default function App() {
       {/* Global Dark Navy Footer */}
       <Footer
         settings={settings}
+        programmes={programmes}
         onOpenApply={() => handleOpenApply()}
         onOpenPortal={handleOpenPortal}
         onNavigateSection={handleNavigateSection}
